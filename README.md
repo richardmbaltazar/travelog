@@ -1,6 +1,8 @@
 # Travel Optimizaer
 
+## Poem
 
+If I can stop one heart from breaking, I shall not live in vain;
 
 ## Getting started
 
