@@ -15,18 +15,20 @@ data, developers can access this via website or code)
 can access through website or code)
 
 ### Formatting Documents
-- [] Always start with _id field, if not using mongodb for storage.
+- Always start with _id field, if not using mongodb for storage.
     - If leaving it blank in mongodb, mongodb will automatically generate it.
-- [] Use descriptive names for each field, e.g. use 'password' instead of 'pw'.
-- [] Use embedding in documents if:
-    - [] The bson to embed will not change after insertion of documents into the
+- Use descriptive names for each field, e.g. use 'password' instead of 'pw'.
+- Use embedding in documents if:
+    - The bson to embed will not change after insertion of documents into the
     collection, unless it contains more specific configurations to the entity
     this document describes.
-    - [] The bson to embed does not have reference to another document.
-    - [] Use referencing if the above two conditions doesn't satisfy.
+    - If the field is supposed to contain bson object(s) that doesn't need
+    its own collections (e.g. very simple orders)
+    - The bson to embed does not have reference to another document.
+    - Use referencing if the above conditions doesn't satisfy.
 
 ### Best Practices
-- [] Make sure it is easy to access the same data in large quantities in the 
+- Make sure it is easy to access the same data in large quantities in the 
 future so that maintenance of data is straightforward
 
 ### Changes to this document

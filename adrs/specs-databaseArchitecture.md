@@ -3,11 +3,10 @@
 This is how each developer, mainly backend, should interact with the database
 
 ## Contents
-- databaseDocumentSpecs.pdf
+- databaseDocumentSpecs
 - Databases Used & Purpose
 
-
-### databaseDocumentSpecs.pdf
+### databaseDocumentSpecs
 see the databaseDocumentSpecs.md for more information on how to interact with
 the documents/collections in a database
 
@@ -19,5 +18,5 @@ the documents/collections in a database
 - Firebase
     - Used for authentication and possibly for storage. 
     - If used for data storage, please follow the same guidelines listed in
-    databaseDocumentSpecs.pdf to make sure data storage is consistent across
+    databaseDocumentSpecs to make sure data storage is consistent across
     databases.
