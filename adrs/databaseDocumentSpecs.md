@@ -4,6 +4,7 @@
 - Mongodb Structure
 - How to format documents
 - Best practices
+- Planned Collections
 
 ### Mongodb Structure (From to to Bottom)
 - Cluster (cannot be changed by database admin or developers)
@@ -30,6 +31,55 @@ can access through website or code)
 ### Best Practices
 - Make sure it is easy to access the same data in large quantities in the 
 future so that maintenance of data is straightforward
+
+### Planned Collections
+
+## users
+Stores all registered user data.
+- _id
+- name
+- email
+- profile picture
+- preferences
+- savedTrips (array of trip ids)
+
+## trips
+Stores individual trip plans.
+- _id
+- userId
+- trip name
+- desintations
+- start date
+- end date
+- itinerary
+
+## destinations
+Stores detailed info about destinations
+- _id
+- name
+- country
+- visa requirements
+- language
+- currency
+- recommended places
+
+## places
+Stores points of interest for each desintation
+- _id
+- destination ID
+- name
+- type (restaurant, attraction, activity)
+- address
+- description
+- images
+
+## documents
+Stores visa or document(s) info
+- _id
+- destination ID
+- documentType
+- requirements
+- image?
 
 ### Changes to this document
 If changes are necessary to this document, let the database admin know.
