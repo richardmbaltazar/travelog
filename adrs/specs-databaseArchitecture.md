@@ -8,11 +8,8 @@ This is how each developer, mainly backend, should interact with the database
 
 
 ### databaseDocumentSpecs.pdf
-- This is a document that I created while watching mongodb's course on 
-mongodb integration with node.js.
-- This should make it easier to manage the database in the long run and make it
-scalable.
-- If anyone would like to change it, please let me know your suggestions.
+see the databaseDocumentSpecs.md for more information on how to interact with
+the documents/collections in a database
 
 ### Databases Used & Purpose
 - mongodb
