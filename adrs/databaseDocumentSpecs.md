@@ -10,10 +10,8 @@
 - Cluster (cannot be changed by database admin or developers)
 - Node (cannot be changed after initial mongodb instance creation)
 - Database (the database that contains data for this project)
-- Collection (Allowing us to use the same database to store different type of
-data, developers can access this via website or code)
-- Document (Each document contains bson(extension of json) data that developers
-can access through website or code)
+- Collection (Allowing us to use the same database to store different type of data, developers can access this via website or code)
+- Document (Each document contains bson(extension of json) data that developers can access through website or code)
 
 ### Formatting Documents
 - Always start with _id field, if not using mongodb for storage.
