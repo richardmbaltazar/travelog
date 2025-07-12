@@ -1,0 +1,16 @@
+stages:
+  - lint
+  - build
+  - test
+  - deploy
+
+eslint_check:
+  stage: lint
+  image: node:18
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - yarn lint
+  only:
+    - merge_requests
+    - branches
