@@ -1,11 +1,14 @@
 import mongoose from 'mongoose';
 
+<<<<<<< HEAD
 // Planner Schema
 const PlannerSchema = new mongoose.Schema({
     day: Number,
     activities: [String],
 }, {_id: false});
 
+=======
+>>>>>>> 027da6e (added details to destination, trip, and user)
 // Trip schema
 const TripSchema = new mongoose.Schema({
     userId: {
