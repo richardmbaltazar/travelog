@@ -12,6 +12,7 @@ expected to include how the features of each app will perform and transition to 
 
 ### Color Scheme 
 expected to include the color scheme of the app. include color code. 
+![Color Keys + Logo Design](/adrs/Design_Sheet.png)
 
 ### Design
 expected to include the interface of the whole app.
