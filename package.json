@@ -11,8 +11,11 @@
   },
   "dependencies": {
     "mongodb": "^6.17.0",
+<<<<<<< HEAD
     "@tabler/icons-react": "^3.34.0",
     "firebase": "^11.10.0",
+=======
+>>>>>>> bb12188 (Tested language phrase schema and DB connection)
     "mongoose": "^8.16.3",
     "next": "15.3.5",
     "react": "^19.0.0",
@@ -26,7 +29,11 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "dotenv": "^17.2.0",
+<<<<<<< HEAD
     "eslint": "^9.31.0",
+=======
+    "eslint": "^9",
+>>>>>>> bb12188 (Tested language phrase schema and DB connection)
     "eslint-config-next": "15.3.5",
     "tailwindcss": "^4"
   }

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Info card schema definition
 const InfoCardSchema = new mongoose.Schema({
 =======
@@ -17,6 +18,10 @@ const LanguagePhrasesSchema = new mongoose.Schema({
 // Info card schema definition
 const InforCardSchema = new mongoose.Schema({
 >>>>>>> 027da6e (added details to destination, trip, and user)
+=======
+// Info card schema definition
+const InfoCardSchema = new mongoose.Schema({
+>>>>>>> bb12188 (Tested language phrase schema and DB connection)
     emergencyNumber: String,
     currency: {
         name: String,
@@ -55,10 +60,14 @@ const DestinationSchema = new mongoose.Schema({
     visaRequired: Boolean,
     recommendedPlaces: [String],
 <<<<<<< HEAD
+<<<<<<< HEAD
     quickInfo: InfoCardSchema, // Embedded info cards based on spec
 =======
     quickInfo: InforCardSchema, // Embedded info cards based on spec
 >>>>>>> 027da6e (added details to destination, trip, and user)
+=======
+    quickInfo: InfoCardSchema, // Embedded info cards based on spec
+>>>>>>> bb12188 (Tested language phrase schema and DB connection)
 });
 
 export default mongoose.models.Destination || mongoose.model('Destination', DestinationSchema);
