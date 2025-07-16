@@ -51,5 +51,5 @@ This is a list of all cities that Travelog will support (based on [Mastercard's 
 46. Brussels, Belgium
 47. Melbourne, Australia
 48. Delhi, India
-49. Sao Paulo, Brazil
-50. Zurich, Switzerland
+49. San Diego, United States 
+50. Shenzhen, China

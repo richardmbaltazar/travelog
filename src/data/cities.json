@@ -1,0 +1,254 @@
+{
+  "cities": [
+    {
+      "city": "Bangkok",
+      "country": "Thailand",
+      "language": ["Thai"]
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "language": ["English"]
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "language": ["French"]
+    },
+    {
+      "city": "Dubai",
+      "country": "United Arab Emirates",
+      "language": ["Arabic"]
+    },
+    {
+      "city": "New York City",
+      "country": "United States",
+      "language": ["English"]
+    },
+    {
+      "city": "Singapore",
+      "country": "Singapore",
+      "language": ["English", "Mandarin Chinese"]
+    },
+    {
+      "city": "Kuala Lumpur",
+      "country": "Malaysia",
+      "language": ["Malay"]
+    },
+    {
+      "city": "Istanbul",
+      "country": "Turkey",
+      "language": ["Turkish"]
+    },
+    {
+      "city": "Tokyo",
+      "country": "Japan",
+      "language": ["Japanese"]
+    },
+    {
+      "city": "Seoul",
+      "country": "South Korea",
+      "language": ["Korean"]
+    },
+    {
+      "city": "Hong Kong",
+      "country": "China",
+      "language": ["Cantonese Chinese"]
+    },
+    {
+      "city": "Barcelona",
+      "country": "Spain",
+      "language": ["Spanish"]
+    },
+    {
+      "city": "Amsterdam",
+      "country": "Netherlands",
+      "language": ["Dutch"]
+    },
+    {
+      "city": "Milan",
+      "country": "Italy",
+      "language": ["Italian"]
+    },
+    {
+      "city": "Taipei",
+      "country": "Taiwan",
+      "language": ["Taiwanese Mandarin"]
+    },
+    {
+      "city": "Rome",
+      "country": "Italy",
+      "language": ["Italian"]
+    },
+    {
+      "city": "Osaka",
+      "country": "Japan",
+      "language": ["Japanese"]
+    },
+    {
+      "city": "Vienna",
+      "country": "Austria",
+      "language": ["German"]
+    },
+    {
+      "city": "Shanghai",
+      "country": "China",
+      "language": ["Mandarin Chinese"]
+    },
+    {
+      "city": "Prague",
+      "country": "Czech Republic",
+      "language": ["Czech"]
+    },
+    {
+      "city": "Los Angeles",
+      "country": "United States",
+      "language": ["English"]
+    },
+    {
+      "city": "Madrid",
+      "country": "Spain",
+      "language": ["Spanish"]
+    },
+    {
+      "city": "Munich",
+      "country": "Germany",
+      "language": ["German"]
+    },
+    {
+      "city": "Miami",
+      "country": "United States",
+      "language": ["English"]
+    },
+    {
+      "city": "Dublin",
+      "country": "Ireland",
+      "language": ["English"]
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "language": ["German"]
+    },
+    {
+      "city": "Mumbai",
+      "country": "India",
+      "language": ["Hindi", "English"]
+    },
+    {
+      "city": "Riyadh",
+      "country": "Saudi Arabia",
+      "language": ["Arabic"]
+    },
+    {
+      "city": "Toronto",
+      "country": "Canada",
+      "language": ["English"]
+    },
+    {
+      "city": "Chennai",
+      "country": "India",
+      "language": ["Tamil"]
+    },
+    {
+      "city": "Beijing",
+      "country": "China",
+      "language": ["Mandarin Chinese"]
+    },
+    {
+      "city": "Lima",
+      "country": "Peru",
+      "language": ["Spanish"]
+    },
+    {
+      "city": "San Francisco",
+      "country": "United States",
+      "language": ["English"]
+    },
+    {
+      "city": "Vancouver",
+      "country": "Canada",
+      "language": ["English"]
+    },
+    {
+      "city": "Sydney",
+      "country": "Australia",
+      "language": ["English"]
+    },
+    {
+      "city": "Guangzhou",
+      "country": "China",
+      "language": ["Mandarin Chinese", "Cantonese Chinese"]
+    },
+    {
+      "city": "Lisbon",
+      "country": "Portugal",
+      "language": ["Portuguese"]
+    },
+    {
+      "city": "Frankfurt",
+      "country": "Germany",
+      "language": ["German"]
+    },
+    {
+      "city": "Johannesburg",
+      "country": "South Africa",
+      "language": ["English", "Zulu"]
+    },
+    {
+      "city": "Budapest",
+      "country": "Hungary",
+      "language": ["Hungarian"]
+    },
+    {
+      "city": "Naples",
+      "country": "Italy",
+      "language": ["Italian"]
+    },
+    {
+      "city": "Abu Dhabi",
+      "country": "United Arab Emirates",
+      "language": ["Arabic"]
+    },
+    {
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "language": ["Vietnamese"]
+    },
+    {
+      "city": "Mexico City",
+      "country": "Mexico",
+      "language": ["Spanish"]
+    },
+    {
+      "city": "Punta Cana",
+      "country": "Dominican Republic",
+      "language": ["Spanish"]
+    },
+    {
+      "city": "Brussels",
+      "country": "Belgium",
+      "language": ["French", "Dutch"]
+    },
+    {
+      "city": "Melbourne",
+      "country": "Australia",
+      "language": ["English"]
+    },
+    {
+      "city": "Delhi",
+      "country": "India",
+      "language": ["Hindi", "English"]
+    },
+    {
+      "city": "San Diego",
+      "country": "United States ",
+      "language": ["English"]
+    },
+    {
+      "city": "Shenzhen",
+      "country": "China",
+      "language": ["Mandarin Chinese", "Cantonese Chinese"]
+    }
+  ]
+}
