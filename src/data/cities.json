@@ -3,252 +3,302 @@
     {
       "city": "Bangkok",
       "country": "Thailand",
-      "language": ["Thai"]
+      "language": ["Thai"],
+      "currency": "THB"
     },
     {
       "city": "London",
       "country": "United Kingdom",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "GBP"
     },
     {
       "city": "Paris",
       "country": "France",
-      "language": ["French"]
+      "language": ["French"],
+      "currency": "EUR"
     },
     {
       "city": "Dubai",
       "country": "United Arab Emirates",
-      "language": ["Arabic"]
+      "language": ["Arabic"],
+      "currency": "AED"
     },
     {
       "city": "New York City",
       "country": "United States",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "USD"
     },
     {
       "city": "Singapore",
       "country": "Singapore",
-      "language": ["English", "Mandarin Chinese"]
+      "language": ["English", "Mandarin Chinese"],
+      "currency": "SGD"
     },
     {
       "city": "Kuala Lumpur",
       "country": "Malaysia",
-      "language": ["Malay"]
+      "language": ["Malay"],
+      "currency": "MYR"
     },
     {
       "city": "Istanbul",
       "country": "Turkey",
-      "language": ["Turkish"]
+      "language": ["Turkish"],
+      "currency": "TRY"
     },
     {
       "city": "Tokyo",
       "country": "Japan",
-      "language": ["Japanese"]
+      "language": ["Japanese"],
+      "currency": "JPY"
     },
     {
       "city": "Seoul",
       "country": "South Korea",
-      "language": ["Korean"]
+      "language": ["Korean"],
+      "currency": "KRW"
     },
     {
       "city": "Hong Kong",
       "country": "China",
-      "language": ["Cantonese Chinese"]
+      "language": ["Cantonese Chinese"],
+      "currency": "HKD"
     },
     {
       "city": "Barcelona",
       "country": "Spain",
-      "language": ["Spanish"]
+      "language": ["Spanish"],
+      "currency": "EUR"
     },
     {
       "city": "Amsterdam",
       "country": "Netherlands",
-      "language": ["Dutch"]
+      "language": ["Dutch"],
+      "currency": "EUR"
     },
     {
       "city": "Milan",
       "country": "Italy",
-      "language": ["Italian"]
+      "language": ["Italian"],
+      "currency": "EUR"
     },
     {
       "city": "Taipei",
       "country": "Taiwan",
-      "language": ["Taiwanese Mandarin"]
+      "language": ["Taiwanese Mandarin"],
+      "currency": "TWD"
     },
     {
       "city": "Rome",
       "country": "Italy",
-      "language": ["Italian"]
+      "language": ["Italian"],
+      "currency": "EUR"
     },
     {
       "city": "Osaka",
       "country": "Japan",
-      "language": ["Japanese"]
+      "language": ["Japanese"],
+      "currency": "JPY"
     },
     {
       "city": "Vienna",
       "country": "Austria",
-      "language": ["German"]
+      "language": ["German"],
+      "currency": "EUR"
     },
     {
       "city": "Shanghai",
       "country": "China",
-      "language": ["Mandarin Chinese"]
+      "language": ["Mandarin Chinese"],
+      "currency": "CNY"
     },
     {
       "city": "Prague",
       "country": "Czech Republic",
-      "language": ["Czech"]
+      "language": ["Czech"],
+      "currency": "CZK"
     },
     {
       "city": "Los Angeles",
       "country": "United States",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "USD"
     },
     {
       "city": "Madrid",
       "country": "Spain",
-      "language": ["Spanish"]
+      "language": ["Spanish"],
+      "currency": "EUR"
     },
     {
       "city": "Munich",
       "country": "Germany",
-      "language": ["German"]
+      "language": ["German"],
+      "currency": "EUR"
     },
     {
       "city": "Miami",
       "country": "United States",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "USD"
     },
     {
       "city": "Dublin",
       "country": "Ireland",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "EUR"
     },
     {
       "city": "Berlin",
       "country": "Germany",
-      "language": ["German"]
+      "language": ["German"],
+      "currency": "EUR"
     },
     {
       "city": "Mumbai",
       "country": "India",
-      "language": ["Hindi", "English"]
+      "language": ["Hindi", "English"],
+      "currency": "INR"
     },
     {
       "city": "Riyadh",
       "country": "Saudi Arabia",
-      "language": ["Arabic"]
+      "language": ["Arabic"],
+      "currency": "SAR"
     },
     {
       "city": "Toronto",
       "country": "Canada",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "CAD"
     },
     {
       "city": "Chennai",
       "country": "India",
-      "language": ["Tamil"]
+      "language": ["Tamil"],
+      "currency": "INR"
     },
     {
       "city": "Beijing",
       "country": "China",
-      "language": ["Mandarin Chinese"]
+      "language": ["Mandarin Chinese"],
+      "currency": "CNY"
     },
     {
       "city": "Lima",
       "country": "Peru",
-      "language": ["Spanish"]
+      "language": ["Spanish"],
+      "currency": "PEN"
     },
     {
       "city": "San Francisco",
       "country": "United States",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "USD"
     },
     {
       "city": "Vancouver",
       "country": "Canada",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "CAD"
     },
     {
       "city": "Sydney",
       "country": "Australia",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "AUD"
     },
     {
       "city": "Guangzhou",
       "country": "China",
-      "language": ["Mandarin Chinese", "Cantonese Chinese"]
+      "language": ["Mandarin Chinese", "Cantonese Chinese"],
+      "currency": "CNY"
     },
     {
       "city": "Lisbon",
       "country": "Portugal",
-      "language": ["Portuguese"]
+      "language": ["Portuguese"],
+      "currency": "EUR"
     },
     {
       "city": "Frankfurt",
       "country": "Germany",
-      "language": ["German"]
+      "language": ["German"],
+      "currency": "EUR"
     },
     {
       "city": "Johannesburg",
       "country": "South Africa",
-      "language": ["English", "Zulu"]
+      "language": ["English", "Zulu"],
+      "currency": "ZAR"
     },
     {
       "city": "Budapest",
       "country": "Hungary",
-      "language": ["Hungarian"]
+      "language": ["Hungarian"],
+      "currency": "HUF"
     },
     {
       "city": "Naples",
       "country": "Italy",
-      "language": ["Italian"]
+      "language": ["Italian"],
+      "currency": "EUR"
     },
     {
       "city": "Abu Dhabi",
       "country": "United Arab Emirates",
-      "language": ["Arabic"]
+      "language": ["Arabic"],
+      "currency": "AED"
     },
     {
       "city": "Ho Chi Minh City",
       "country": "Vietnam",
-      "language": ["Vietnamese"]
+      "language": ["Vietnamese"],
+      "currency": "VND"
     },
     {
       "city": "Mexico City",
       "country": "Mexico",
-      "language": ["Spanish"]
+      "language": ["Spanish"],
+      "currency": "MXN"
     },
     {
       "city": "Punta Cana",
       "country": "Dominican Republic",
-      "language": ["Spanish"]
+      "language": ["Spanish"],
+      "currency": "DOP"
     },
     {
       "city": "Brussels",
       "country": "Belgium",
-      "language": ["French", "Dutch"]
+      "language": ["French", "Dutch"],
+      "currency": "EUR"
     },
     {
       "city": "Melbourne",
       "country": "Australia",
-      "language": ["English"]
+      "language": ["English"],
+      "currency": "AUD"
     },
     {
       "city": "Delhi",
       "country": "India",
-      "language": ["Hindi", "English"]
+      "language": ["Hindi", "English"],
+      "currency": "INR"
     },
     {
       "city": "San Diego",
-      "country": "United States ",
-      "language": ["English"]
+      "country": "United States",
+      "language": ["English"],
+      "currency": "USD"
     },
     {
       "city": "Shenzhen",
       "country": "China",
-      "language": ["Mandarin Chinese", "Cantonese Chinese"]
+      "language": ["Mandarin Chinese", "Cantonese Chinese"],
+      "currency": "CNY"
     }
   ]
 }
