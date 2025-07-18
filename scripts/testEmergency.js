@@ -23,4 +23,4 @@ async function testEmergencyData() {
     console.log("Inserted emergency info:", data);
 }
 
-testEmergencyData();
+testEmergencyData(); // test
