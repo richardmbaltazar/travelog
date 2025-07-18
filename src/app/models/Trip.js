@@ -1,20 +1,11 @@
 import mongoose from 'mongoose';
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> bb12188 (Tested language phrase schema and DB connection)
 // Planner Schema
 const PlannerSchema = new mongoose.Schema({
     day: Number,
     activities: [String],
 }, {_id: false});
 
-<<<<<<< HEAD
-=======
->>>>>>> 027da6e (added details to destination, trip, and user)
-=======
->>>>>>> bb12188 (Tested language phrase schema and DB connection)
 // Trip schema
 const TripSchema = new mongoose.Schema({
     userId: {
