@@ -1,26 +1,37 @@
 import 'dotenv/config';
-import {connectDB} from '../src/app/lib/mongoose.js';
+
+import { connectDB } from '../src/app/lib/mongoose.js';
+
 import EmergencyInfo from '../src/app/models/EmergencyInfo.js';
 
 async function testEmergencyData() {
-    await connectDB(); // Connect to MongoDB
+  
+  await connectDB();
 
-    // Create a sample emergency record for Japan
-    const data = await EmergencyInfo.create({
-        country: "Japan",
-        emergencyNumbers: {
-            police: "110",
-            ambulance: "119",
-            fire: "119",
-        },
+  // Example nested emergency info document
+  const emergencyData = {
+    country: "Japan",
+    cities: [
+      {
+        city: "Tokyo",
+        contacts: [
+          { type: "police", number: "110", note: "Nationwide emergency number" },
+          { type: "ambulance", number: "119", note: "Emergency medical services" }
+        ],
         embassy: {
-            name: "U.S. Embassy Tokyo",
-            phone: "+81-3-3224-5000",
-            address: "Tokyo 107-8420, Japan",
-        },
-    });
+          name: "U.S. Embassy Tokyo",
+          phone: "+81 3-3224-5000",
+          address: "1-10-5 Akasaka, Minato-ku, Tokyo",
+          website: "https://jp.usembassy.gov"
+        }
+      },
+    ]
+  };
 
-    console.log("Inserted emergency info:", data);
+  const result = await EmergencyInfo.create(emergencyData);
+
+  console.dir(result, { depth: null, colors: true });
+
 }
 
 testEmergencyData();

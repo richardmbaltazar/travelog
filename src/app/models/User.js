@@ -6,7 +6,7 @@ const UserSchema = new mongoose.Schema({
     email: String,
     // password optional if using Firebase, can be used for local fallback
     password: String,
-    profilePicture: String, // new addition
+    profilePicture: String,
     created: {
         type: Date,
         default: Date.now,
