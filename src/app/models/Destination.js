@@ -11,9 +11,8 @@ const InfoCardSchema = new mongoose.Schema({
 
     },
     travelDocuments: String, // descriptions of visa/passport requirements
-    languagePhraseId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'LanguagePhrase'
+    languageSlug: {
+        type: String 
     },
     internet: {
         simOptions: String,
