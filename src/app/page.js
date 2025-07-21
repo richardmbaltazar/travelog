@@ -26,23 +26,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 py-10 bg-[#fefaf6] text-center font-sans">
-      <div className="mb-10">
-        <h1 className="text-4xl font-bold mb-2">Welcome to</h1>
-        <h2 className="text-5xl font-bold text-black mb-6">Travelog!</h2>
-        <p className="text-base text-gray-700 leading-relaxed mb-6">
-          Where your journey begins<br />
-          Discover places, plan adventures<br />
-          and capture memories<br />
-          All in ONE place.
-        </p>
-      </div>
-
-      <div className="flex flex-col items-center gap-3">
-        <p className="text-sm text-gray-600 mb-1">Ready to explore?</p>
-        <button className="bg-blue-400 hover:bg-blue-500 text-black text-xl font-semibold px-8 py-3 rounded-full shadow transition">
-          YES
-        </button>
-      </div>
+      
 
       <div className="absolute bottom-4 text-xs text-gray-400">
         <p>Logged in as {user.email}</p>

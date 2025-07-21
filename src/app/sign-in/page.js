@@ -2,8 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { auth } from "../firebase";
-import { useSignInWithEmailAndPassword, useAuthState, useSignInWithGoogle } from "react-firebase-hooks/auth";
+import { auth } from "@/app/firebase";
+import {
+  useSignInWithEmailAndPassword,
+  useAuthState,
+  useSignInWithGoogle,
+} from "react-firebase-hooks/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,15 +18,13 @@ export default function LoginPage() {
   const [statusType, setStatusType] = useState(""); // 'success' or 'error'
   const [user, loading] = useAuthState(auth);
 
-
   useEffect(() => {
-  if (!loading && user) {
+    if (!loading && user) {
       router.push("/");
     }
   }, [user, loading, router]);
 
-  const [signInUserWithEmailAndPassword] =
-    useSignInWithEmailAndPassword(auth);
+  const [signInUserWithEmailAndPassword] = useSignInWithEmailAndPassword(auth);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -53,7 +55,7 @@ export default function LoginPage() {
 
   const [signInWithGoogle] = useSignInWithGoogle(auth);
 
-  const handleGoogleLogin = async(e) => {
+  const handleGoogleLogin = async (e) => {
     e.preventDefault();
     setLoggingIn(true);
     setStatusMessage("");
@@ -61,7 +63,7 @@ export default function LoginPage() {
 
     try {
       const userCred = await signInWithGoogle();
-      if(userCred) {
+      if (userCred) {
         setStatusMessage("Login successful!");
         setStatusType("success");
         setTimeout(() => {
@@ -78,7 +80,7 @@ export default function LoginPage() {
     } finally {
       setLoggingIn(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-white px-4">
@@ -122,6 +124,16 @@ export default function LoginPage() {
             {loggingIn ? "Logging in..." : "Login"}
           </button>
         </form>
+
+        {/* Forgot Password Link */}
+        <div className="text-center mt-2">
+          <button
+            onClick={() => router.push("/forgot-password")}
+            className="text-sm font-medium text-blue-600 hover:underline"
+          >
+            Forgot password?
+          </button>
+        </div>
 
         {/* Conditional Status Message */}
         {statusMessage && (
