@@ -15,8 +15,13 @@ async function testEmergencyData() {
       {
         city: "Tokyo",
         contacts: [
-          { type: "police", number: "110", note: "Nationwide emergency number" },
-          { type: "ambulance", number: "119", note: "Emergency medical services" }
+          { type: "police",
+            number: "110",
+            note: "Nationwide emergency number"
+        },
+          { type: "ambulance",
+            number: "119",
+            note: "Emergency medical services" }
         ],
         embassy: {
           name: "U.S. Embassy Tokyo",
@@ -28,9 +33,8 @@ async function testEmergencyData() {
     ]
   };
 
-  const result = await EmergencyInfo.create(emergencyData);
-
-  console.dir(result, { depth: null, colors: true });
+  console.log("Inserted emergency info:");
+  console.dir(result.toObject(), { depth: null, colors: true });
 
 }
 
