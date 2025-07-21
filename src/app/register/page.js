@@ -7,7 +7,7 @@ import {
   useCreateUserWithEmailAndPassword,
   useSendEmailVerification,
 } from "react-firebase-hooks/auth";
-import { auth } from "../firebase";
+import { auth } from "@/app/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useEffect } from "react";
 
@@ -24,11 +24,10 @@ export default function RegisterPage() {
   const [user, loadings] = useAuthState(auth);
 
   useEffect(() => {
-  if (!loadings && user) {
+    if (!loadings && user) {
       router.push("/");
     }
   }, [user, loadings, router]);
-
 
   const handleRegister = async (e) => {
     e.preventDefault();
