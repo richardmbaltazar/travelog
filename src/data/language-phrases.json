@@ -1,5 +1,7 @@
-{
-  "english": {
+[
+  {
+    "language": "English",
+    "slug": "en",
     "essentials": [
       "I need help",
       "Call the police/ambulance!",
@@ -39,7 +41,9 @@
       "Where is the ATM?"
     ]
   },
-  "thai": {
+  {
+    "language": "Thai",
+    "slug": "th",
     "essentials": [
       "ฉันต้องการความช่วยเหลือ",
       "เรียกตำรวจ/รถพยาบาล!",
@@ -79,7 +83,9 @@
       "ตู้เอทีเอ็มอยู่ที่ไหน?"
     ]
   },
-  "french": {
+  {
+    "language": "French",
+    "slug": "fr",
     "essentials": [
       "J'ai besoin d'aide",
       "Appelez la police/l'ambulance !",
@@ -119,7 +125,9 @@
       "Où est le distributeur automatique ?"
     ]
   },
-  "arabic": {
+  {
+    "language": "Arabic",
+    "slug": "ar",
     "essentials": [
       "أحتاج إلى مساعدة",
       "اتصل بالشرطة/الإسعاف!",
@@ -159,7 +167,9 @@
       "أين يوجد جهاز الصراف الآلي؟"
     ]
   },
-  "mandarin": {
+  {
+    "language": "Mandarin",
+    "slug": "zh-m",
     "essentials": [
       "我需要帮助",
       "请叫警察/救护车！",
@@ -195,7 +205,9 @@
     ],
     "shopping": ["这个多少钱？", "你们收信用卡吗？", "自动取款机在哪里？"]
   },
-  "malay": {
+  {
+    "language": "Malay",
+    "slug": "ms",
     "essentials": [
       "Saya perlukan bantuan",
       "Tolong panggil polis/ambulans!",
@@ -235,7 +247,9 @@
       "Di manakah mesin ATM?"
     ]
   },
-  "turkish": {
+  {
+    "language": "Turkish",
+    "slug": "tr",
     "essentials": [
       "Yardıma ihtiyacım var",
       "Polisi/ambulansı çağırın!",
@@ -275,7 +289,9 @@
       "ATM nerede?"
     ]
   },
-  "japanese": {
+  {
+    "language": "Japanese",
+    "slug": "ja",
     "essentials": [
       "助けが必要です",
       "警察／救急車を呼んでください！",
@@ -315,7 +331,9 @@
       "ATMはどこですか？"
     ]
   },
-  "korean": {
+  {
+    "language": "Korean",
+    "slug": "ko",
     "essentials": [
       "도움이 필요해요",
       "경찰/구급차를 불러 주세요!",
@@ -355,7 +373,9 @@
       "ATM이 어디에 있나요?"
     ]
   },
-  "cantonese": {
+  {
+    "language": "Cantonese",
+    "slug": "zh-c",
     "essentials": [
       "我要幫手",
       "請叫警察／救護車！",
@@ -387,7 +407,9 @@
     ],
     "shopping": ["呢個幾錢？", "你收唔收信用卡？", "提款機喺邊？"]
   },
-  "spanish": {
+  {
+    "language": "Spanish",
+    "slug": "es",
     "essentials": [
       "Necesito ayuda",
       "¡Llame a la policía/ambulancia!",
@@ -427,7 +449,9 @@
       "¿Dónde está el cajero automático?"
     ]
   },
-  "dutch": {
+  {
+    "language": "Dutch",
+    "slug": "nl",
     "essentials": [
       "Ik heb hulp nodig",
       "Bel de politie/ambulance!",
@@ -467,7 +491,9 @@
       "Waar is de geldautomaat?"
     ]
   },
-  "italian": {
+  {
+    "language": "Italian",
+    "slug": "it",
     "essentials": [
       "Ho bisogno di aiuto",
       "Chiama la polizia/l'ambulanza!",
@@ -507,7 +533,9 @@
       "Dov'è il bancomat?"
     ]
   },
-  "german": {
+  {
+    "language": "German",
+    "slug": "de",
     "essentials": [
       "Ich brauche Hilfe",
       "Rufen Sie die Polizei/den Krankenwagen!",
@@ -547,7 +575,9 @@
       "Wo ist der Geldautomat?"
     ]
   },
-  "czech": {
+  {
+    "language": "Czech",
+    "slug": "cs",
     "essentials": [
       "Potřebuji pomoc",
       "Zavolejte policii/záchranku!",
@@ -587,7 +617,9 @@
       "Kde je bankomat?"
     ]
   },
-  "hindi": {
+  {
+    "language": "Hindi",
+    "slug": "hi",
     "essentials": [
       "मुझे मदद चाहिए",
       "पुलिस/एम्बुलेंस बुलाइए!",
@@ -627,7 +659,9 @@
       "एटीएम कहाँ है?"
     ]
   },
-  "tamil": {
+  {
+    "language": "Tamil",
+    "slug": "ta",
     "essentials": [
       "எனக்கு உதவி வேண்டும்",
       "போலீஸ்/ஆம்புலன்ஸ் அழைக்கவும்!",
@@ -667,7 +701,9 @@
       "ஏடிஎம் எங்கே இருக்கிறது?"
     ]
   },
-  "portuguese": {
+  {
+    "language": "Portuguese",
+    "slug": "pt",
     "essentials": [
       "Preciso de ajuda",
       "Chame a polícia/ambulância!",
@@ -707,7 +743,9 @@
       "Onde fica o caixa eletrônico?"
     ]
   },
-  "zulu": {
+  {
+    "language": "Zulu",
+    "slug": "zu",
     "essentials": [
       "Ngidinga usizo",
       "Shayela amaphoyisa/izimayini!",
@@ -747,7 +785,9 @@
       "I-ATM ikuphi?"
     ]
   },
-  "hungarian": {
+  {
+    "language": "Hungarian",
+    "slug": "hu",
     "essentials": [
       "Segítségre van szükségem",
       "Hívja a rendőrséget/mentőt!",
@@ -787,7 +827,9 @@
       "Hol van az ATM?"
     ]
   },
-  "vietnamese": {
+  {
+    "language": "Vietnamese",
+    "slug": "vi",
     "essentials": [
       "Tôi cần giúp đỡ",
       "Gọi cảnh sát/xe cứu thương!",
@@ -827,4 +869,4 @@
       "Máy rút tiền ở đâu?"
     ]
   }
-}
+]
