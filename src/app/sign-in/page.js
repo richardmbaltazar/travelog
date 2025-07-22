@@ -124,17 +124,7 @@ export default function LoginPage() {
             {loggingIn ? "Logging in..." : "Login"}
           </button>
         </form>
-
-        {/* Forgot Password Link */}
-        <div className="text-center mt-2">
-          <button
-            onClick={() => router.push("/forgot-password")}
-            className="text-sm font-medium text-blue-600 hover:underline"
-          >
-            Forgot password?
-          </button>
-        </div>
-
+        
         {/* Conditional Status Message */}
         {statusMessage && (
           <p
@@ -149,6 +139,18 @@ export default function LoginPage() {
             {statusMessage}
           </p>
         )}
+        
+        {/* Forgot Password Link */}
+        <div className="text-center mt-2">
+            <button
+              onClick={() => router.push("/forgot-password")}
+              className="text-sm font-medium text-blue-600 hover:underline"
+            >
+              Forgot password?
+            </button>
+        </div>
+
+      
 
         <div className="flex items-center my-6">
           <hr className="flex-grow border-gray-300" />
