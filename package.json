@@ -2,7 +2,7 @@
   "name": "travel-log",
   "version": "0.1.0",
   "private": true,
-  "type": "module", 
+  "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
@@ -10,9 +10,10 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "mongodb": "^6.17.0",
     "@tabler/icons-react": "^3.34.0",
+    "axios": "^1.10.0",
     "firebase": "^11.10.0",
+    "mongodb": "^6.17.0",
     "mongoose": "^8.16.3",
     "next": "15.3.5",
     "react": "^19.0.0",
