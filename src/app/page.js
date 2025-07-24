@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { auth } from "@/app/firebase";
-import { useAuthState, useSignOut } from "react-firebase-hooks/auth";
-import BurgerMenu from "@/components/layout/burgerMenu";
-import EditProfileOverlay from "@/components/layout/EditProfileOverlay";
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import { useAuthState, useSignOut } from 'react-firebase-hooks/auth';
+import BurgerMenu from '@/components/layout/burgerMenu';
+import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
 
 const mockItineraries = [
-  "Japan Trip",
-  "Italy 2024",
-  "Summer in NYC",
-  "Paris Adventure",
-  "Hiking in Yosemite",
-  "Beach Days",
+  'Japan Trip',
+  'Italy 2024',
+  'Summer in NYC',
+  'Paris Adventure',
+  'Hiking in Yosemite',
+  'Beach Days',
 ];
 
 export default function Home() {
@@ -22,10 +22,10 @@ export default function Home() {
   const router = useRouter();
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
- 
+
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/sign-in");
+      router.push('/sign-in');
     }
   }, [user, loading, router]);
 
@@ -55,7 +55,7 @@ export default function Home() {
       {/* Itinerary Cards */}
       <div className="grid grid-cols-2 gap-4">
         <button
-          onClick={() => router.push("/search")}
+          onClick={() => router.push('/search')}
           className="aspect-square bg-blue-400 rounded-md border-2 border-orange-300 flex items-center justify-center text-white text-4xl font-bold shadow"
         >
           +
@@ -81,9 +81,11 @@ export default function Home() {
         />
       )}
       {showEditProfile && (
-        <EditProfileOverlay onClose={() => setShowEditProfile(false)} user={user} />
+        <EditProfileOverlay
+          onClose={() => setShowEditProfile(false)}
+          user={user}
+        />
       )}
-
     </div>
   );
 }

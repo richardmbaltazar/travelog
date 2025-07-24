@@ -11,7 +11,9 @@ dotenv.config();
 
 // Function to call the emergency number API
 async function fetchEmergencyData(isoCode) {
-  const response = await fetch(`https://emergencynumberapi.com/api/country/${isoCode}`);
+  const response = await fetch(
+    `https://emergencynumberapi.com/api/country/${isoCode}`
+  );
   if (!response.ok) throw new Error(`Failed API call for ${isoCode}`);
   const data = await response.json();
   return data.data; // contains array of emergency services
@@ -40,7 +42,7 @@ async function main() {
     try {
       const emergencyData = await fetchEmergencyData(isoCode);
       console.log('Response for ${country}:', emergencyData);
-      const contacts = emergencyData.map(item => ({
+      const contacts = emergencyData.map((item) => ({
         type: item.type,
         number: item.number,
         note: item.note || '',
@@ -72,7 +74,7 @@ async function main() {
   console.log('Done and disconnected');
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('Fatal error:', err);
   process.exit(1);
 });

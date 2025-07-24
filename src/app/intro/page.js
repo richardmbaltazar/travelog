@@ -1,29 +1,29 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { auth } from "@/app/firebase";
-import { useAuthState } from "react-firebase-hooks/auth";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Autoplay } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/pagination";
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Pagination, Autoplay } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/pagination';
 
 const slides = [
   {
-    title: "One notification every day",
+    title: 'One notification every day',
     description: "Be ready when it arrives — it's time to Travelog.",
-    image: "/google-logo.png",
+    image: '/google-logo.png',
   },
   {
-    title: "Capture your moment",
-    description: "Take a snap, write a note, or log your memory instantly.",
-    image: "/google-logo.png",
+    title: 'Capture your moment',
+    description: 'Take a snap, write a note, or log your memory instantly.',
+    image: '/google-logo.png',
   },
   {
-    title: "Explore with friends",
-    description: "See what your friends are exploring in real-time.",
-    image: "/google-logo.png",
+    title: 'Explore with friends',
+    description: 'See what your friends are exploring in real-time.',
+    image: '/google-logo.png',
   },
 ];
 
@@ -35,7 +35,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/sign-in");
+      router.push('/sign-in');
     }
   }, [user, loading, router]);
 
@@ -75,7 +75,9 @@ export default function Home() {
                     />
                   </div>
                   <div className="text-center">
-                    <h2 className="text-lg font-semibold mb-1">{slide.title}</h2>
+                    <h2 className="text-lg font-semibold mb-1">
+                      {slide.title}
+                    </h2>
                     <p className="text-sm text-gray-700 px-4">
                       {slide.description}
                     </p>
@@ -91,7 +93,7 @@ export default function Home() {
       <div className="flex flex-col items-center gap-3">
         <p className="text-sm text-gray-600 mb-1">Ready to explore?</p>
         <button
-          onClick={() => router.push("/")}
+          onClick={() => router.push('/')}
           className="bg-blue-400 hover:bg-blue-500 text-black text-xl font-semibold px-8 py-3 rounded-full shadow transition"
         >
           YES

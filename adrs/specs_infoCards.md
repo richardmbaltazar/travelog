@@ -1,5 +1,7 @@
 # Specification documents - Info Cards
+
 ### Created 7/09/2025
+
 On the Dashboard for a Trip, the Info Cards are essential/useful information related to a destination.
 
 ## Features
@@ -16,7 +18,9 @@ Each bullet point is a separate info card.
 - Other - common scams/traveler tips (cultural etiquette ex. tipping, shoes indoors, etc)
 
 ### Language Phrases
+
 Each infocard for a location should contain the following phrases:
+
 - Essentials
 - - I need help.
 - - Call the police/ambulance!
@@ -51,4 +55,5 @@ Each infocard for a location should contain the following phrases:
 - - Where is the ATM?
 
 ## Related Items
+
 Dashboard

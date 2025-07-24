@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 // user schema definition
 const UserSchema = new mongoose.Schema({
@@ -21,4 +21,4 @@ const UserSchema = new mongoose.Schema({
 });
 
 // Avoid redefining model in dev
-export default mongoose.models.User || mongoose.model("User", UserSchema);
+export default mongoose.models.User || mongoose.model('User', UserSchema);

@@ -3,44 +3,46 @@
  */
 
 // Import modules
-const fs = require('fs')
-const path = require('path')
+const fs = require('fs');
+const path = require('path');
 
 // Read the md
 const text = fs
-    .readFileSync(path.join(__dirname, '../documentsExplaination.md'))
-    .toString('utf-8');
+  .readFileSync(path.join(__dirname, '../documentsExplaination.md'))
+  .toString('utf-8');
 
 // Find each country pair
-var textWithCountry = text.split('## ')
+var textWithCountry = text.split('## ');
 // Remove everything before the first text
-textWithCountry.shift()
+textWithCountry.shift();
 
 // For loop through all the countries/docs pair
-for(i in textWithCountry) {
+for (i in textWithCountry) {
+  // Get the country as it is the first thing after the ##
+  var spl = textWithCountry[i].split('\n');
+  var country = spl.shift();
 
-    // Get the country as it is the first thing after the ##
-    var spl = textWithCountry[i].split('\n')
-    var country = spl.shift()
+  // Find the documentation information
+  var description = spl.join('\n');
 
-    // Find the documentation information
-    var description = spl.join('\n')
+  // Format the result in the correct format
+  var result = {
+    country: country,
+    documentation: description,
+  };
 
-    // Format the result in the correct format
-    var result = {
-        country: country,
-        documentation: description
+  // Write it to every json file.
+  fs.writeFile(
+    path.join(__dirname, '../' + country + '.json'),
+    JSON.stringify(result, undefined, 2),
+    (err) => {
+      if (err) {
+        console.error(err);
+      } else {
+        print('Successfully Writen Data for ' + country);
+      }
     }
-
-    // Write it to every json file.
-    fs.writeFile(path.join(__dirname, '../' + country + '.json'), 
-        JSON.stringify(result, undefined, 2), err => {
-        if (err) {
-            console.error(err);
-        } else {
-            print('Successfully Writen Data for ' + country)
-        }
-    });
+  );
 }
 
 // Helper functions
@@ -50,5 +52,5 @@ for(i in textWithCountry) {
  * @param {any} text The content to print to console
  */
 function print(text) {
-    console.log(text)
+  console.log(text);
 }
