@@ -1,7 +1,7 @@
-import admin from "firebase-admin";
-import mongoose from "mongoose";
-import serviceAccount from "../../firebase-service-account.json" assert { type: "json" };
-import dotenv from "dotenv";
+import admin from 'firebase-admin';
+import mongoose from 'mongoose';
+import serviceAccount from '../../firebase-service-account.json' assert { type: 'json' };
+import dotenv from 'dotenv';
 
 dotenv.config();
 const MONGODB_URI = process.env.MONGODB_URI;
@@ -33,7 +33,7 @@ const UserSchema = new mongoose.Schema({
   },
 });
 
-const User = mongoose.models.User || mongoose.model("User", UserSchema);
+const User = mongoose.models.User || mongoose.model('User', UserSchema);
 
 async function syncAllUsers(nextPageToken) {
   const listUsersResult = await admin.auth().listUsers(1000, nextPageToken);
@@ -63,10 +63,10 @@ async function syncAllUsers(nextPageToken) {
 
 syncAllUsers()
   .then(() => {
-    console.log("All users synced");
+    console.log('All users synced');
     mongoose.disconnect();
   })
   .catch((err) => {
-    console.error("Error syncing users: ", err);
+    console.error('Error syncing users: ', err);
     mongoose.disconnect();
   });

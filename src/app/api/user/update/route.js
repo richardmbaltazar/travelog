@@ -1,5 +1,5 @@
-import { connectDB } from "@/app/lib/mongoose";
-import User from "@/app/models/User";
+import { connectDB } from '@/lib/mongoose';
+import User from '@/models/User';
 
 // usage: given a uid, update to new email, name, profile picture
 // body json: { uid, email?, name?, profilePicture? }
@@ -12,9 +12,9 @@ export async function POST(req) {
     const user = await User.findOne({ uid: uid });
 
     if (!user) {
-      return new Response(JSON.stringify({ message: "User not found" }), {
+      return new Response(JSON.stringify({ message: 'User not found' }), {
         status: 500,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
       });
     }
 
@@ -25,19 +25,19 @@ export async function POST(req) {
     await user.save();
 
     return new Response(
-      JSON.stringify({ message: "User profile successfully updated" }),
+      JSON.stringify({ message: 'User profile successfully updated' }),
       {
         status: 201,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
       }
     );
   } catch (err) {
     console.error(err);
     return new Response(
-      JSON.stringify({ error: "Failed to update user profile" }),
+      JSON.stringify({ error: 'Failed to update user profile' }),
       {
         status: 201,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
       }
     );
   }

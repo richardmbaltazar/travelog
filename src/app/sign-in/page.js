@@ -1,26 +1,26 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { auth } from "@/app/firebase";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
 import {
   useSignInWithEmailAndPassword,
   useAuthState,
   useSignInWithGoogle,
-} from "react-firebase-hooks/auth";
+} from 'react-firebase-hooks/auth';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
-  const [statusMessage, setStatusMessage] = useState("");
-  const [statusType, setStatusType] = useState(""); // 'success' or 'error'
+  const [statusMessage, setStatusMessage] = useState('');
+  const [statusType, setStatusType] = useState(''); // 'success' or 'error'
   const [user, loading] = useAuthState(auth);
 
   useEffect(() => {
     if (!loading && user) {
-      router.push("/");
+      router.push('/');
     }
   }, [user, loading, router]);
 
@@ -29,24 +29,24 @@ export default function LoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoggingIn(true);
-    setStatusMessage("");
-    setStatusType("");
+    setStatusMessage('');
+    setStatusType('');
 
     try {
       const userCred = await signInUserWithEmailAndPassword(email, password);
       if (userCred) {
-        setStatusMessage("Login successful!");
-        setStatusType("success");
+        setStatusMessage('Login successful!');
+        setStatusType('success');
         setTimeout(() => {
-          router.push("/");
+          router.push('/');
         }, 1000);
       } else {
-        setStatusMessage("Invalid email or password.");
-        setStatusType("error");
+        setStatusMessage('Invalid email or password.');
+        setStatusType('error');
       }
     } catch (err) {
-      setStatusMessage("Login failed.");
-      setStatusType("error");
+      setStatusMessage('Login failed.');
+      setStatusType('error');
       console.error(err);
     } finally {
       setLoggingIn(false);
@@ -58,24 +58,24 @@ export default function LoginPage() {
   const handleGoogleLogin = async (e) => {
     e.preventDefault();
     setLoggingIn(true);
-    setStatusMessage("");
-    setStatusType("");
+    setStatusMessage('');
+    setStatusType('');
 
     try {
       const userCred = await signInWithGoogle();
       if (userCred) {
-        setStatusMessage("Login successful!");
-        setStatusType("success");
+        setStatusMessage('Login successful!');
+        setStatusType('success');
         setTimeout(() => {
-          router.push("/");
+          router.push('/');
         }, 1000);
       } else {
-        setStatusMessage("Invalid email or password.");
-        setStatusType("error");
+        setStatusMessage('Invalid email or password.');
+        setStatusType('error');
       }
     } catch (err) {
-      setStatusMessage("Login failed.");
-      setStatusType("error");
+      setStatusMessage('Login failed.');
+      setStatusType('error');
       console.err(err);
     } finally {
       setLoggingIn(false);
@@ -121,36 +121,34 @@ export default function LoginPage() {
             disabled={loggingIn}
             className="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-md transition disabled:opacity-50"
           >
-            {loggingIn ? "Logging in..." : "Login"}
+            {loggingIn ? 'Logging in...' : 'Login'}
           </button>
         </form>
-        
+
         {/* Conditional Status Message */}
         {statusMessage && (
           <p
             className={`text-center text-sm mt-3 ${
-              statusType === "success"
-                ? "text-green-600"
-                : statusType === "error"
-                ? "text-red-600"
-                : "text-gray-600"
+              statusType === 'success'
+                ? 'text-green-600'
+                : statusType === 'error'
+                  ? 'text-red-600'
+                  : 'text-gray-600'
             }`}
           >
             {statusMessage}
           </p>
         )}
-        
+
         {/* Forgot Password Link */}
         <div className="text-center mt-2">
-            <button
-              onClick={() => router.push("/forgot-password")}
-              className="text-sm font-medium text-blue-600 hover:underline"
-            >
-              Forgot password?
-            </button>
+          <button
+            onClick={() => router.push('/forgot-password')}
+            className="text-sm font-medium text-blue-600 hover:underline"
+          >
+            Forgot password?
+          </button>
         </div>
-
-      
 
         <div className="flex items-center my-6">
           <hr className="flex-grow border-gray-300" />
@@ -171,7 +169,7 @@ export default function LoginPage() {
 
         <div className="text-center mt-6">
           <button
-            onClick={() => router.push("/register")}
+            onClick={() => router.push('/register')}
             className="text-sm font-medium text-blue-600 hover:underline"
           >
             Don&apos;t have an account? Register

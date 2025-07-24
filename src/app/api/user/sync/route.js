@@ -1,6 +1,6 @@
-import admin from "@/app/lib/firebase-admin";
-import connectDB from "@/app/lib/mongodb";
-import User from "@/app/models/User";
+import admin from '@/lib/firebase-admin';
+import connectDB from '@/app/lib/mongodb';
+import User from '@/models/User';
 
 // after sign-up, add user to mongodb
 // body json: { idToken }
@@ -14,9 +14,9 @@ export async function POST(req) {
 
     const existing = await User.findOne({ uid: decoded.uid });
     if (existing) {
-      return new Response(JSON.stringify({ message: "User already exists" }), {
+      return new Response(JSON.stringify({ message: 'User already exists' }), {
         status: 200,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
       });
     }
 
@@ -30,15 +30,15 @@ export async function POST(req) {
     });
 
     await user.save();
-    return new Response(JSON.stringify({ message: "User synced to MongoDB" }), {
+    return new Response(JSON.stringify({ message: 'User synced to MongoDB' }), {
       status: 201,
-      headers: { "Content-Type": "application/json" },
+      headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
     console.error(err);
-    return new Response(JSON.stringify({ error: "Failed to sync user" }), {
+    return new Response(JSON.stringify({ error: 'Failed to sync user' }), {
       status: 500,
-      headers: { "Content-Type": "application/json" },
+      headers: { 'Content-Type': 'application/json' },
     });
   }
 }

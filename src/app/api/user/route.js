@@ -1,5 +1,5 @@
-import { connectDB } from "@/app/lib/mongoose";
-import User from "@/app/models/User";
+import { connectDB } from '@/lib/mongoose';
+import User from '@/models/User';
 
 // return user data
 // body json: { uid }
@@ -12,26 +12,26 @@ export async function POST(request) {
     const user = await User.findOne({ uid: uid });
 
     if (!user) {
-      return new Response(JSON.stringify({ message: "User not found " }), {
+      return new Response(JSON.stringify({ message: 'User not found ' }), {
         status: 500,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
       });
     }
 
     return new Response(JSON.stringify({ user }), {
       status: 200,
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   } catch (err) {
     console.error(err);
     return new Response(
-      JSON.stringify({ error: "Unable to fetch user data!" }),
+      JSON.stringify({ error: 'Unable to fetch user data!' }),
       {
         status: 500,
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       }
     );

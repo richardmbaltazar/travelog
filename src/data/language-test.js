@@ -4,14 +4,13 @@ const rawData = fs.readFileSync('./cities.json', 'utf-8');
 const data = JSON.parse(rawData);
 console.log(data);
 
-let language = {}
+let language = {};
 
-for(const i of data.cities) {
-    for(const lang of i.language)
-        language[lang] = true;
+for (const i of data.cities) {
+  for (const lang of i.language) language[lang] = true;
 }
 
-console.log(language)
+console.log(language);
 
 /*
 Thai

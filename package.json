@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "sync-users": "node src/data/syncFirebase.js"
+    "eslint": "eslint --config config/eslint.config.mjs .",
+    "sync-users": "node src/data/syncFirebase.js",
+    "format": "prettier --config config/.prettierrc --write .",
+    "format:check": "prettier --config config/.prettierrc --check ."
   },
   "dependencies": {
     "@tabler/icons-react": "^3.34.0",
@@ -33,6 +36,7 @@
     "dotenv": "^17.2.0",
     "eslint": "^9.31.0",
     "eslint-config-next": "15.3.5",
+    "prettier": "^3.6.2",
     "tailwindcss": "^4"
   }
 }

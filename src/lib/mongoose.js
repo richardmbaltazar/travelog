@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!MONGODB_URI || !MONGODB_URI.startsWith("mongodb")) {
+if (!MONGODB_URI || !MONGODB_URI.startsWith('mongodb')) {
   throw new Error('Invalid MONGODB_URI environment variable inside .env.local');
 }
 

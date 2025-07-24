@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import { FaEdit } from "react-icons/fa";
+import { useState } from 'react';
+import Image from 'next/image';
+import { FaEdit } from 'react-icons/fa';
 
 export default function EditProfileOverlay({ onClose, user }) {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState(user?.email || "");
-  const [birthDate, setBirthDate] = useState("");
-  const [gender, setGender] = useState("");
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState(user?.email || '');
+  const [birthDate, setBirthDate] = useState('');
+  const [gender, setGender] = useState('');
 
   const handleSave = () => {
-    console.log("Profile saved:", {
+    console.log('Profile saved:', {
       firstName,
       lastName,
       username,
@@ -62,9 +62,9 @@ export default function EditProfileOverlay({ onClose, user }) {
           className="mt-4 flex flex-col gap-5"
         >
           {[
-            { label: "First Name", value: firstName, setValue: setFirstName },
-            { label: "Last Name", value: lastName, setValue: setLastName },
-            { label: "Username", value: username, setValue: setUsername },
+            { label: 'First Name', value: firstName, setValue: setFirstName },
+            { label: 'Last Name', value: lastName, setValue: setLastName },
+            { label: 'Username', value: username, setValue: setUsername },
           ].map(({ label, value, setValue }) => (
             <div key={label} className="flex flex-col">
               <label className="text-white text-sm mb-1">{label}</label>
@@ -98,22 +98,22 @@ export default function EditProfileOverlay({ onClose, user }) {
           <div className="flex flex-col relative">
             <label className="text-white text-sm mb-1">Gender</label>
             <select
-                value={gender}
-                onChange={(e) => setGender(e.target.value)}
-                className="appearance-none rounded-full px-4 py-2 border border-black text-black bg-white pr-10"
+              value={gender}
+              onChange={(e) => setGender(e.target.value)}
+              className="appearance-none rounded-full px-4 py-2 border border-black text-black bg-white pr-10"
             >
-                <option value="">Select</option>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-                <option value="nonbinary">Non-binary</option>
-                <option value="other">Other</option>
-                <option value="prefer_not">Prefer not to say</option>
+              <option value="">Select</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="nonbinary">Non-binary</option>
+              <option value="other">Other</option>
+              <option value="prefer_not">Prefer not to say</option>
             </select>
             {/* Custom dropdown icon */}
             <div className="pointer-events-none absolute right-5 top-[36px] text-black">
-                ▼
+              ▼
             </div>
-        </div>
+          </div>
 
           <button
             type="submit"
