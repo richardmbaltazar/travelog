@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/app/firebase";
-import { useAuthState} from "react-firebase-hooks/auth";
+import { useAuthState } from "react-firebase-hooks/auth";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
@@ -55,7 +55,7 @@ export default function Home() {
         <h2 className="text-5xl font-bold text-black mb-6">Travelog!</h2>
 
         {/* Swiper */}
-        <div className="w-[360px] max-w-md mx-auto">
+        <div className="w-[280px] max-w-md mx-auto">
           <Swiper
             pagination={{ clickable: true }}
             autoplay={{ delay: 3000, disableOnInteraction: false }}
@@ -76,7 +76,9 @@ export default function Home() {
                   </div>
                   <div className="text-center">
                     <h2 className="text-lg font-semibold mb-1">{slide.title}</h2>
-                    <p className="text-sm text-gray-700 px-4">{slide.description}</p>
+                    <p className="text-sm text-gray-700 px-4">
+                      {slide.description}
+                    </p>
                   </div>
                 </div>
               </SwiperSlide>
@@ -88,11 +90,13 @@ export default function Home() {
       {/* Action Section */}
       <div className="flex flex-col items-center gap-3">
         <p className="text-sm text-gray-600 mb-1">Ready to explore?</p>
-        <button onClick={()=> router.push("/")}className="bg-blue-400 hover:bg-blue-500 text-black text-xl font-semibold px-8 py-3 rounded-full shadow transition">
+        <button
+          onClick={() => router.push("/")}
+          className="bg-blue-400 hover:bg-blue-500 text-black text-xl font-semibold px-8 py-3 rounded-full shadow transition"
+        >
           YES
         </button>
       </div>
-
     </div>
   );
 }
