@@ -17,7 +17,7 @@ const text = fs
 var textWithCountry = text.split('## ');
 // Remove everything before the first text
 textWithCountry.shift();
-const results = []
+const results = [];
 
 // For loop through all the countries/docs pair
 for (let i in textWithCountry) {
@@ -38,39 +38,38 @@ for (let i in textWithCountry) {
   results.push(result);
 }
 
-
-  // Write it to documents.json
-  fs.writeFile(
-    path.join(__dirname, '../documents.json'),
-    JSON.stringify(results, undefined, 2),
-    (err) => {
-      if (err) {
-        console.error(err);
-      } else {
-        console.log('Successfully Writen Data!');
-      }
+// Write it to documents.json
+fs.writeFile(
+  path.join(__dirname, '../documents.json'),
+  JSON.stringify(results, undefined, 2),
+  (err) => {
+    if (err) {
+      console.error(err);
+    } else {
+      console.log('Successfully Writen Data!');
     }
-  );
+  }
+);
 
 // Helper functions
 /**
  * Parse the given markdown text into a JSON format.
  * @param {string} markdown The markdown text to parse
- * @returns {Array} An array of objects containing the requirement and 
+ * @returns {Array} An array of objects containing the requirement and
  * description
  */
 export function parseMarkdownToJson(markdown) {
   // Split the markdown text into lines
   // and parse each line to extract the requirement and description
   const lines = markdown.split('\n');
-  lines.shift()
+  lines.shift();
   let result = [];
   let curr = -1;
 
   // Loop through each line and parse the requirement and description
-  // If the line starts with a space, it is a description of the previous 
+  // If the line starts with a space, it is a description of the previous
   // requirement
-  for ( let i = 0; i < lines.length; i++ ) {
+  for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     // Skip empty lines
     if (line.substring(4).length === 0) continue;
@@ -82,10 +81,10 @@ export function parseMarkdownToJson(markdown) {
         console.error('Error: No requirement found before description');
       }
       result[curr].description.push(line.substring(4));
-    // If the line does not start with a space, it is a new requirement
+      // If the line does not start with a space, it is a new requirement
     } else {
       let req = line.substring(2, line.length - 1);
-      if (req.length === 0)continue;
+      if (req.length === 0) continue;
 
       // If the requirement starts with [source], remove it
       // and trim the requirement
@@ -95,7 +94,7 @@ export function parseMarkdownToJson(markdown) {
       result.push({
         requirement: req,
         description: [],
-      })
+      });
       curr += 1;
     }
   }
@@ -109,4 +108,4 @@ export function parseMarkdownToJson(markdown) {
  */
 function startsWithSpace(string) {
   return string.indexOf(string.trim()) != 0;
-};
+}

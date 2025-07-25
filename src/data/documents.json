@@ -34,9 +34,7 @@
       },
       {
         "requirement": "Nationals of EU, EEA countries, Switzerland, and others (e.g. Australia, Japa",
-        "description": [
-          "Canada, US) - Do not need a visa to enter Austria"
-        ]
+        "description": ["Canada, US) - Do not need a visa to enter Austria"]
       },
       {
         "requirement": "Needed Documentation",
@@ -482,9 +480,7 @@
       },
       {
         "requirement": "Passport Requirements",
-        "description": [
-          "Valid passport (recommended 6 months validity)"
-        ]
+        "description": ["Valid passport (recommended 6 months validity)"]
       },
       {
         "requirement": "Required Documents",
@@ -555,9 +551,7 @@
       },
       {
         "requirement": "Passport Requirements",
-        "description": [
-          "Valid passport with at least **6 months** remaining"
-        ]
+        "description": ["Valid passport with at least **6 months** remaining"]
       },
       {
         "requirement": "Required Documents",
@@ -892,9 +886,7 @@
       },
       {
         "requirement": "Required Documents",
-        "description": [
-          "Return or onward ticket"
-        ]
+        "description": ["Return or onward ticket"]
       }
     ]
   },
@@ -909,9 +901,7 @@
       },
       {
         "requirement": "Passport Requirements",
-        "description": [
-          "Valid for at least 6 months from arrival"
-        ]
+        "description": ["Valid for at least 6 months from arrival"]
       },
       {
         "requirement": "Required Documents",
@@ -942,10 +932,7 @@
       },
       {
         "requirement": "Required Documents",
-        "description": [
-          "Valid ETA (if needed)",
-          "Return or onward ticket"
-        ]
+        "description": ["Valid ETA (if needed)", "Return or onward ticket"]
       }
     ]
   },
