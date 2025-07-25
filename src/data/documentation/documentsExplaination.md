@@ -24,23 +24,6 @@ below. It is fully commented.
   - A valid visa or authority to enter Australia (including electronic visas)
   - A completed and signed Incoming Passenger card, including health and
     character declaration.
-- Other acceptable travel documents include:
-  - Document of Identity (if holder is not an Australian citizen then a visa
-    is required)
-  - Certificate of Identity (a visa is required) - see below
-  - Document for Travel to Australia – DFTTA (a visa is required. DFTTAs are
-    normally issued to offshore refugee and humanitarian entrants for their
-    initial entry to Australia)
-  - ImmiCard (the ImmiCard has replaced the DFTTA and is normally issued to
-    offshore refugee and humanitarian entrants or travellers unable to obtain a
-    suitable national passport for their initial entry to Australia)
-  - Laissez Passer (a visa is required)
-  - Convention Travel Document (may be know as Titre de Voyage (TDV) – a visa
-    is required)
-  - Documents issued to refugees (a visa is required)
-  - ‘Kinderreisepass’ (Children’s passport) issued to German minors under 12
-    years old with a maximum validity of 12 months
-  - Military documents for military personnel travelling by air.
 
 ## Austria
 

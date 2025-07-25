@@ -123,10 +123,14 @@ export async function PUT(request) {
   try {
     // Connect to the database and create a new trip with the given fields
     await connectDB();
+
+    let destinationIds = destinations.map((dest) => {
+      return new mongoose.Types.ObjectId(dest);
+    });
     const trip = new Trip({
       userId: new mongoose.Types.ObjectId(userId),
       title: title,
-      destinations: new mongoose.Types.ObjectId(destinations),
+      destinations: destinationIds,
       startDate: new Date(startDate),
       endDate: new Date(endDate),
       notes: notes || '',

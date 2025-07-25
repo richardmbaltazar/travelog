@@ -90,10 +90,8 @@ Stores points of interest for each desintation
 Stores visa or document(s) info
 
 - \_id
-- destination ID
-- documentType
+- destinationId
 - requirements
-- image?
 
 ### Changes to this document
 
