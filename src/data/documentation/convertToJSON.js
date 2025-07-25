@@ -47,21 +47,12 @@ for (let i in textWithCountry) {
       if (err) {
         console.error(err);
       } else {
-        print('Successfully Writen Data!');
+        console.log('Successfully Writen Data!');
       }
     }
   );
 
 // Helper functions
-
-/**
- * Print the given text to console
- * @param {any} text The content to print to console
- */
-function print(text) {
-  console.log(text);
-}
-
 /**
  * Parse the given markdown text into a JSON format.
  * @param {string} markdown The markdown text to parse
@@ -81,15 +72,26 @@ export function parseMarkdownToJson(markdown) {
   // requirement
   for ( let i = 0; i < lines.length; i++ ) {
     const line = lines[i];
-    if (line.substring(4).length === 0) continue; // Skip empty lines
+    // Skip empty lines
+    if (line.substring(4).length === 0) continue;
+    // If the line starts with a space, it is a description of the previous
+    // requirement, so we add it to the description array of the last
+    // requirement
     if (startsWithSpace(line)) {
       if (curr === -1) {
         console.error('Error: No requirement found before description');
       }
       result[curr].description.push(line.substring(4));
+    // If the line does not start with a space, it is a new requirement
     } else {
-      const req = line.substring(11, line.length - 1);
+      let req = line.substring(2, line.length - 1);
       if (req.length === 0)continue;
+
+      // If the requirement starts with [source], remove it
+      // and trim the requirement
+      if (req.toLowerCase().startsWith('[source]')) {
+        req = req.substring(9).trim(); // Remove [source] prefix
+      }
       result.push({
         requirement: req,
         description: [],

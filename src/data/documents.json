@@ -7,7 +7,7 @@
         "description": []
       },
       {
-        "requirement": "ealand Resident",
+        "requirement": "For New Zealand Resident",
         "description": [
           "A valid New Zealand passport",
           "A completed and signed Incoming Passenger Card, including health and",
@@ -15,7 +15,7 @@
         ]
       },
       {
-        "requirement": "ens of other nation",
+        "requirement": "For citizens of other nation",
         "description": [
           "A valid passport or other acceptable travel document",
           "A valid visa or authority to enter Australia (including electronic visas)",
@@ -33,13 +33,13 @@
         "description": []
       },
       {
-        "requirement": " of EU, EEA countries, Switzerland, and others (e.g. Australia, Japa",
+        "requirement": "Nationals of EU, EEA countries, Switzerland, and others (e.g. Australia, Japa",
         "description": [
           "Canada, US) - Do not need a visa to enter Austria"
         ]
       },
       {
-        "requirement": "cumentation",
+        "requirement": "Needed Documentation",
         "description": [
           "A valid passport",
           "Visa (if required)",
@@ -59,7 +59,7 @@
         "description": []
       },
       {
-        "requirement": "cumentation",
+        "requirement": "Needed Documentation",
         "description": [
           "Valid passport",
           "Recent passport sized photographs",
@@ -109,7 +109,7 @@
         "description": []
       },
       {
-        "requirement": "is",
+        "requirement": "Tourist Vis",
         "description": [
           "Recent photo of applicant",
           "Color copy of the applicant's passport bio page",
@@ -126,7 +126,7 @@
         "description": []
       },
       {
-        "requirement": "n",
+        "requirement": "US Citizen",
         "description": [
           "passport",
           "or birth certificate",
@@ -135,7 +135,7 @@
         ]
       },
       {
-        "requirement": "ent Resident",
+        "requirement": "US Permanent Resident",
         "description": [
           "passport",
           "or birth certificate",
@@ -145,7 +145,7 @@
         ]
       },
       {
-        "requirement": " countrie",
+        "requirement": "For other countrie",
         "description": [
           "Completed visa",
           "Travel Documents such as Passport",
@@ -162,7 +162,7 @@
         "description": []
       },
       {
-        "requirement": "s",
+        "requirement": "Document",
         "description": [
           "Valid passport",
           "Visa (If required)",
@@ -182,7 +182,7 @@
         "description": []
       },
       {
-        "requirement": "s",
+        "requirement": "Document",
         "description": [
           "Valid travel document",
           "visa if required",
@@ -200,7 +200,7 @@
         "description": []
       },
       {
-        "requirement": "s",
+        "requirement": "Document",
         "description": [
           "Passport with a minimum validity of six (6) months.",
           "Air, maritime or land ticket of entrance and return.",
@@ -219,7 +219,7 @@
         "description": []
       },
       {
-        "requirement": "s",
+        "requirement": "Document",
         "description": [
           "A valid passport issued less than 10 years before and valid for at least 3",
           "months after the envisaged departure date",
@@ -249,7 +249,7 @@
         "description": []
       },
       {
-        "requirement": "s",
+        "requirement": "Document",
         "description": [
           "Application form.",
           "Valid passport.",
@@ -274,7 +274,7 @@
         "description": []
       },
       {
-        "requirement": "s",
+        "requirement": "Document",
         "description": [
           "Application for Entry for Visit/Trasit in Hongkong",
           "The applicant's recent photograph",
@@ -300,14 +300,14 @@
         "description": []
       },
       {
-        "requirement": "pt nationals (e.g. US, Canada, Australia, Japan, Singapore)",
+        "requirement": "Visa-exempt nationals (e.g. US, Canada, Australia, Japan, Singapore)",
         "description": [
           "May stay up to 90 days within any 180-day period in the Schengen Area",
           "Passport must be valid at least 3 months beyond the planned departure from the Schengen Area"
         ]
       },
       {
-        "requirement": "Documentation",
+        "requirement": "Required Documentation",
         "description": [
           "Valid passport",
           "Return or onward ticket",
@@ -315,7 +315,7 @@
         ]
       },
       {
-        "requirement": " requiring a visa",
+        "requirement": "Nationals requiring a visa",
         "description": [
           "Must obtain a Schengen short-stay visa (C-type) prior to travel"
         ]
@@ -330,7 +330,7 @@
         "description": []
       },
       {
-        "requirement": " Required",
+        "requirement": "Documents Required",
         "description": [
           "Valid passport (must be valid at least 6 months beyond arrival and have at least 2 blank pages)",
           "Tourist visa, e-Tourist visa, or visa on arrival (depending on nationality)",
@@ -348,14 +348,14 @@
         "description": []
       },
       {
-        "requirement": "iss nationals",
+        "requirement": "EU/EEA/Swiss nationals",
         "description": [
           "No visa required",
           "Entry permitted with valid passport or national ID card"
         ]
       },
       {
-        "requirement": "tionals (e.g. US, Canada, Australia)",
+        "requirement": "Non-EU nationals (e.g. US, Canada, Australia)",
         "description": [
           "Valid passport",
           "May enter without a visa for tourism up to 90 days (depending on nationality)",
@@ -373,14 +373,14 @@
         "description": []
       },
       {
-        "requirement": "pt nationals (e.g. US, Canada, Australia, Japan, etc.)",
+        "requirement": "Visa-exempt nationals (e.g. US, Canada, Australia, Japan, etc.)",
         "description": [
           "May stay up to 90 days in a 180-day period in the Schengen Area",
           "Passport must be valid at least 3 months beyond planned departure and issued within the last 10 years"
         ]
       },
       {
-        "requirement": "Documentation",
+        "requirement": "Required Documentation",
         "description": [
           "Valid passport",
           "Proof of accommodation",
@@ -390,7 +390,7 @@
         ]
       },
       {
-        "requirement": " requiring a visa",
+        "requirement": "Nationals requiring a visa",
         "description": [
           "Must apply for a Schengen short-stay visa before travel"
         ]
@@ -405,7 +405,7 @@
         "description": []
       },
       {
-        "requirement": "pt nationals (e.g. US, EU, UK, Canada, Australia)",
+        "requirement": "Visa-exempt nationals (e.g. US, EU, UK, Canada, Australia)",
         "description": [
           "Stay up to 90 days (some nationalities have 15 or 30-day limits)",
           "Passport must be valid for the duration of stay and contain at least 1.5 blank pages",
@@ -414,7 +414,7 @@
         ]
       },
       {
-        "requirement": " requiring a visa",
+        "requirement": "Nationals requiring a visa",
         "description": [
           "Valid passport",
           "Completed visa application form and recent photo",
@@ -424,7 +424,7 @@
         ]
       },
       {
-        "requirement": "te",
+        "requirement": "Future Note",
         "description": [
           "Japan is planning to introduce an electronic travel authorization system (\"JESTA\") for visa-exempt nationals by 2030"
         ]
@@ -439,20 +439,20 @@
         "description": []
       },
       {
-        "requirement": "pt Entry",
+        "requirement": "Visa-Exempt Entry",
         "description": [
           "Many nationalities (e.g. US, UK, EU, Japan) can enter visa-free for tourism/business up to **90 days**"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least **6 months** beyond date of entry",
           "At least **1 blank page**"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Proof of return/onward travel",
           "Sufficient funds for stay",
@@ -460,7 +460,7 @@
         ]
       },
       {
-        "requirement": "l Requirements",
+        "requirement": "Additional Requirements",
         "description": [
           "Completion of the **Malaysia Digital Arrival Card (MDAC)** within **3 days before arrival**"
         ]
@@ -475,19 +475,19 @@
         "description": []
       },
       {
-        "requirement": "pt Entry",
+        "requirement": "Visa-Exempt Entry",
         "description": [
           "Citizens of US, Canada, EU, Japan, South Korea, and others may enter **visa-free for up to 180 days** for tourism"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid passport (recommended 6 months validity)"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Completed **Multiple Immigration Form (FMM)** (often provided on flights or available online)",
           "Proof of accommodation and return/onward ticket (may be requested)",
@@ -495,7 +495,7 @@
         ]
       },
       {
-        "requirement": "ired",
+        "requirement": "Visa Required",
         "description": [
           "Travelers from countries not visa-exempt must apply for a Mexican visitor visa before travel"
         ]
@@ -510,13 +510,13 @@
         "description": []
       },
       {
-        "requirement": "Area Member",
+        "requirement": "Schengen Area Member",
         "description": [
           "Visa-exempt nationals (e.g. US, UK, Canada, Australia, Japan) may stay up to **90 days in any 180-day period**"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least **3 months** beyond intended departure",
           "Issued within the last **10 years**",
@@ -524,7 +524,7 @@
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Proof of accommodation (hotel booking or host invitation)",
           "Proof of sufficient financial means (€55/day)",
@@ -533,7 +533,7 @@
         ]
       },
       {
-        "requirement": "ired",
+        "requirement": "Visa Required",
         "description": [
           "Schengen visa (short-stay C visa) for nationalities not visa-exempt"
         ]
@@ -548,19 +548,19 @@
         "description": []
       },
       {
-        "requirement": "pt Entry",
+        "requirement": "Visa-Exempt Entry",
         "description": [
           "US, EU, Canada, Australia, Japan, and others can enter **visa-free for up to 183 days**"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid passport with at least **6 months** remaining"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Return or onward ticket (may be requested)",
           "Proof of accommodation and sufficient funds (may be requested)",
@@ -568,7 +568,7 @@
         ]
       },
       {
-        "requirement": "ired",
+        "requirement": "Visa Required",
         "description": [
           "Travelers from non-exempt countries must apply for a tourist visa in advance"
         ]
@@ -583,13 +583,13 @@
         "description": []
       },
       {
-        "requirement": "Area Member",
+        "requirement": "Schengen Area Member",
         "description": [
           "Visa-exempt nationals (e.g. US, UK, Canada, Australia, Japan) may enter for **up to 90 days in a 180-day period**"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least **3 months beyond departure**",
           "Issued within the last **10 years**",
@@ -597,7 +597,7 @@
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Proof of accommodation",
           "Proof of sufficient funds (€40/day plus €75 entry)",
@@ -606,13 +606,13 @@
         ]
       },
       {
-        "requirement": "ired",
+        "requirement": "Visa Required",
         "description": [
           "Travelers needing a visa must apply for a Schengen short-stay visa"
         ]
       },
       {
-        "requirement": "l Notes",
+        "requirement": "Additional Notes",
         "description": [
           "ETIAS travel authorization will become mandatory from **2026** for visa-exempt travelers"
         ]
@@ -627,13 +627,13 @@
         "description": []
       },
       {
-        "requirement": "t Requirements:*",
+        "requirement": "**Passport Requirements:*",
         "description": [
           "Must be valid for at least 6 months beyond the date of entry"
         ]
       },
       {
-        "requirement": "licy:*",
+        "requirement": "**Visa Policy:*",
         "description": [
           "eVisa available for citizens of 50+ countries including US, UK, EU, Australia, Japan, and South Korea",
           "Visa-on-arrival also permitted for eligible nationalities at certain airports",
@@ -641,7 +641,7 @@
         ]
       },
       {
-        "requirement": "d Documents:*",
+        "requirement": "**Required Documents:*",
         "description": [
           "Valid passport",
           "eVisa or appropriate visa type (tourist, business, pilgrimage, etc.)",
@@ -651,7 +651,7 @@
         ]
       },
       {
-        "requirement": " Notes:*",
+        "requirement": "**Special Notes:*",
         "description": [
           "Non-Muslim visitors are not allowed to enter the holy cities of Mecca and parts of Medina",
           "Female travelers do not require a male guardian, and modest dress is expected"
@@ -667,20 +667,20 @@
         "description": []
       },
       {
-        "requirement": "t Requirements:*",
+        "requirement": "**Passport Requirements:*",
         "description": [
           "Must be valid for at least 6 months beyond the date of entry"
         ]
       },
       {
-        "requirement": "licy:*",
+        "requirement": "**Visa Policy:*",
         "description": [
           "Visa-free for up to 30 or 90 days for most countries (e.g. US, EU, Canada, Australia, Japan)",
           "Others must apply for a visa in advance"
         ]
       },
       {
-        "requirement": "d Documents:*",
+        "requirement": "**Required Documents:*",
         "description": [
           "SG Arrival Card (electronic submission required 3 days before entry)",
           "Valid passport",
@@ -690,7 +690,7 @@
         ]
       },
       {
-        "requirement": "Requirements:*",
+        "requirement": "**Health Requirements:*",
         "description": [
           "Yellow fever vaccination certificate if arriving from infected areas"
         ]
@@ -705,21 +705,21 @@
         "description": []
       },
       {
-        "requirement": "t Requirements:*",
+        "requirement": "**Passport Requirements:*",
         "description": [
           "Must be valid for at least 30 days after intended departure",
           "At least two blank pages required"
         ]
       },
       {
-        "requirement": "licy:*",
+        "requirement": "**Visa Policy:*",
         "description": [
           "Visa-free access for up to 90 days for many nationalities (e.g. US, UK, Canada, most EU countries)",
           "Others must apply for a visitor visa in advance"
         ]
       },
       {
-        "requirement": "d Documents:*",
+        "requirement": "**Required Documents:*",
         "description": [
           "Valid passport",
           "Proof of return or onward travel",
@@ -728,7 +728,7 @@
         ]
       },
       {
-        "requirement": " Notes:*",
+        "requirement": "**Special Notes:*",
         "description": [
           "Travelers with children must carry unabridged birth certificates and consent letters (if not traveling with both parents)"
         ]
@@ -743,13 +743,13 @@
         "description": []
       },
       {
-        "requirement": "t Requirements:*",
+        "requirement": "**Passport Requirements:*",
         "description": [
           "Must be valid for at least 3 months beyond the date of entry"
         ]
       },
       {
-        "requirement": "licy:*",
+        "requirement": "**Visa Policy:*",
         "description": [
           "Visa-free for up to 90 days for many countries (e.g. US, Canada, Australia, EU)",
           "K-ETA (Korea Electronic Travel Authorization) required for visa-free nationals (must be approved before boarding)",
@@ -757,7 +757,7 @@
         ]
       },
       {
-        "requirement": "d Documents:*",
+        "requirement": "**Required Documents:*",
         "description": [
           "Valid passport",
           "Approved K-ETA (for eligible visa-free travelers)",
@@ -776,21 +776,21 @@
         "description": []
       },
       {
-        "requirement": "t Requirements:*",
+        "requirement": "**Passport Requirements:*",
         "description": [
           "Valid for at least 3 months beyond planned departure",
           "Issued within the last 10 years"
         ]
       },
       {
-        "requirement": "licy:*",
+        "requirement": "**Visa Policy:*",
         "description": [
           "Part of Schengen Area; visa-free access for up to 90 days in a 180-day period for many countries (e.g. US, UK, Canada, Australia, Japan)",
           "Others require a short-stay Schengen visa"
         ]
       },
       {
-        "requirement": "d Documents:*",
+        "requirement": "**Required Documents:*",
         "description": [
           "Valid passport",
           "Proof of accommodation",
@@ -800,7 +800,7 @@
         ]
       },
       {
-        "requirement": "Requirement:*",
+        "requirement": "**Future Requirement:*",
         "description": [
           "ETIAS (Electronic Travel Authorization) will be mandatory starting in 2026 for visa-exempt travelers"
         ]
@@ -811,20 +811,20 @@
     "destinationId": "Switzerland",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "Visa-free for tourism/business stays of up to 90 days within any 180-day Schengen period"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least 6 months after departure from the Schengen Area",
           "At least 1 blank page"
         ]
       },
       {
-        "requirement": "l Info",
+        "requirement": "Additional Info",
         "description": [
           "No vaccination required",
           "Customs may ask about funds if carrying more than CHF 10,000"
@@ -836,19 +836,19 @@
     "destinationId": "Taiwan",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "Visa-free entry for many nationalities (e.g. U.S., EU, Japan) for up to 90 days"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least 6 months at entry (U.S. and Japanese passports only need to be valid for the duration of stay)"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Return or onward ticket",
           "Emergency passports accepted for U.S. citizens"
@@ -860,13 +860,13 @@
     "destinationId": "Thailand",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "Visa-free entry for up to 30 days by air and 15 days by land for many nationalities"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least 6 months from arrival",
           "At least 1 blank page"
@@ -878,20 +878,20 @@
     "destinationId": "Turkey",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "e-Visa required for many nationalities; others are visa-exempt"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least 150 days (approximately 5 months) after entry",
           "At least 1 blank page"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Return or onward ticket"
         ]
@@ -902,19 +902,19 @@
     "destinationId": "United Arab Emirates",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "Visa-free entry for 30–90 days depending on nationality"
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least 6 months from arrival"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Return or onward ticket",
           "Evidence of sufficient funds"
@@ -926,7 +926,7 @@
     "destinationId": "United Kingdom",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "From **January 8, 2025**, most visa‑exempt travelers (e.g. US, Canada, Australia, EU) must obtain an **Electronic Travel Authorization (ETA)** prior to travel",
           "ETA valid for up to **6 months per entry**, **multiple entries**, and remains valid for **2 years** or until passport expiry",
@@ -934,14 +934,14 @@
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Must be valid for the **duration of stay**",
           "At least **1 blank page**"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Valid ETA (if needed)",
           "Return or onward ticket"
@@ -953,7 +953,7 @@
     "destinationId": "United States",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "U.S. citizens do **not** need a visa to re-enter the U.S.",
           "Foreign visitors from Visa Waiver Program (VWP) countries require **ESTA** (approved at least 72 hours prior to travel)",
@@ -961,14 +961,14 @@
         ]
       },
       {
-        "requirement": "Requirements for Entry",
+        "requirement": "Passport Requirements for Entry",
         "description": [
           "U.S. citizens: valid **U.S. passport** (book for air travel; card or TTP for land/sea)",
           "VWP travelers: **biometric passport**, valid for at least **six months** beyond departure"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Valid passport (and ESTA or visa, as applicable)",
           "Return or onward ticket (usually required)",
@@ -981,7 +981,7 @@
     "destinationId": "Vietnam",
     "requirements": [
       {
-        "requirement": "cy",
+        "requirement": "Visa Policy",
         "description": [
           "e‑Visa issued online for **up to 90 days**, single or multiple entry (available to citizens of all countries)",
           "Select nationalities (e.g. Germany, France, Italy, Spain, UK, Japan, South Korea) enjoy **visa-free entry for up to 45 days**",
@@ -989,14 +989,14 @@
         ]
       },
       {
-        "requirement": "Requirements",
+        "requirement": "Passport Requirements",
         "description": [
           "Valid for at least **6 months** from date of entry",
           "Minimum **1 blank page**"
         ]
       },
       {
-        "requirement": "Documents",
+        "requirement": "Required Documents",
         "description": [
           "Valid e‑Visa OR VOA pre‑approval letter + passport",
           "Completed **M3 Entry/Exit form** for VOA arrivals",
@@ -1004,7 +1004,7 @@
         ]
       },
       {
-        "requirement": "l Notes",
+        "requirement": "Additional Notes",
         "description": [
           "Double‑check e‑Visa application data (e.g. dates, birth year) to avoid airport issues"
         ]
