@@ -28,8 +28,6 @@ const BeforeYouGoCard = ({ destination, emergencyInfo, onClose }) => {
         <p className="font-semibold text-[18px] mb-1">Currency Exchange Rate:</p>
         <div className="pl-2 text-[15px] space-y-1">
           <p>1$ = {quickInfo?.currency?.exchangeRate || 'N/A'} {quickInfo?.currency?.name || ''}</p>
-          <p>Where to exchange: {quickInfo?.currency?.whereToExchange || 'N/A'}</p>
-          <p>Payment options: {quickInfo?.currency?.paymentOptions || 'N/A'}</p>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import BeforeYouGoCard from '../../before-you-go/beforeYouGoCard';
+import BeforeYouGoCard from '../../before-you-go/page';
 
 const TestInfoPage = () => {
   const [showCard, setShowCard] = useState(true);
