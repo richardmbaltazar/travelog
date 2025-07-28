@@ -21,7 +21,7 @@ const BeforeYouGoCard = ({ destination, emergencyInfo, onClose }) => {
   return (
   <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/50">
     <div className={`relative w-[320px] max-h-[480px] bg-white text-left text-black px-6 pt-4 pb-12 
-      bg-[url('/logo-blurred.png')] bg-no-repeat bg-center bg-[length:250px] ${montserrat.className}`}>
+      bg-[url('/logo-blurredpng')] bg-no-repeat bg-center bg-[length:250px] ${montserrat.className}`}>
 
       <div className="overflow-y-auto max-h-[430px] pr-1">
         <div className="text-[16px] pb-6 leading-relaxed">
