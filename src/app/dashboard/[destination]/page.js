@@ -72,17 +72,33 @@ export default function DashboardPage() {
           {decodeURIComponent(destination)} is wowowowowowowowowowowow
         </p>
 
-        {/* Button Grid */}
-        <div className="grid grid-cols-2 gap-3 w-full max-w-xs mt-4">
-          <button className="bg-[#42a5dc] text-white py-2 rounded">
-            Things to Know
-          </button>
-          <button className="bg-[#42a5dc] text-white py-2 rounded">
-            Places to Visit
-          </button>
-          <button className="bg-[#42a5dc] text-white py-2 rounded">Food</button>
-          <button className="bg-[#42a5dc] text-white py-2 rounded">Map</button>
+        {/* Button Grid with varying sizes but aligned top and bottom */}
+        <div className="w-full max-w-xs mt-4 h-[450px] grid grid-cols-2 gap-3">
+          {/* Left Column */}
+          <div className="flex flex-col justify-between">
+            <button className="bg-[#42a5dc] text-white rounded h-[120px]">
+              Things to Know
+            </button>
+            <button className="bg-[#42a5dc] text-white rounded h-[300px]">
+              Food
+            </button>
+          </div>
+
+          {/* Right Column */}
+          <div className="flex flex-col justify-between">
+            <button className="bg-[#42a5dc] text-white rounded h-[270px]">
+              Places to Visit
+            </button>
+            <button className="bg-[#42a5dc] text-white rounded h-[150px]">
+              Map
+            </button>
+          </div>
         </div>
+
+        {/* Full width Hotels button */}
+        <button className="bg-[#42a5dc] text-white py-6 rounded w-full max-w-xs mt-3">
+          Hotels
+        </button>
 
         {/* Weather + Date */}
         <div className="mt-4 w-full max-w-xs">
