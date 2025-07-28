@@ -1,8 +1,11 @@
 # Specification documents - Cities List
+
 ### Created 07/10/2025
+
 This is a list of all cities that Travelog will support (based on [Mastercard's 2016 report](https://www.mastercard.com/news/media/1m1dffxp/mastercard-global-destination-cities-index-report-2016.pdf) of most popular global destinations)
 
 ## List
+
 1. Bangkok, Thailand
 2. London, United Kingdom
 3. Paris, France
@@ -51,5 +54,5 @@ This is a list of all cities that Travelog will support (based on [Mastercard's 
 46. Brussels, Belgium
 47. Melbourne, Australia
 48. Delhi, India
-49. San Diego, United States 
+49. San Diego, United States
 50. Shenzhen, China

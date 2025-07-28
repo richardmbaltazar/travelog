@@ -1,20 +1,19 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import { auth } from "@/app/firebase";
-import { useAuthState, useSignOut } from "react-firebase-hooks/auth";
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import { useAuthState, useSignOut } from 'react-firebase-hooks/auth';
 import {
   FaEdit,
   FaHome,
   FaSearch,
   FaInfoCircle,
   FaSignOutAlt,
-} from "react-icons/fa";
-import { HiChevronRight } from "react-icons/hi";
-import Image from "next/image";
+} from 'react-icons/fa';
+import { HiChevronRight } from 'react-icons/hi';
+import Image from 'next/image';
 
 export default function BurgerMenu({ onClose, onEditProfile }) {
-
   const [user, loading] = useAuthState(auth);
   const [signOut] = useSignOut(auth);
   const router = useRouter();
@@ -23,16 +22,10 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
 
   return (
     <div className="fixed inset-0 z-40">
-      <div
-        className="absolute inset-0 bg-black/40"
-        onClick={onClose}
-      ></div>
+      <div className="absolute inset-0 bg-black/40" onClick={onClose}></div>
 
       <div className="absolute top-0 right-0 h-full w-[90%] max-w-xs bg-blue-400 text-white p-6 rounded-l-3xl shadow-lg z-50 flex flex-col">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-2xl"
-        >
+        <button onClick={onClose} className="absolute top-4 right-4 text-2xl">
           ✕
         </button>
 
@@ -61,13 +54,13 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
               {user.email}
             </p>
             <button
-            className="bg-white text-blue-500 text-xs font-medium px-2 py-0.5 rounded-full mt-1 self-start"
-            onClick={() => {
+              className="bg-white text-blue-500 text-xs font-medium px-2 py-0.5 rounded-full mt-1 self-start"
+              onClick={() => {
                 onClose();
                 onEditProfile();
-            }}
+              }}
             >
-                Edit Profile
+              Edit Profile
             </button>
           </div>
         </div>
@@ -77,7 +70,7 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
           <div
             className="flex justify-between items-center"
             onClick={() => {
-              router.push("/");
+              router.push('/');
               onClose();
             }}
           >
@@ -89,7 +82,7 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
           <div
             className="flex justify-between items-center"
             onClick={() => {
-              router.push("/search");
+              router.push('/search');
               onClose();
             }}
           >
@@ -101,7 +94,7 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
           <div
             className="flex justify-between items-center"
             onClick={() => {
-              router.push("/about");
+              router.push('/about');
               onClose();
             }}
           >

@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import {
   useCreateUserWithEmailAndPassword,
   useSendEmailVerification,
-} from "react-firebase-hooks/auth";
-import { auth } from "@/app/firebase";
-import { useAuthState } from "react-firebase-hooks/auth";
-import { useEffect } from "react";
+} from 'react-firebase-hooks/auth';
+import { auth } from '@/lib/firebase';
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { useEffect } from 'react';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -17,15 +17,15 @@ export default function RegisterPage() {
   const [sendEmailVerification] = useSendEmailVerification(auth);
 
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [statusMessage, setStatusMessage] = useState("");
-  const [statusType, setStatusType] = useState(""); // "success" or "error"
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [statusType, setStatusType] = useState(''); // "success" or "error"
   const [user, loadings] = useAuthState(auth);
 
   useEffect(() => {
     if (!loadings && user) {
-      router.push("/");
+      router.push('/');
     }
   }, [user, loadings, router]);
 
@@ -33,29 +33,29 @@ export default function RegisterPage() {
     e.preventDefault();
 
     if (password.length < 6) {
-      setStatusMessage("Password must be at least 6 characters.");
-      setStatusType("error");
+      setStatusMessage('Password must be at least 6 characters.');
+      setStatusType('error');
       return;
     }
 
     setLoading(true);
-    setStatusMessage("Creating account...");
-    setStatusType("");
+    setStatusMessage('Creating account...');
+    setStatusType('');
 
     try {
       const userCred = await createUser(email, password);
       if (userCred) {
         await sendEmailVerification();
-        setStatusMessage("Account created! Please verify your email.");
-        setStatusType("success");
+        setStatusMessage('Account created! Please verify your email.');
+        setStatusType('success');
       } else {
-        setStatusMessage("Failed to create account.");
-        setStatusType("error");
+        setStatusMessage('Failed to create account.');
+        setStatusType('error');
       }
     } catch (err) {
       console.error(err);
-      setStatusMessage("An error occurred during registration.");
-      setStatusType("error");
+      setStatusMessage('An error occurred during registration.');
+      setStatusType('error');
     } finally {
       setLoading(false);
     }
@@ -100,7 +100,7 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-md transition disabled:opacity-50"
           >
-            {loading ? "Creating Account..." : "Register"}
+            {loading ? 'Creating Account...' : 'Register'}
           </button>
         </form>
 
@@ -108,11 +108,11 @@ export default function RegisterPage() {
         {statusMessage && (
           <p
             className={`text-center text-sm mt-3 ${
-              statusType === "success"
-                ? "text-green-600"
-                : statusType === "error"
-                ? "text-red-600"
-                : "text-gray-600"
+              statusType === 'success'
+                ? 'text-green-600'
+                : statusType === 'error'
+                  ? 'text-red-600'
+                  : 'text-gray-600'
             }`}
           >
             {statusMessage}
@@ -143,7 +143,7 @@ export default function RegisterPage() {
 
         <div className="text-center mt-8">
           <button
-            onClick={() => router.push("/sign-in")}
+            onClick={() => router.push('/sign-in')}
             className="text-sm font-medium text-blue-600 hover:underline"
           >
             Already have an account? Log in
