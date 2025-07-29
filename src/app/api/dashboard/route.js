@@ -1,5 +1,6 @@
 import {connectDB} from "@/app/lib/mongoose";
 import LanguagePhrase from "@/app/models/LanguagePhrase";
+import { getCurrentWeather } from "../weather/[city]/current/weather";
 
 export async function GET(request){
     const {searchParams} = new URL(request.url);
@@ -15,12 +16,13 @@ export async function GET(request){
     try{
         const db = await connectDB();
 
+        // Fetch city data
         const cityData = await db.collection("cities").findOne({city});
         if(!cityData){
-        return Response.json(
-            {error: "City Not Found"},
-            {status: 404}
-        );
+            return Response.json(
+                {error: "City Not Found"},
+                {status: 404}
+            );
         }
 
         //Fetch all info card content
@@ -44,15 +46,31 @@ export async function GET(request){
             electrical: electricalData,
         }
 
-        const Weather = db.collection("weather").findOne({city})
-        const Language = LanguagePhrase.findOne({slug: cityData.language[0].toLowerCase()})
+        // Fetch weather data
+        let Weather = {};
+        try {
+            const { data } = await getCurrentWeather(city);
+            Weather = {
+                temp_c: data['current']['temp_c'],
+                temp_f: data['current']['temp_f'],
+                condition: data['current']['condition']['text']
+            }
+        } catch ( error ) {
+            return Response.json( error, { status: error.status } )
+        }
+        
+        // Fetch language data
+        const Language = LanguagePhrase.findOne({slug: cityData.language[0]
+            .toLowerCase()})
+
         // const PlacesToVisit
+
         // const FoodRecs
 
 
         return new Response(JSON.stringify({ safety, health, weather }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
+            status: 200,
+            headers: { "Content-Type": "application/json" },
         });
 
     }catch(err){
