@@ -15,10 +15,10 @@
   },
   "dependencies": {
     "@tabler/icons-react": "^3.34.0",
-    "axios": "^1.10.0",
+    "axios": "^1.11.0",
     "firebase": "^11.10.0",
     "firebase-admin": "^13.4.0",
-    "mongodb": "^6.17.0",
+    "mongodb": "^6.18.0",
     "mongoose": "^8.16.4",
     "next": "15.3.5",
     "node-fetch": "^3.3.2",
@@ -33,10 +33,14 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
-    "dotenv": "^17.2.0",
+    "dotenv": "^17.2.1",
     "eslint": "^9.31.0",
     "eslint-config-next": "15.3.5",
     "prettier": "^3.6.2",
     "tailwindcss": "^4"
-  }
+  },
+  "main": "index.js",
+  "repository": "git@gitlab.com:sdsc-rds/summer-internships/rds-interns-su25/team-circle/travelog.git",
+  "author": "minnie <minniezhang0510@gmail.com>",
+  "license": "MIT"
 }
