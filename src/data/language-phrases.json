@@ -1,0 +1,872 @@
+[
+  {
+    "language": "English",
+    "slug": "en",
+    "essentials": [
+      "I need help",
+      "Call the police/ambulance!",
+      "Hello.",
+      "Thank you.",
+      "Excuse me.",
+      "Sorry.",
+      "Where is the bathroom?",
+      "Do you speak English",
+      "I don't understand.",
+      "Can you repeat?"
+    ],
+    "customs": [
+      "I'm here on vacation.",
+      "Where is visa/passport control?",
+      "I have nothing to declare."
+    ],
+    "transport": [
+      "Where is the taxi/bus/train station?",
+      "Is this the correct bus/train for [destination]?",
+      "How do I get to [destination]?"
+    ],
+    "accommodations": [
+      "I have a reservation under [name].",
+      "What time is check-in/check-out?",
+      "Are there any rooms available?"
+    ],
+    "dining": [
+      "Can I see the menu?",
+      "I'd like to order [X].",
+      "I have a food allergy to [X].",
+      "Can I have the check please?"
+    ],
+    "shopping": [
+      "How much does this cost?",
+      "Do you accept credit cards?",
+      "Where is the ATM?"
+    ]
+  },
+  {
+    "language": "Thai",
+    "slug": "th",
+    "essentials": [
+      "ฉันต้องการความช่วยเหลือ",
+      "เรียกตำรวจ/รถพยาบาล!",
+      "สวัสดี",
+      "ขอบคุณ",
+      "ขอโทษครับ/ค่ะ",
+      "เสียใจครับ/ค่ะ",
+      "ห้องน้ำอยู่ที่ไหน?",
+      "คุณพูดภาษาอังกฤษได้ไหม",
+      "ฉันไม่เข้าใจ",
+      "คุณช่วยพูดอีกครั้งได้ไหม?"
+    ],
+    "customs": [
+      "ฉันมาพักผ่อนที่นี่",
+      "ด่านตรวจวีซ่า/หนังสือเดินทางอยู่ที่ไหน?",
+      "ฉันไม่มีของต้องสำแดง"
+    ],
+    "transport": [
+      "สถานีแท็กซี่/รถบัส/รถไฟอยู่ที่ไหน?",
+      "นี่คือรถบัส/รถไฟที่ไป [destination] ใช่ไหม?",
+      "ฉันจะไป [destination] ได้อย่างไร?"
+    ],
+    "accommodations": [
+      "ฉันจองห้องไว้ในชื่อ [name]",
+      "เวลาเช็คอิน/เช็คเอาท์คือกี่โมง?",
+      "มีห้องว่างไหม?"
+    ],
+    "dining": [
+      "ขอดูเมนูหน่อยได้ไหม?",
+      "ฉันขอสั่ง [X]",
+      "ฉันแพ้อาหารที่มี [X]",
+      "ขอเช็คบิลด้วยครับ/ค่ะ"
+    ],
+    "shopping": [
+      "อันนี้ราคาเท่าไหร่?",
+      "รับบัตรเครดิตไหม?",
+      "ตู้เอทีเอ็มอยู่ที่ไหน?"
+    ]
+  },
+  {
+    "language": "French",
+    "slug": "fr",
+    "essentials": [
+      "J'ai besoin d'aide",
+      "Appelez la police/l'ambulance !",
+      "Bonjour.",
+      "Merci.",
+      "Excusez-moi.",
+      "Désolé.",
+      "Où sont les toilettes ?",
+      "Parlez-vous anglais ?",
+      "Je ne comprends pas.",
+      "Pouvez-vous répéter ?"
+    ],
+    "customs": [
+      "Je suis ici en vacances.",
+      "Où est le contrôle des visas/passeports ?",
+      "Je n'ai rien à déclarer."
+    ],
+    "transport": [
+      "Où est la station de taxi/bus/train ?",
+      "Est-ce le bon bus/train pour [destination] ?",
+      "Comment aller à [destination] ?"
+    ],
+    "accommodations": [
+      "J'ai une réservation au nom de [name].",
+      "À quelle heure est le check-in/check-out ?",
+      "Y a-t-il des chambres disponibles ?"
+    ],
+    "dining": [
+      "Puis-je voir le menu ?",
+      "Je voudrais commander [X].",
+      "J'ai une allergie alimentaire à [X].",
+      "L'addition, s'il vous plaît."
+    ],
+    "shopping": [
+      "Combien ça coûte ?",
+      "Acceptez-vous les cartes de crédit ?",
+      "Où est le distributeur automatique ?"
+    ]
+  },
+  {
+    "language": "Arabic",
+    "slug": "ar",
+    "essentials": [
+      "أحتاج إلى مساعدة",
+      "اتصل بالشرطة/الإسعاف!",
+      "مرحباً.",
+      "شكراً.",
+      "عفواً.",
+      "آسف.",
+      "أين الحمام؟",
+      "هل تتحدث الإنجليزية؟",
+      "أنا لا أفهم.",
+      "هل يمكنك التكرار؟"
+    ],
+    "customs": [
+      "أنا هنا في إجازة.",
+      "أين التفتيش على التأشيرة/جواز السفر؟",
+      "ليس لدي شيء لأصرح به."
+    ],
+    "transport": [
+      "أين تقع محطة التاكسي/الحافلة/القطار؟",
+      "هل هذه الحافلة/القطار الصحيح إلى [destination]؟",
+      "كيف أذهب إلى [destination]؟"
+    ],
+    "accommodations": [
+      "لدي حجز باسم [name].",
+      "ما هو وقت تسجيل الدخول/الخروج؟",
+      "هل هناك غرف متاحة؟"
+    ],
+    "dining": [
+      "هل يمكنني رؤية القائمة؟",
+      "أود أن أطلب [X].",
+      "لدي حساسية من [X].",
+      "هل يمكنني الحصول على الفاتورة من فضلك؟"
+    ],
+    "shopping": [
+      "كم سعر هذا؟",
+      "هل تقبلون بطاقات الائتمان؟",
+      "أين يوجد جهاز الصراف الآلي؟"
+    ]
+  },
+  {
+    "language": "Mandarin",
+    "slug": "zh-m",
+    "essentials": [
+      "我需要帮助",
+      "请叫警察/救护车！",
+      "你好。",
+      "谢谢。",
+      "打扰一下。",
+      "对不起。",
+      "洗手间在哪里？",
+      "你会说英语吗？",
+      "我不懂。",
+      "你可以重复一遍吗？"
+    ],
+    "customs": [
+      "我来这里度假。",
+      "签证/护照检查处在哪里？",
+      "我没有需要申报的物品。"
+    ],
+    "transport": [
+      "出租车/公交车/火车站在哪里？",
+      "这是去 [destination] 的车吗？",
+      "我怎么去 [destination]？"
+    ],
+    "accommodations": [
+      "我以 [name] 的名字预订了房间。",
+      "几点可以入住/退房？",
+      "还有空房吗？"
+    ],
+    "dining": [
+      "我可以看看菜单吗？",
+      "我想点 [X]。",
+      "我对 [X] 过敏。",
+      "请给我账单。"
+    ],
+    "shopping": ["这个多少钱？", "你们收信用卡吗？", "自动取款机在哪里？"]
+  },
+  {
+    "language": "Malay",
+    "slug": "ms",
+    "essentials": [
+      "Saya perlukan bantuan",
+      "Tolong panggil polis/ambulans!",
+      "Halo.",
+      "Terima kasih.",
+      "Maafkan saya.",
+      "Maaf.",
+      "Di manakah tandas?",
+      "Adakah anda boleh bercakap bahasa Inggeris?",
+      "Saya tidak faham.",
+      "Boleh ulang semula?"
+    ],
+    "customs": [
+      "Saya datang bercuti.",
+      "Di mana kawalan visa/pasport?",
+      "Saya tiada apa-apa untuk diisytiharkan."
+    ],
+    "transport": [
+      "Di manakah stesen teksi/bas/kereta api?",
+      "Adakah ini bas/kereta api yang betul untuk ke [destination]?",
+      "Bagaimana saya boleh pergi ke [destination]?"
+    ],
+    "accommodations": [
+      "Saya ada tempahan atas nama [name].",
+      "Pukul berapa daftar masuk/keluar?",
+      "Ada bilik kosong?"
+    ],
+    "dining": [
+      "Boleh saya lihat menu?",
+      "Saya ingin memesan [X].",
+      "Saya alah kepada [X].",
+      "Boleh saya minta bil?"
+    ],
+    "shopping": [
+      "Berapa harga ini?",
+      "Adakah anda menerima kad kredit?",
+      "Di manakah mesin ATM?"
+    ]
+  },
+  {
+    "language": "Turkish",
+    "slug": "tr",
+    "essentials": [
+      "Yardıma ihtiyacım var",
+      "Polisi/ambulansı çağırın!",
+      "Merhaba.",
+      "Teşekkür ederim.",
+      "Afedersiniz.",
+      "Üzgünüm.",
+      "Tuvalet nerede?",
+      "İngilizce konuşuyor musunuz?",
+      "Anlamıyorum.",
+      "Tekrar edebilir misiniz?"
+    ],
+    "customs": [
+      "Tatil için buradayım.",
+      "Vize/pasaport kontrolü nerede?",
+      "Beyan edecek bir şeyim yok."
+    ],
+    "transport": [
+      "Taksi/otobüs/tren istasyonu nerede?",
+      "Bu [destination] için doğru otobüs/tren mi?",
+      "[destination]'a nasıl gidebilirim?"
+    ],
+    "accommodations": [
+      "[name] adına bir rezervasyonum var.",
+      "Giriş/çıkış saatleri kaç?",
+      "Boş oda var mı?"
+    ],
+    "dining": [
+      "Menüyü görebilir miyim?",
+      "[X] sipariş etmek istiyorum.",
+      "[X]'e karşı alerjim var.",
+      "Hesabı alabilir miyim lütfen?"
+    ],
+    "shopping": [
+      "Bu ne kadar?",
+      "Kredi kartı kabul ediyor musunuz?",
+      "ATM nerede?"
+    ]
+  },
+  {
+    "language": "Japanese",
+    "slug": "ja",
+    "essentials": [
+      "助けが必要です",
+      "警察／救急車を呼んでください！",
+      "こんにちは。",
+      "ありがとうございます。",
+      "すみません。",
+      "ごめんなさい。",
+      "トイレはどこですか？",
+      "英語を話せますか？",
+      "わかりません。",
+      "もう一度言っていただけますか？"
+    ],
+    "customs": [
+      "観光で来ました。",
+      "ビザ／パスポートの審査はどこですか？",
+      "申告するものはありません。"
+    ],
+    "transport": [
+      "タクシー／バス／電車の駅はどこですか？",
+      "これは [destination] 行きのバス／電車ですか？",
+      "[destination] へはどう行けばいいですか？"
+    ],
+    "accommodations": [
+      "[name] の名前で予約しています。",
+      "チェックイン／チェックアウトは何時ですか？",
+      "空いている部屋はありますか？"
+    ],
+    "dining": [
+      "メニューを見せてもらえますか？",
+      "[X] をお願いします。",
+      "私は [X] にアレルギーがあります。",
+      "お会計をお願いします。"
+    ],
+    "shopping": [
+      "これはいくらですか？",
+      "クレジットカードは使えますか？",
+      "ATMはどこですか？"
+    ]
+  },
+  {
+    "language": "Korean",
+    "slug": "ko",
+    "essentials": [
+      "도움이 필요해요",
+      "경찰/구급차를 불러 주세요!",
+      "안녕하세요.",
+      "감사합니다.",
+      "실례합니다.",
+      "죄송합니다.",
+      "화장실이 어디에 있나요?",
+      "영어 하실 수 있나요?",
+      "이해하지 못했어요.",
+      "다시 말씀해 주시겠어요?"
+    ],
+    "customs": [
+      "휴가로 왔어요.",
+      "비자/여권 심사대는 어디에 있나요?",
+      "신고할 물건이 없어요."
+    ],
+    "transport": [
+      "택시/버스/기차역은 어디에 있나요?",
+      "이 버스/기차는 [destination]으로 가나요?",
+      "[destination]에는 어떻게 가요?"
+    ],
+    "accommodations": [
+      "[name] 이름으로 예약했어요.",
+      "체크인/체크아웃 시간은 언제인가요?",
+      "빈 방이 있나요?"
+    ],
+    "dining": [
+      "메뉴 좀 볼 수 있을까요?",
+      "[X] 주문할게요.",
+      "[X] 알레르기가 있어요.",
+      "계산서 주세요."
+    ],
+    "shopping": [
+      "이거 얼마예요?",
+      "신용카드 받으시나요?",
+      "ATM이 어디에 있나요?"
+    ]
+  },
+  {
+    "language": "Cantonese",
+    "slug": "zh-c",
+    "essentials": [
+      "我要幫手",
+      "請叫警察／救護車！",
+      "你好。",
+      "多謝。",
+      "唔好意思。",
+      "對唔住。",
+      "洗手間喺邊？",
+      "你識唔識講英文？",
+      "我唔明。",
+      "你可唔可以再講一次？"
+    ],
+    "customs": ["我嚟度放假。", "簽證／護照檢查喺邊？", "我冇嘢申報。"],
+    "transport": [
+      "的士／巴士／火車站喺邊？",
+      "呢架係唔係去 [destination] 嘅車？",
+      "我點樣去 [destination]？"
+    ],
+    "accommodations": [
+      "我用 [name] 嘅名訂咗房。",
+      "幾點可以入住／退房？",
+      "有冇空房？"
+    ],
+    "dining": [
+      "可唔可以睇下餐牌？",
+      "我想要 [X]。",
+      "我對 [X] 敏感。",
+      "埋單，唔該。"
+    ],
+    "shopping": ["呢個幾錢？", "你收唔收信用卡？", "提款機喺邊？"]
+  },
+  {
+    "language": "Spanish",
+    "slug": "es",
+    "essentials": [
+      "Necesito ayuda",
+      "¡Llame a la policía/ambulancia!",
+      "Hola.",
+      "Gracias.",
+      "Perdón.",
+      "Lo siento.",
+      "¿Dónde está el baño?",
+      "¿Habla inglés?",
+      "No entiendo.",
+      "¿Puede repetir?"
+    ],
+    "customs": [
+      "Estoy aquí de vacaciones.",
+      "¿Dónde está el control de visa/pasaporte?",
+      "No tengo nada que declarar."
+    ],
+    "transport": [
+      "¿Dónde está la estación de taxi/autobús/tren?",
+      "¿Es este el autobús/tren correcto para [destination]?",
+      "¿Cómo llego a [destination]?"
+    ],
+    "accommodations": [
+      "Tengo una reserva a nombre de [name].",
+      "¿A qué hora es el check-in/check-out?",
+      "¿Hay habitaciones disponibles?"
+    ],
+    "dining": [
+      "¿Puedo ver el menú?",
+      "Quisiera pedir [X].",
+      "Tengo alergia a [X].",
+      "La cuenta, por favor."
+    ],
+    "shopping": [
+      "¿Cuánto cuesta esto?",
+      "¿Aceptan tarjetas de crédito?",
+      "¿Dónde está el cajero automático?"
+    ]
+  },
+  {
+    "language": "Dutch",
+    "slug": "nl",
+    "essentials": [
+      "Ik heb hulp nodig",
+      "Bel de politie/ambulance!",
+      "Hallo.",
+      "Dank je.",
+      "Pardon.",
+      "Sorry.",
+      "Waar is het toilet?",
+      "Spreekt u Engels?",
+      "Ik begrijp het niet.",
+      "Kunt u dat herhalen?"
+    ],
+    "customs": [
+      "Ik ben hier op vakantie.",
+      "Waar is de paspoort-/visumcontrole?",
+      "Ik heb niets aan te geven."
+    ],
+    "transport": [
+      "Waar is het taxi-/bus-/treinstation?",
+      "Is dit de juiste bus/trein naar [destination]?",
+      "Hoe kom ik bij [destination]?"
+    ],
+    "accommodations": [
+      "Ik heb een reservering op naam van [name].",
+      "Hoe laat is de check-in/check-out?",
+      "Zijn er kamers beschikbaar?"
+    ],
+    "dining": [
+      "Mag ik de menukaart zien?",
+      "Ik wil graag [X] bestellen.",
+      "Ik ben allergisch voor [X].",
+      "Mag ik de rekening, alstublieft?"
+    ],
+    "shopping": [
+      "Hoeveel kost dit?",
+      "Accepteert u creditcards?",
+      "Waar is de geldautomaat?"
+    ]
+  },
+  {
+    "language": "Italian",
+    "slug": "it",
+    "essentials": [
+      "Ho bisogno di aiuto",
+      "Chiama la polizia/l'ambulanza!",
+      "Ciao.",
+      "Grazie.",
+      "Scusa.",
+      "Mi dispiace.",
+      "Dov'è il bagno?",
+      "Parli inglese?",
+      "Non capisco.",
+      "Puoi ripetere?"
+    ],
+    "customs": [
+      "Sono qui in vacanza.",
+      "Dov'è il controllo visti/passaporti?",
+      "Non ho nulla da dichiarare."
+    ],
+    "transport": [
+      "Dov'è la stazione dei taxi/autobus/treni?",
+      "Questo è l'autobus/treno per [destination]?",
+      "Come arrivo a [destination]?"
+    ],
+    "accommodations": [
+      "Ho una prenotazione a nome di [name].",
+      "A che ora è il check-in/check-out?",
+      "Ci sono camere disponibili?"
+    ],
+    "dining": [
+      "Posso vedere il menù?",
+      "Vorrei ordinare [X].",
+      "Ho un'allergia alimentare a [X].",
+      "Il conto, per favore."
+    ],
+    "shopping": [
+      "Quanto costa questo?",
+      "Accettate carte di credito?",
+      "Dov'è il bancomat?"
+    ]
+  },
+  {
+    "language": "German",
+    "slug": "de",
+    "essentials": [
+      "Ich brauche Hilfe",
+      "Rufen Sie die Polizei/den Krankenwagen!",
+      "Hallo.",
+      "Danke.",
+      "Entschuldigen Sie.",
+      "Es tut mir leid.",
+      "Wo ist die Toilette?",
+      "Sprechen Sie Englisch?",
+      "Ich verstehe nicht.",
+      "Können Sie das wiederholen?"
+    ],
+    "customs": [
+      "Ich bin hier im Urlaub.",
+      "Wo ist die Visa-/Passkontrolle?",
+      "Ich habe nichts zu verzollen."
+    ],
+    "transport": [
+      "Wo ist die Taxi-/Bus-/Bahnhof?",
+      "Ist dies der richtige Bus/Zug nach [destination]?",
+      "Wie komme ich nach [destination]?"
+    ],
+    "accommodations": [
+      "Ich habe eine Reservierung auf den Namen [name].",
+      "Wann ist der Check-in/Check-out?",
+      "Gibt es freie Zimmer?"
+    ],
+    "dining": [
+      "Kann ich die Speisekarte sehen?",
+      "Ich möchte [X] bestellen.",
+      "Ich habe eine Lebensmittelallergie gegen [X].",
+      "Die Rechnung, bitte."
+    ],
+    "shopping": [
+      "Wie viel kostet das?",
+      "Akzeptieren Sie Kreditkarten?",
+      "Wo ist der Geldautomat?"
+    ]
+  },
+  {
+    "language": "Czech",
+    "slug": "cs",
+    "essentials": [
+      "Potřebuji pomoc",
+      "Zavolejte policii/záchranku!",
+      "Dobrý den.",
+      "Děkuji.",
+      "Promiňte.",
+      "Omlouvám se.",
+      "Kde je toaleta?",
+      "Mluvíte anglicky?",
+      "Nerozumím.",
+      "Můžete to zopakovat?"
+    ],
+    "customs": [
+      "Jsem zde na dovolené.",
+      "Kde je kontrola víz/pasů?",
+      "Nemám nic k proclení."
+    ],
+    "transport": [
+      "Kde je stanice taxi/autobus/vlak?",
+      "Je to správný autobus/vlak do [destination]?",
+      "Jak se dostanu do [destination]?"
+    ],
+    "accommodations": [
+      "Mám rezervaci na jméno [name].",
+      "V kolik hodin je check-in/check-out?",
+      "Jsou k dispozici volné pokoje?"
+    ],
+    "dining": [
+      "Mohu vidět jídelní lístek?",
+      "Chtěl(a) bych si objednat [X].",
+      "Mám alergii na [X].",
+      "Mohu dostat účet, prosím?"
+    ],
+    "shopping": [
+      "Kolik to stojí?",
+      "Přijímáte kreditní karty?",
+      "Kde je bankomat?"
+    ]
+  },
+  {
+    "language": "Hindi",
+    "slug": "hi",
+    "essentials": [
+      "मुझे मदद चाहिए",
+      "पुलिस/एम्बुलेंस बुलाइए!",
+      "नमस्ते।",
+      "धन्यवाद।",
+      "माफ़ कीजिए।",
+      "क्षमा करें।",
+      "बाथरूम कहाँ है?",
+      "क्या आप अंग्रेज़ी बोलते हैं?",
+      "मुझे समझ नहीं आया।",
+      "क्या आप दोहरा सकते हैं?"
+    ],
+    "customs": [
+      "मैं छुट्टी पर हूँ।",
+      "वीजा/पासपोर्ट नियंत्रण कहाँ है?",
+      "मेरे पास घोषित करने के लिए कुछ नहीं है।"
+    ],
+    "transport": [
+      "टैक्सी/बस/ट्रेन स्टेशन कहाँ है?",
+      "क्या यह [destination] के लिए सही बस/ट्रेन है?",
+      "मैं [destination] कैसे पहुँचूँ?"
+    ],
+    "accommodations": [
+      "मेरे नाम [name] पर आरक्षण है।",
+      "चेक-इन/चेक-आउट का समय क्या है?",
+      "कोई कमरे उपलब्ध हैं?"
+    ],
+    "dining": [
+      "क्या मैं मेनू देख सकता हूँ?",
+      "मैं [X] ऑर्डर करना चाहता हूँ।",
+      "मुझे [X] से एलर्जी है।",
+      "क्या मुझे बिल मिल सकता है?"
+    ],
+    "shopping": [
+      "यह कितने का है?",
+      "क्या आप क्रेडिट कार्ड स्वीकार करते हैं?",
+      "एटीएम कहाँ है?"
+    ]
+  },
+  {
+    "language": "Tamil",
+    "slug": "ta",
+    "essentials": [
+      "எனக்கு உதவி வேண்டும்",
+      "போலீஸ்/ஆம்புலன்ஸ் அழைக்கவும்!",
+      "வணக்கம்.",
+      "நன்றி.",
+      "மன்னிக்கவும்.",
+      "தயவு செய்து மன்னிக்கவும்.",
+      "கழிப்பறை எங்கே?",
+      "நீங்கள் ஆங்கிலம் பேசுவீர்களா?",
+      "எனக்கு புரியவில்லை.",
+      "மீண்டும் சொல்ல முடியுமா?"
+    ],
+    "customs": [
+      "நான் விடுமுறைக்காக வந்துள்ளேன்.",
+      "விசா/பாஸ்போர்ட் கட்டுப்பாடு எங்கே?",
+      "எனக்கு அறிவிக்க சொல்ல வேண்டியதில்லை."
+    ],
+    "transport": [
+      "டாக்சி/பஸ்/ரயில் நிலையம் எங்கே?",
+      "இது [destination]க்கு செல்லும் சரியான பஸ்/ரயிலா?",
+      "[destination]க்கு எப்படி செல்ல வேண்டும்?"
+    ],
+    "accommodations": [
+      "[name] என்ற பெயரில் எனக்கு முன்பதிவு உள்ளது.",
+      "சரிபார்ப்பு மற்றும் வெளியேறல் நேரம் எப்போது?",
+      "சில அறைகள் கிடைக்கின்றனவா?"
+    ],
+    "dining": [
+      "மெனு பார்க்கலாமா?",
+      "நான் [X] ஆர்டர் செய்ய விரும்புகிறேன்.",
+      "எனக்கு [X]க்கு உணவுப் பசையல் உள்ளது.",
+      "பில் தருமாறு கேட்டுக்கொள்கிறேன்."
+    ],
+    "shopping": [
+      "இது எவ்வளவு விலை?",
+      "நீங்கள் கிரெடிட் கார்ட்களை ஏற்கிறீர்களா?",
+      "ஏடிஎம் எங்கே இருக்கிறது?"
+    ]
+  },
+  {
+    "language": "Portuguese",
+    "slug": "pt",
+    "essentials": [
+      "Preciso de ajuda",
+      "Chame a polícia/ambulância!",
+      "Olá.",
+      "Obrigado.",
+      "Com licença.",
+      "Desculpe.",
+      "Onde fica o banheiro?",
+      "Você fala inglês?",
+      "Eu não entendo.",
+      "Você pode repetir?"
+    ],
+    "customs": [
+      "Estou aqui de férias.",
+      "Onde fica o controle de visto/passaporte?",
+      "Não tenho nada a declarar."
+    ],
+    "transport": [
+      "Onde fica a estação de táxi/ônibus/trem?",
+      "Este é o ônibus/trem correto para [destination]?",
+      "Como eu chego a [destination]?"
+    ],
+    "accommodations": [
+      "Tenho uma reserva em nome de [name].",
+      "Qual é o horário do check-in/check-out?",
+      "Tem quartos disponíveis?"
+    ],
+    "dining": [
+      "Posso ver o cardápio?",
+      "Gostaria de pedir [X].",
+      "Tenho alergia a [X].",
+      "A conta, por favor."
+    ],
+    "shopping": [
+      "Quanto custa isso?",
+      "Aceitam cartão de crédito?",
+      "Onde fica o caixa eletrônico?"
+    ]
+  },
+  {
+    "language": "Zulu",
+    "slug": "zu",
+    "essentials": [
+      "Ngidinga usizo",
+      "Shayela amaphoyisa/izimayini!",
+      "Sawubona.",
+      "Ngiyabonga.",
+      "Uxolo.",
+      "Ngiyaxolisa.",
+      "Ithoyilethi ikuphi?",
+      "Uyakhuluma isiNgisi?",
+      "Angiqondi.",
+      "Ungaphinda?"
+    ],
+    "customs": [
+      "Ngikhona lapha ngezikhathi zokungcebeleka.",
+      "Kuphi ukulawulwa kwe-visa/iphasi lokungena?",
+      "Anginakho engizokwazisa ngakho."
+    ],
+    "transport": [
+      "Kuphi isiteshi sethekisi/ibhasi/isitimela?",
+      "Ingabe le yiBhasi/isitimela esiya [destination]?",
+      "Ngingafika kanjani e-[destination]?"
+    ],
+    "accommodations": [
+      "Nginebhukwana egameni lika-[name].",
+      "Siyini isikhathi sokungena/nokuphuma?",
+      "Kukhona amagumbi atholakalayo?"
+    ],
+    "dining": [
+      "Ngingabona imenyu?",
+      "Ngithanda uku-oda [X].",
+      "Ngine-allergy ku-[X].",
+      "Ngicela ibhili."
+    ],
+    "shopping": [
+      "Kubiza malini lokhu?",
+      "Uyemukela amakhadi wesikweletu?",
+      "I-ATM ikuphi?"
+    ]
+  },
+  {
+    "language": "Hungarian",
+    "slug": "hu",
+    "essentials": [
+      "Segítségre van szükségem",
+      "Hívja a rendőrséget/mentőt!",
+      "Helló.",
+      "Köszönöm.",
+      "Elnézést.",
+      "Sajnálom.",
+      "Hol van a mosdó?",
+      "Beszél angolul?",
+      "Nem értem.",
+      "Meg tudná ismételni?"
+    ],
+    "customs": [
+      "Nyaralni vagyok itt.",
+      "Hol van az útlevél/vízum ellenőrzés?",
+      "Nincs mit bejelentenem."
+    ],
+    "transport": [
+      "Hol van a taxi/busz/vasútállomás?",
+      "Ez a megfelelő busz/vonat [destination] felé?",
+      "Hogyan jutok el [destination]?"
+    ],
+    "accommodations": [
+      "[name] névre van foglalásom.",
+      "Mikor van a bejelentkezés/kijelentkezés ideje?",
+      "Van szabad szoba?"
+    ],
+    "dining": [
+      "Megnézhetem a menüt?",
+      "Szeretnék rendelni [X].",
+      "Ételallergiám van [X]-re.",
+      "Kérhetem a számlát?"
+    ],
+    "shopping": [
+      "Mennyibe kerül ez?",
+      "Elfogadnak hitelkártyát?",
+      "Hol van az ATM?"
+    ]
+  },
+  {
+    "language": "Vietnamese",
+    "slug": "vi",
+    "essentials": [
+      "Tôi cần giúp đỡ",
+      "Gọi cảnh sát/xe cứu thương!",
+      "Xin chào.",
+      "Cảm ơn.",
+      "Xin lỗi.",
+      "Xin lỗi.",
+      "Nhà vệ sinh ở đâu?",
+      "Bạn có nói tiếng Anh không?",
+      "Tôi không hiểu.",
+      "Bạn có thể lặp lại được không?"
+    ],
+    "customs": [
+      "Tôi ở đây để nghỉ dưỡng.",
+      "Kiểm tra thị thực/hộ chiếu ở đâu?",
+      "Tôi không có gì để khai báo."
+    ],
+    "transport": [
+      "Trạm taxi/xe buýt/ga tàu ở đâu?",
+      "Đây có phải là xe buýt/tàu đúng đến [destination] không?",
+      "Làm sao để đến [destination]?"
+    ],
+    "accommodations": [
+      "Tôi có đặt phòng dưới tên [name].",
+      "Giờ nhận/trả phòng là mấy giờ?",
+      "Có phòng trống không?"
+    ],
+    "dining": [
+      "Tôi có thể xem thực đơn không?",
+      "Tôi muốn gọi [X].",
+      "Tôi bị dị ứng với [X].",
+      "Làm ơn tính tiền."
+    ],
+    "shopping": [
+      "Cái này giá bao nhiêu?",
+      "Bạn có nhận thẻ tín dụng không?",
+      "Máy rút tiền ở đâu?"
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+stages:
+  - lint
+  - formatCheck
+  - build
+  - test
+  - deploy
+
+eslint_check:
+  stage: lint
+  image: node:20
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - yarn lint
+  only:
+    - merge_requests
+    - branches
+
+prettier_format:
+  stage: formatCheck
+  image: node:20
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - yarn format:check
+  only:
+    - merge_requests
+    - branches

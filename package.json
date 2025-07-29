@@ -2,23 +2,41 @@
   "name": "travel-log",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "eslint": "eslint --config config/eslint.config.mjs .",
+    "sync-users": "node src/data/syncFirebase.js",
+    "format": "prettier --config config/.prettierrc --write .",
+    "format:check": "prettier --config config/.prettierrc --check ."
   },
   "dependencies": {
+    "@tabler/icons-react": "^3.34.0",
+    "axios": "^1.10.0",
+    "firebase": "^11.10.0",
+    "firebase-admin": "^13.4.0",
+    "mongodb": "^6.17.0",
+    "mongoose": "^8.16.4",
     "next": "15.3.5",
+    "node-fetch": "^3.3.2",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-firebase-hooks": "^5.1.1",
+    "react-icons": "^5.5.0",
+    "swiper": "^11.2.10",
+    "typescript": "^5.8.3",
+    "wiper": "^1.3.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
-    "dotenv": "^17.0.1",
-    "eslint": "^9",
+    "dotenv": "^17.2.0",
+    "eslint": "^9.31.0",
     "eslint-config-next": "15.3.5",
+    "prettier": "^3.6.2",
     "tailwindcss": "^4"
   }
 }
