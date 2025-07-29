@@ -3,6 +3,9 @@
 ## Weather
 WEATHER_API=
 
+## Google Maps
+MAPS_API_KEY=
+
 ## Database
 MONGODB_URI=
 FIREBASE_PROJECT_ID=
