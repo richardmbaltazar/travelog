@@ -25,20 +25,17 @@ export async function GET(request){
             );
         }
 
-        //Fetch all beforeYouGo info card content
+        //Fetch all info card content
         const [
             countryName,
             documentData,
-            languagePhrases,
             currencyData,
             electricalData,
-            weatherData
+            //emergencyData
         ] = await Promise.all([
             db.collection("documentation").findOne({country: cityData.country}),
-            LanguagePhrase.findOne({slug: cityData.language[0].toLowerCase()}),
             db.collection("currency").findOne({city}),
             db.collection("electrical").findOne({city}),
-            db.collection("weather").findOne({city})
         ]);
 
         const BeforeYouGoData = {
@@ -46,12 +43,9 @@ export async function GET(request){
             country: cityData.country, 
             documentation: countryDoc?.content || null, 
             currency: currencyData,
-            language: languageData,
             electrical: electricalData,
-            weather: weatherData
         }
 
-<<<<<<< HEAD
         // Fetch weather data
         let Weather = {};
         try {
@@ -73,8 +67,6 @@ export async function GET(request){
 
         // const FoodRecs
 
-=======
->>>>>>> parent of 3ebec9a (feat: editing fields of data to be queried)
 
         return new Response(JSON.stringify({ safety, health, weather }), {
             status: 200,
