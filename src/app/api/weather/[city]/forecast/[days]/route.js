@@ -8,10 +8,9 @@
  * - days: the number of days from today to get the forecast, must be between
  * 1 and 14 inclusive
  */
-
 // Importing modules
 import 'dotenv/config';
-import axios from 'axios';
+import { getForecastWeather } from './forecastWeather';
 
 export async function GET(
   request,
@@ -20,7 +19,6 @@ export async function GET(
   // Define all the inputs
   let { city, days } = await params
   days = parseInt(days)
-
   // Make sure input is valid
   if ( isNaN(days) || 1 > days || 14 < days ) {
       return Response.json({
@@ -29,18 +27,10 @@ export async function GET(
         status: 400
       });
   }
-
-  // Make the request and respond with data
-  let config = {
-      method: 'get',
-      maxBodyLength: Infinity,
-      url: 'http://api.weatherapi.com/v1/forecast.json?key=' + 
-          process.env.WEATHER_API + 
-          '&days=' + days + '&aqi=yes&alerts=yes&q=' + city,
-  };
+  
   try {
     // Make the request and return the response data
-    const { data } = await axios.request(config)
+    const { data } = await getForecastWeather(city, days)
     return Response.json(data)
   } catch ( error ) {
     // If errored, return the error object and its status code
