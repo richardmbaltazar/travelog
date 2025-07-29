@@ -52,6 +52,7 @@ export async function GET(request){
         }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
         // Fetch weather data
         let Weather = {};
         try {
@@ -73,6 +74,8 @@ export async function GET(request){
 
         // const FoodRecs
 
+=======
+>>>>>>> parent of 3ebec9a (feat: editing fields of data to be queried)
 =======
 >>>>>>> parent of 3ebec9a (feat: editing fields of data to be queried)
 
