@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import fs from 'fs/promises';
 import path from 'path';
 import EmergencyInfo from '../src/app/models/EmergencyInfo.js';
-import countryToISO from './utils/countryToISO.js';
+import countryToISO from '../src/utils/countryToISO.js';
 
 // Load environment variables from .env
 dotenv.config();

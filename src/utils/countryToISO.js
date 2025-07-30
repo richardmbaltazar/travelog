@@ -30,6 +30,8 @@ const countryToISO = {
   Mexico: 'MX',
   'Dominican Republic': 'DO',
   Belgium: 'BE',
+  Hongkong: 'HK',
+  Switzerland: 'CH',
 };
 
 export default countryToISO;
