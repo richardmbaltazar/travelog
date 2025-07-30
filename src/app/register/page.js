@@ -65,11 +65,15 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-white px-4">
       <div className="w-full max-w-sm py-12">
         <div className="flex justify-center mb-6">
-          <img
-            src="/google-logo.png"
-            alt="Logo"
-            className="h-20 w-40 object-contain"
-          />
+          <div className="relative h-20 w-40">
+            <Image
+              src="/google-logo.png"
+              alt="Logo"
+              fill
+              className="object-contain"
+              sizes="160px"
+            />
+          </div>
         </div>
 
         <h1 className="text-xl font-semibold text-center mb-6">

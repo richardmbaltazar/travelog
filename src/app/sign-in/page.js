@@ -8,6 +8,7 @@ import {
   useAuthState,
   useSignInWithGoogle,
 } from 'react-firebase-hooks/auth';
+import Image from 'next/image';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
-  const [statusType, setStatusType] = useState(''); // 'success' or 'error'
+  const [statusType, setStatusType] = useState('');
   const [user, loading] = useAuthState(auth);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function LoginPage() {
   }, [user, loading, router]);
 
   const [signInUserWithEmailAndPassword] = useSignInWithEmailAndPassword(auth);
+  const [signInWithGoogle] = useSignInWithGoogle(auth);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -53,8 +55,6 @@ export default function LoginPage() {
     }
   };
 
-  const [signInWithGoogle] = useSignInWithGoogle(auth);
-
   const handleGoogleLogin = async (e) => {
     e.preventDefault();
     setLoggingIn(true);
@@ -70,13 +70,13 @@ export default function LoginPage() {
           router.push('/');
         }, 1000);
       } else {
-        setStatusMessage('Invalid email or password.');
+        setStatusMessage('Google login failed.');
         setStatusType('error');
       }
     } catch (err) {
-      setStatusMessage('Login failed.');
+      setStatusMessage('Google login failed.');
       setStatusType('error');
-      console.err(err);
+      console.error(err);
     } finally {
       setLoggingIn(false);
     }
@@ -86,11 +86,16 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-white px-4">
       <div className="w-full max-w-sm">
         <div className="flex justify-center mb-6">
-          <img
-            src="/google-logo.png"
-            alt="Logo"
-            className="h-20 w-40 object-contain"
-          />
+          <div className="relative h-20 w-40">
+            <Image
+              src="/google-logo.png"
+              alt="Logo"
+              fill
+              className="object-contain"
+              priority
+              sizes="(max-width: 640px) 160px, 100vw"
+            />
+          </div>
         </div>
 
         <h1 className="text-xl font-semibold text-center mb-4">
@@ -125,7 +130,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Conditional Status Message */}
         {statusMessage && (
           <p
             className={`text-center text-sm mt-3 ${
@@ -140,7 +144,6 @@ export default function LoginPage() {
           </p>
         )}
 
-        {/* Forgot Password Link */}
         <div className="text-center mt-2">
           <button
             onClick={() => router.push('/forgot-password')}
@@ -157,11 +160,16 @@ export default function LoginPage() {
         </div>
 
         <button
-          // Add onClick for Google login here
-          className="w-full flex items-center justify-center gap-3 border border-gray-300 py-2 rounded-md hover:bg-gray-50 transition"
           onClick={handleGoogleLogin}
+          className="w-full flex items-center justify-center gap-3 border border-gray-300 py-2 rounded-md hover:bg-gray-50 transition"
         >
-          <img src="/google-logo.png" alt="Google" className="w-5 h-5" />
+          <Image
+            src="/google-logo.png"
+            alt="Google"
+            width={20}
+            height={20}
+            className="object-contain"
+          />
           <span className="text-sm font-medium text-gray-700">
             Sign in with Google
           </span>
