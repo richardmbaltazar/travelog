@@ -1,0 +1,352 @@
+[
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ca3" },
+    "city": "Bangkok",
+    "iso": "THB",
+    "name": "Unknown",
+    "value": 32.4642848922
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ca4" },
+    "city": "London",
+    "iso": "GBP",
+    "name": "Unknown",
+    "value": 0.748410076
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ca5" },
+    "city": "Paris",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ca6" },
+    "city": "Dubai",
+    "iso": "AED",
+    "name": "Unknown",
+    "value": 3.6711903752
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ca7" },
+    "city": "New York City",
+    "iso": "USD",
+    "name": "Unknown",
+    "value": 1
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ca8" },
+    "city": "Singapore",
+    "iso": "SGD",
+    "name": "Unknown",
+    "value": 1.2858101354
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ca9" },
+    "city": "Kuala Lumpur",
+    "iso": "MYR",
+    "name": "Unknown",
+    "value": 4.22875076
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602caa" },
+    "city": "Istanbul",
+    "iso": "TRY",
+    "name": "Unknown",
+    "value": 40.5596657349
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cab" },
+    "city": "Tokyo",
+    "iso": "JPY",
+    "name": "Unknown",
+    "value": 148.4811264668
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cac" },
+    "city": "Seoul",
+    "iso": "KRW",
+    "name": "Unknown",
+    "value": 1387.8476249327
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cad" },
+    "city": "Hong Kong",
+    "iso": "HKD",
+    "name": "Unknown",
+    "value": 7.8458607964
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cae" },
+    "city": "Barcelona",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602caf" },
+    "city": "Amsterdam",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb0" },
+    "city": "Milan",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb1" },
+    "city": "Taipei",
+    "iso": "TWD",
+    "name": "Unknown",
+    "value": 29.6917331762
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb2" },
+    "city": "Rome",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb3" },
+    "city": "Osaka",
+    "iso": "JPY",
+    "name": "Unknown",
+    "value": 148.4811264668
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb4" },
+    "city": "Vienna",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb5" },
+    "city": "Shanghai",
+    "iso": "CNY",
+    "name": "Unknown",
+    "value": 7.1753213657
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb6" },
+    "city": "Prague",
+    "iso": "CZK",
+    "name": "Unknown",
+    "value": 21.1795741989
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb7" },
+    "city": "Los Angeles",
+    "iso": "USD",
+    "name": "Unknown",
+    "value": 1
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb8" },
+    "city": "Madrid",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cb9" },
+    "city": "Munich",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cba" },
+    "city": "Miami",
+    "iso": "USD",
+    "name": "Unknown",
+    "value": 1
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cbb" },
+    "city": "Dublin",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cbc" },
+    "city": "Berlin",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cbd" },
+    "city": "Mumbai",
+    "iso": "INR",
+    "name": "Unknown",
+    "value": 86.6087572802
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cbe" },
+    "city": "Riyadh",
+    "iso": "SAR",
+    "name": "Unknown",
+    "value": 3.7474306624
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cbf" },
+    "city": "Toronto",
+    "iso": "CAD",
+    "name": "Unknown",
+    "value": 1.3731302174
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc0" },
+    "city": "Chennai",
+    "iso": "INR",
+    "name": "Unknown",
+    "value": 86.6087572802
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc1" },
+    "city": "Beijing",
+    "iso": "CNY",
+    "name": "Unknown",
+    "value": 7.1753213657
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc2" },
+    "city": "Lima",
+    "iso": "PEN",
+    "name": "Unknown",
+    "value": 3.5426905003
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc3" },
+    "city": "San Francisco",
+    "iso": "USD",
+    "name": "Unknown",
+    "value": 1
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc4" },
+    "city": "Vancouver",
+    "iso": "CAD",
+    "name": "Unknown",
+    "value": 1.3731302174
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc5" },
+    "city": "Sydney",
+    "iso": "AUD",
+    "name": "Unknown",
+    "value": 1.5327301753
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc6" },
+    "city": "Guangzhou",
+    "iso": "CNY",
+    "name": "Unknown",
+    "value": 7.1753213657
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc7" },
+    "city": "Lisbon",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc8" },
+    "city": "Frankfurt",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cc9" },
+    "city": "Johannesburg",
+    "iso": "ZAR",
+    "name": "Unknown",
+    "value": 17.8918923653
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cca" },
+    "city": "Budapest",
+    "iso": "HUF",
+    "name": "Unknown",
+    "value": 342.1653474931
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ccb" },
+    "city": "Naples",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ccc" },
+    "city": "Abu Dhabi",
+    "iso": "AED",
+    "name": "Unknown",
+    "value": 3.6711903752
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ccd" },
+    "city": "Ho Chi Minh City",
+    "iso": "VND",
+    "name": "Unknown",
+    "value": 26151.018126657
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cce" },
+    "city": "Mexico City",
+    "iso": "MXN",
+    "name": "Unknown",
+    "value": 18.7536836305
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602ccf" },
+    "city": "Punta Cana",
+    "iso": "DOP",
+    "name": "Unknown",
+    "value": 60.6910874452
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cd0" },
+    "city": "Brussels",
+    "iso": "EUR",
+    "name": "Unknown",
+    "value": 0.8622001177
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cd1" },
+    "city": "Melbourne",
+    "iso": "AUD",
+    "name": "Unknown",
+    "value": 1.5327301753
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cd2" },
+    "city": "Delhi",
+    "iso": "INR",
+    "name": "Unknown",
+    "value": 86.6087572802
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cd3" },
+    "city": "San Diego",
+    "iso": "USD",
+    "name": "Unknown",
+    "value": 1
+  },
+  {
+    "_id": { "$oid": "6888f87e1afd17fd32602cd4" },
+    "city": "Shenzhen",
+    "iso": "CNY",
+    "name": "Unknown",
+    "value": 7.1753213657
+  }
+]
