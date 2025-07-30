@@ -32,6 +32,7 @@ const countryToISO = {
   Belgium: 'BE',
   Hongkong: 'HK',
   Switzerland: 'CH',
+  Brazil: 'BR',
 };
 
 export default countryToISO;
