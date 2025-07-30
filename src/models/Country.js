@@ -1,12 +1,29 @@
 import mongoose from 'mongoose';
 
+const EmergencyInfoSchema = new mongoose.Schema({
+  ambulance: {
+    all: [String],
+  },
+  fire: {
+    all: [String],
+  },
+  police: {
+    all: [String],
+  },
+  dispatch: {
+    all: [String],
+  },
+  member_112: Boolean,
+  localOnly: Boolean,
+});
+
 const CountrySchema = new mongoose.Schema({
   country: {
     type: String,
     required: true,
     unique: true,
   },
-  countryISO: {
+  slug: {
     type: String,
     required: true,
     unique: true,
@@ -25,6 +42,7 @@ const CountrySchema = new mongoose.Schema({
     simOptions: String,
     powerPlugType: [String],
   },
+  emergencyInfo: EmergencyInfoSchema,
   timeZone: String,
   essentialApps: [String],
   tips: [String],
