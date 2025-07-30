@@ -1,33 +1,32 @@
 import mongoose from 'mongoose';
 
-// Schema for emergency contact (police, ambulance, etc)
-const EmergencyContactSchema = new mongoose.Schema(
-  {
-    type: String,
-    number: String,
-    note: String,
-  },
-  { _id: false }
-);
+// Schema for Service
+const ServiceSchema = new mongoose.Schema({
+  all: { type: [String], default: []},
+  gsm: {type: String, default: null},
+  fixed: {type: String, default: null},
+}, {_id: false});
 
-// Schema for city emergency info
-const CityEmergencySchema = new mongoose.Schema(
-  {
-    city: String,
-    language: [String],
-    currency: String,
-    contacts: [EmergencyContactSchema],
-  },
-  { _id: false }
-);
-
-// Main schema for storing emergency info per country
 const EmergencyInfoSchema = new mongoose.Schema({
   country: {
     type: String,
     required: true,
+    unique: true,
   },
-  cities: [CityEmergencySchema],
+  slug: {
+    type: String,
+    required: true,
+    unique: true
+  },
+  emergencyInfo: {
+    ambulance: ServiceSchema,
+    fire: ServiceSchema,
+    police: ServiceSchema,
+    dispatch: ServiceSchema,
+    member_112: Boolean,
+    localOnly: Boolean,
+    nodata: Boolean,
+  }
 });
 
 export default mongoose.models.EmergencyInfo ||

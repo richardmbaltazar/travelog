@@ -1,75 +1,59 @@
-// scripts/fetchEmergencyData.js
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import fs from 'fs/promises';
-import path from 'path';
-import EmergencyInfo from '../src/app/models/EmergencyInfo.js';
+import EmergencyInfo from '../src/models/EmergencyInfo.js';
 import countryToISO from './utils/countryToISO.js';
 
-// Load environment variables from .env
+// Load environment variables
 dotenv.config();
 
-// Function to call the emergency number API
 async function fetchEmergencyData(isoCode) {
-  const response = await fetch(`https://emergencynumberapi.com/api/country/${isoCode}`);
-  if (!response.ok) throw new Error(`Failed API call for ${isoCode}`);
-  const data = await response.json();
-  return data.data; // contains array of emergency services
+  const res = await fetch(`https://emergencynumberapi.com/api/country/${isoCode}`);
+  if (!res.ok) throw new Error(`API call failed for ${isoCode}`);
+  const { data } = await res.json();
+  return data;
 }
 
-// Main function to automate data fetching and storage
 async function main() {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('MongoDB connected');
 
-  const filePath = path.join(process.cwd(), 'src/data/cities.json');
-  const raw = await fs.readFile(filePath, 'utf-8');
-  const parsed = JSON.parse(raw);
-  const cities = parsed.cities;
+  await EmergencyInfo.syncIndexes();
 
-  const grouped = {}; // group cities under their country
 
-  for (const entry of cities) {
-    const { city, country, language, currency } = entry;
-    const isoCode = countryToISO[country];
-    if (!isoCode) {
-      console.warn(`Skipping ${country} — no ISO code`);
+  const countries = Object.keys(countryToISO);
+
+  for (const country of countries) {
+    const slug = countryToISO[country];
+    if (!slug) {
+      console.warn(`No ISO code for: ${country}`);
       continue;
     }
 
     try {
-      const emergencyData = await fetchEmergencyData(isoCode);
-      console.log('Response for ${country}:', emergencyData);
-      const contacts = emergencyData.map(item => ({
-        type: item.type,
-        number: item.number,
-        note: item.note || '',
-      }));
-
-      if (!grouped[country]) {
-        grouped[country] = [];
-      }
-
-      grouped[country].push({
-        city,
-        language,
-        currency,
-        contacts,
+      const data = await fetchEmergencyData(slug);
+      const entry = new EmergencyInfo({
+        country,
+        slug,
+        emergencyInfo: {
+          ambulance: data.ambulance,
+          fire: data.fire,
+          police: data.police,
+          dispatch: data.dispatch,
+          member_112: data.member_112,
+          localOnly: data.localOnly,
+          nodata: data.nodata,
+        }
       });
+
+      await entry.save();
+      console.log(`Saved: ${country}`);
     } catch (err) {
       console.error(`Error for ${country}:`, err.message);
     }
   }
 
-  // Save to MongoDB
-  for (const [country, cities] of Object.entries(grouped)) {
-    const doc = new EmergencyInfo({ country, cities });
-    await doc.save();
-    console.log('Saved:', country);
-  }
-
   await mongoose.disconnect();
-  console.log('Done and disconnected');
+  console.log('All done!');
 }
 
 main().catch(err => {
