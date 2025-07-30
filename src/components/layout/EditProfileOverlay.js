@@ -2,125 +2,214 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { FaEdit } from 'react-icons/fa';
+import { Camera, ChevronLeft, Lock, ChevronDown } from 'lucide-react';
 
 export default function EditProfileOverlay({ onClose, user }) {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState(user?.email || '');
-  const [birthDate, setBirthDate] = useState('');
-  const [gender, setGender] = useState('');
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    username: '',
+    email: user?.email || '',
+    phoneCountry: '+1',
+    phoneNumber: '',
+    birth: '',
+    gender: '',
+  });
+
+  const [profileImage, setProfileImage] = useState('/google-logo.png');
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // const reader = new FileReader();
+      // reader.onload = (e) => {
+      //   setProfileImage(e.target.result);
+      // };
+      // reader.readAsDataURL(file);
+      console.log('Image uploaded:', file);
+    }
+  };
 
   const handleSave = () => {
-    console.log('Profile saved:', {
-      firstName,
-      lastName,
-      username,
-      email,
-      birthDate,
-      gender,
-    });
+    console.log('Profile saved:', formData);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 bg-[#fefaf6] z-50 flex justify-center items-start pt-30">
-      {/* Back Arrow */}
-      <div
-        onClick={onClose}
-        className="absolute top-6 left-4 text-2xl cursor-pointer"
-      >
-        ←
-      </div>
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto"
+      style={{
+        background: 'linear-gradient(135deg, #E57373 0%, #BA68C8 100%)',
+      }}
+    >
+      <div className="relative pt-12 pb-8">
+        <div className="absolute top-12 left-6">
+          <button
+            className="p-2 text-white/80 hover:text-white transition-colors"
+            onClick={onClose}
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+        </div>
 
-      {/* Blue Card */}
-      <div className="relative bg-[#42a5dc] rounded-t-[2.5rem] w-[100%] h-[100%] max-w-md px-6 pb-10 pt-20">
-        {/* Avatar */}
-        <div className="absolute -top-16 left-1/2 transform -translate-x-1/2">
-          <div className="relative w-32 h-32">
-            <div className="rounded-full bg-gray-300 overflow-hidden shadow-lg border-4 border-[#fefaf6] w-full h-full relative z-0">
+        <div className="flex justify-center">
+          <div className="relative">
+            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg">
               <Image
-                src="/google-logo.png"
-                alt="Avatar"
+                src={profileImage}
+                alt="Profile"
                 fill
                 className="object-cover rounded-full"
               />
             </div>
-            <div className="absolute bottom-2 right-2 z-10 bg-white rounded-full p-1 shadow-md">
-              <FaEdit className="text-blue-500 text-sm" />
-            </div>
+            <label className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-blue-700 transition-colors">
+              <Camera className="w-4 h-4 text-white" />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </label>
           </div>
         </div>
+      </div>
 
-        {/* Form */}
+      <div className="bg-white rounded-t-3xl min-h-full pt-8 px-6 pb-12">
+        <h1 className="text-2xl font-semibold text-gray-900 mb-8">
+          Edit Profile
+        </h1>
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSave();
           }}
-          className="mt-4 flex flex-col gap-5"
+          className="space-y-6"
         >
-          {[
-            { label: 'First Name', value: firstName, setValue: setFirstName },
-            { label: 'Last Name', value: lastName, setValue: setLastName },
-            { label: 'Username', value: username, setValue: setUsername },
-          ].map(({ label, value, setValue }) => (
-            <div key={label} className="flex flex-col">
-              <label className="text-white text-sm mb-1">{label}</label>
+          {['firstName', 'lastName', 'username', 'email'].map((field) => (
+            <div key={field}>
+              <label className="block text-gray-600 text-sm mb-2">
+                {field.charAt(0).toUpperCase() + field.slice(1)}
+              </label>
               <input
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                className="rounded-full px-4 py-2 border border-black text-black bg-white"
+                type={field === 'email' ? 'email' : 'text'}
+                name={field}
+                value={formData[field]}
+                onChange={handleInputChange}
+                className="w-full px-4 py-4 border border-gray-300 rounded-xl text-gray-900 text-base focus:border-blue-500 focus:outline-none transition-colors"
+                readOnly={field === 'email'}
               />
             </div>
           ))}
 
-          <div className="flex flex-col">
-            <label className="text-white text-sm mb-1">Email</label>
-            <input
-              value={email}
-              readOnly
-              className="rounded-full px-4 py-2 border border-black text-black bg-gray-100"
-            />
-          </div>
-
-          <div className="flex flex-col">
-            <label className="text-white text-sm mb-1">Birth Date</label>
-            <input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className="rounded-full px-4 py-2 border border-black text-black bg-white"
-            />
-          </div>
-
-          <div className="flex flex-col relative">
-            <label className="text-white text-sm mb-1">Gender</label>
-            <select
-              value={gender}
-              onChange={(e) => setGender(e.target.value)}
-              className="appearance-none rounded-full px-4 py-2 border border-black text-black bg-white pr-10"
-            >
-              <option value="">Select</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-              <option value="nonbinary">Non-binary</option>
-              <option value="other">Other</option>
-              <option value="prefer_not">Prefer not to say</option>
-            </select>
-            {/* Custom dropdown icon */}
-            <div className="pointer-events-none absolute right-5 top-[36px] text-black">
-              ▼
+          <div>
+            <label className="block text-gray-600 text-sm mb-2">
+              Phone Number
+            </label>
+            <div className="flex gap-3">
+              <div className="relative">
+                <select
+                  name="phoneCountry"
+                  value={formData.phoneCountry}
+                  onChange={handleInputChange}
+                  className="appearance-none px-4 py-4 pr-10 border border-gray-300 rounded-xl text-gray-900 text-base focus:border-blue-500 focus:outline-none transition-colors bg-white"
+                >
+                  {['+1', '+44', '+91', '+234'].map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+              </div>
+              <input
+                type="text"
+                name="phoneNumber"
+                value={formData.phoneNumber}
+                onChange={handleInputChange}
+                className="flex-1 px-4 py-4 border border-gray-300 rounded-xl text-gray-900 text-base focus:border-blue-500 focus:outline-none transition-colors"
+              />
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="mt-6 mx-auto px-8 py-2 border border-white text-white rounded-full text-lg"
-          >
-            Save
-          </button>
+          <div>
+            <div className="relative">
+              <select
+                name="birth"
+                value={formData.birth}
+                onChange={handleInputChange}
+                className="w-full appearance-none px-4 py-4 pr-10 border border-gray-300 rounded-xl text-gray-400 text-base focus:border-blue-500 focus:outline-none transition-colors bg-white"
+              >
+                <option value="">Birth</option>
+                {[
+                  'January',
+                  'February',
+                  'March',
+                  'April',
+                  'May',
+                  'June',
+                  'July',
+                  'August',
+                  'September',
+                  'October',
+                  'November',
+                  'December',
+                ].map((month) => (
+                  <option key={month} value={month.toLowerCase()}>
+                    {month}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+
+          <div>
+            <div className="relative">
+              <select
+                name="gender"
+                value={formData.gender}
+                onChange={handleInputChange}
+                className="w-full appearance-none px-4 py-4 pr-10 border border-gray-300 rounded-xl text-gray-400 text-base focus:border-blue-500 focus:outline-none transition-colors bg-white"
+              >
+                <option value="">Gender</option>
+                {['Male', 'Female', 'Other', 'Prefer not to say'].map((g) => (
+                  <option key={g} value={g.toLowerCase().replace(/ /g, '-')}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="pt-4">
+            <button
+              type="button"
+              className="w-full bg-blue-600 text-white py-4 rounded-2xl font-medium text-base flex items-center justify-center gap-2 hover:bg-blue-700 transition-colors shadow-lg"
+            >
+              <span>Change Password</span>
+              <Lock className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="text-center pt-6">
+            <button
+              type="submit"
+              className="px-8 py-2 border border-blue-600 text-blue-600 rounded-full text-lg hover:bg-blue-50 transition-colors"
+            >
+              Save
+            </button>
+          </div>
         </form>
       </div>
     </div>

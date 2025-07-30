@@ -22,101 +22,111 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
 
   return (
     <div className="fixed inset-0 z-40">
+      {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40" onClick={onClose}></div>
 
-      <div className="absolute top-0 right-0 h-full w-[90%] max-w-xs bg-blue-400 text-white p-6 rounded-l-3xl shadow-lg z-50 flex flex-col">
-        <button onClick={onClose} className="absolute top-4 right-4 text-2xl">
+      {/* Menu Panel */}
+      <div className="absolute top-0 right-0 h-full w-[90%] max-w-xs bg-white text-gray-800 p-6 rounded-l-3xl shadow-xl z-50 flex flex-col">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-xl text-gray-400 hover:text-gray-600"
+        >
           ✕
         </button>
 
-        {/* User Info Section */}
-        <div className="flex items-center mt-10">
-          {/* Avatar */}
-          <div className="relative w-[60px] h-[60px]">
-            <div className="w-full h-full rounded-full bg-gray-300 overflow-hidden">
-              <Image
-                src="/google-logo.png"
-                alt="Avatar"
-                width={70}
-                height={70}
-                className="rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 right-0 bg-white rounded-full p-1">
-              <FaEdit className="text-blue-500 text-xs" />
-            </div>
-          </div>
-
-          {/* User Info */}
-          <div className="ml-2 flex flex-col justify-center">
-            <p className="text-base font-medium leading-tight">Username</p>
-            <p className="text-xs text-white/90 leading-snug truncate">
-              {user.email}
-            </p>
+        {/* User Info */}
+        <div className="flex items-center gap-4 mt-10 mb-6">
+          <div className="relative w-[64px] h-[64px]">
+            <Image
+              src="/google-logo.png"
+              alt="Avatar"
+              width={64}
+              height={64}
+              className="rounded-full border border-gray-200 object-cover"
+            />
+            {/* Pencil Icon */}
             <button
-              className="bg-white text-blue-500 text-xs font-medium px-2 py-0.5 rounded-full mt-1 self-start"
               onClick={() => {
                 onClose();
                 onEditProfile();
               }}
+              className="absolute -bottom-1 -right-1 bg-white border border-gray-200 rounded-full p-1 hover:shadow"
+            >
+              <FaEdit className="text-blue-500 text-xs" />
+            </button>
+          </div>
+
+          <div className="flex flex-col justify-center">
+            <p className="text-base font-semibold truncate">
+              {user.displayName || 'Username'}
+            </p>
+            <p className="text-sm text-gray-500 truncate max-w-[160px]">
+              {user.email}
+            </p>
+            <button
+              onClick={() => {
+                onClose();
+                onEditProfile();
+              }}
+              className="text-xs text-blue-500 font-medium mt-1 mr-25 hover:underline"
             >
               Edit Profile
             </button>
           </div>
         </div>
 
-        {/* Navigation */}
-        <div className="mt-10 space-y-4">
-          <div
-            className="flex justify-between items-center"
-            onClick={() => {
-              router.push('/');
-              onClose();
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <FaHome /> <span className="text-base">Home</span>
-            </div>
-            <HiChevronRight size={20} />
-          </div>
-          <div
-            className="flex justify-between items-center"
-            onClick={() => {
-              router.push('/search');
-              onClose();
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <FaSearch /> <span className="text-base">Search</span>
-            </div>
-            <HiChevronRight size={20} />
-          </div>
-          <div
-            className="flex justify-between items-center"
-            onClick={() => {
-              router.push('/about');
-              onClose();
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <FaInfoCircle /> <span className="text-base">About</span>
-            </div>
-            <HiChevronRight size={20} />
-          </div>
-          <div
-            className="flex justify-between items-center"
+        {/* Divider */}
+        <hr className="border-gray-200 my-4" />
+
+        {/* Navigation Options */}
+        <nav className="space-y-3 flex-1">
+          <MenuItem
+            icon={<FaHome />}
+            label="Home"
+            onClick={() => router.push('/')}
+            onClose={onClose}
+          />
+          <MenuItem
+            icon={<FaSearch />}
+            label="Search"
+            onClick={() => router.push('/search')}
+            onClose={onClose}
+          />
+          <MenuItem
+            icon={<FaInfoCircle />}
+            label="About"
+            onClick={() => router.push('/about')}
+            onClose={onClose}
+          />
+          <MenuItem
+            icon={<FaSignOutAlt />}
+            label="Log Out"
             onClick={async () => {
               await signOut();
               onClose();
             }}
-          >
-            <div className="flex items-center gap-3">
-              <FaSignOutAlt /> <span className="text-base">Log Out</span>
-            </div>
-            <HiChevronRight size={20} />
-          </div>
-        </div>
+          />
+        </nav>
       </div>
+    </div>
+  );
+}
+
+// Sub-component for cleaner code
+function MenuItem({ icon, label, onClick, onClose }) {
+  return (
+    <div
+      onClick={() => {
+        onClick();
+        if (onClose) onClose();
+      }}
+      className="flex items-center justify-between group cursor-pointer p-3 rounded-lg hover:bg-gray-100 transition"
+    >
+      <div className="flex items-center gap-3 text-sm font-medium text-gray-700">
+        {icon} <span>{label}</span>
+      </div>
+      <HiChevronRight className="text-gray-400 group-hover:translate-x-1 transition" />
     </div>
   );
 }

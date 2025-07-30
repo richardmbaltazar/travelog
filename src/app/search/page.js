@@ -10,6 +10,7 @@ import BurgerMenu from '@/components/layout/burgerMenu';
 import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
+import { Menu } from 'lucide-react';
 
 export default function SearchPage() {
   const [from, setFrom] = useState('New York');
@@ -38,11 +39,9 @@ export default function SearchPage() {
 
         <button
           onClick={() => setIsMenuOpen(true)}
-          className="w-10 h-10 bg-blue-400 text-white rounded-md flex flex-col justify-center items-center gap-1"
+          className="w-12 h-12 bg-gradient-to-r from-[#3CA1DA] to-[#6EC5F8] text-white rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
         >
-          <div className="w-6 h-0.5 bg-white" />
-          <div className="w-6 h-0.5 bg-white" />
-          <div className="w-6 h-0.5 bg-white" />
+          <Menu className="w-6 h-6" />
         </button>
       </div>
 

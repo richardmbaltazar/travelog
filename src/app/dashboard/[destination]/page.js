@@ -1,13 +1,29 @@
 'use client';
 
-import Image from 'next/image';
+import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import { FaArrowLeft } from 'react-icons/fa';
-import BurgerMenu from '@/components/layout/burgerMenu';
-import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
+import Image from 'next/image';
 import { auth } from '@/lib/firebase';
 import { useAuthState } from 'react-firebase-hooks/auth';
+import BurgerMenu from '@/components/layout/burgerMenu';
+import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
+import {
+  ArrowLeft,
+  MapPin,
+  Sun,
+  Calendar,
+  Car,
+  Utensils,
+  Camera,
+  Map,
+  Building2,
+  FileText,
+  Languages,
+  Star,
+  User,
+  BookOpen,
+  Menu,
+} from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -16,6 +32,10 @@ export default function DashboardPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
 
+  useEffect(() => {
+    if (!user) router.push('/');
+  }, [user, router]);
+
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',
@@ -23,162 +43,246 @@ export default function DashboardPage() {
     year: 'numeric',
   });
 
-  useEffect(() => {
-    if (!user) {
-      router.push('/');
-    }
-  }, [user]);
+  const quickActions = [
+    {
+      title: 'Things to Know',
+      icon: <BookOpen className="w-6 h-6" />,
+      color: 'bg-gradient-to-br from-[#E67E50] to-[#D86A47]',
+      size: 'col-span-1 row-span-2',
+    },
+    {
+      title: 'Places to Visit',
+      icon: <Camera className="w-6 h-6" />,
+      color: 'bg-gradient-to-br from-[#6EC5F8] to-[#3CA1DA]',
+      size: 'col-span-1 row-span-3',
+    },
+    {
+      title: 'Food & Dining',
+      icon: <Utensils className="w-6 h-6" />,
+      color: 'bg-gradient-to-br from-[#C6F755] to-[#A8D946]',
+      size: 'col-span-1 row-span-3',
+    },
+    {
+      title: 'Interactive Map',
+      icon: <Map className="w-6 h-6" />,
+      color: 'bg-gradient-to-br from-[#BC8CF2] to-[#A073E8]',
+      size: 'col-span-1 row-span-2',
+    },
+  ];
 
-  if (!destination) {
-    return <div className="p-8">Loading...</div>;
-  }
+  const additionalFeatures = [
+    {
+      title: 'Hotels & Stays',
+      icon: <Building2 className="w-5 h-5" />,
+      color: 'from-[#A2DBFA] to-[#6EC5F8]',
+    },
+    {
+      title: 'Transportation',
+      icon: <Car className="w-5 h-5" />,
+      color: 'from-[#E67E50] to-[#D86A47]',
+    },
+    {
+      title: 'Prep Essentials',
+      icon: <FileText className="w-5 h-5" />,
+      color: 'from-[#BC8CF2] to-[#A073E8]',
+    },
+    {
+      title: 'Language Guide',
+      icon: <Languages className="w-5 h-5" />,
+      color: 'from-[#C6F755] to-[#A8D946]',
+    },
+  ];
+
+  const reviews = [
+    {
+      id: 1,
+      name: 'Sarah Mitchell',
+      rating: 5,
+      comment:
+        'Absolutely stunning destination! The beaches were pristine and the local culture was fascinating.',
+      date: '2 days ago',
+    },
+    {
+      id: 2,
+      name: 'Mike Chen',
+      rating: 4,
+      comment:
+        'Great food scene and amazing weather. Perfect for a weekend getaway!',
+      date: '1 week ago',
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#fefaf6] font-sans overflow-auto">
-      {/* Top Bar */}
-      <div className="flex justify-between items-center px-4 pt-4">
-        <button onClick={() => router.push('/')} className="text-xl text-black">
-          <FaArrowLeft />
-        </button>
-
-        <button
-          onClick={() => setIsMenuOpen(true)}
-          className="w-10 h-10 bg-blue-400 text-white rounded-md flex flex-col justify-center items-center gap-1"
-        >
-          <div className="w-6 h-0.5 bg-white" />
-          <div className="w-6 h-0.5 bg-white" />
-          <div className="w-6 h-0.5 bg-white" />
-        </button>
+    <div className="min-h-screen bg-gradient-to-br from-[#fefaf6] via-[#A2DBFA]/10 to-[#BC8CF2]/5">
+      {/* Header */}
+      <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200/50">
+        <div className="flex justify-between items-center px-6 py-2">
+          <button
+            className="p-2 mt-2 mb-3 rounded-full hover:bg-gray-100"
+            onClick={() => router.push('/')}
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-700" />
+          </button>
+          {/* Header with Burger Icon */}
+          <button
+            onClick={() => setIsMenuOpen(true)}
+            className="w-12 h-12 bg-gradient-to-r from-[#3CA1DA] to-[#6EC5F8] text-white rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+        </div>
       </div>
 
-      {/* Main Content */}
-      <div className="flex flex-col items-center px-4 pb-10">
-        <h1 className="text-2xl font-bold mt-4 uppercase">
-          {decodeURIComponent(destination)}
-        </h1>
-
-        {/* Image */}
-        <div className="w-full max-w-xs h-40 relative mt-2 rounded overflow-hidden">
+      {/* Hero Section */}
+      <div className="relative px-6 pt-8 pb-6">
+        <div className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
           <Image
-            src={`/cali.jpg`} // fetch later from backend
-            alt={`${destination} image`}
+            src={`/cali.jpg`}
+            alt={`${destination} landscape`}
             fill
             className="object-cover"
           />
-        </div>
-
-        {/* Description Text */}
-        <p className="text-xs text-center text-gray-600 mt-2 px-2">
-          {decodeURIComponent(destination)} is wowowowowowowowowowowow
-        </p>
-
-        {/* Button Grid with varying sizes but aligned top and bottom */}
-        <div className="w-full max-w-xs mt-4 h-[450px] grid grid-cols-2 gap-3">
-          {/* Left Column */}
-          <div className="flex flex-col justify-between">
-            <button className="bg-[#42a5dc] text-white rounded h-[120px]">
-              Things to Know
-            </button>
-            <button className="bg-[#42a5dc] text-white rounded h-[300px]">
-              Food
-            </button>
-          </div>
-
-          {/* Right Column */}
-          <div className="flex flex-col justify-between">
-            <button className="bg-[#42a5dc] text-white rounded h-[270px]">
-              Places to Visit
-            </button>
-            <button className="bg-[#42a5dc] text-white rounded h-[150px]">
-              Map
-            </button>
+          <div className="absolute bottom-6 left-6 right-6 z-20 text-white">
+            <h1 className="text-3xl font-bold mb-2">
+              {decodeURIComponent(destination)}
+            </h1>
+            <p className="text-white/90 text-sm leading-relaxed">
+              Discover the Golden State&apos; perfect blend of stunning
+              coastlines, vibrant cities, and endless adventures.
+            </p>
           </div>
         </div>
 
-        {/* Full width Hotels button */}
-        <button className="bg-[#42a5dc] text-white py-6 rounded w-full max-w-xs mt-3">
-          Hotels
-        </button>
-
-        {/* Weather + Date */}
-        <div className="mt-4 w-full max-w-xs">
-          <div className="bg-[#42a5dc] text-white rounded px-4 py-2 flex items-center justify-between text-sm">
-            {/* Left: Weather */}
-            <div className="text-left">
-              <p className="text-base">Sunny</p>
-              <p className="text-2xl font-semibold leading-tight">75°</p>
-            </div>
-
-            {/* Divider */}
-            <div className="h-10 border-l border-white mx-4" />
-
-            {/* Right: Date + Location */}
-            <div className="text-right text-xs leading-tight">
-              <p>{today}</p>
-              <p className="text-base">{decodeURIComponent(destination)}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Single Buttons + Two-Column */}
-        <div className="w-full max-w-xs mt-3 space-y-3">
-          <button className="w-full bg-[#42a5dc] text-white py-2 rounded">
-            Transportation
-          </button>
-          <div className="grid grid-cols-2 gap-3">
-            <button className="bg-[#42a5dc] text-white py-2 rounded">
-              Prep Essential
-            </button>
-            <button className="bg-[#42a5dc] text-white py-2 rounded">
-              Language Phrases
-            </button>
-          </div>
-        </div>
-
-        {/* Create Plan */}
-        <button className="mt-6 bg-[#42a5dc] text-white px-6 py-2 rounded-full">
-          Create Plan
-        </button>
-
-        {/* Comments Section */}
-        <div className="w-full max-w-xs mt-6 space-y-3">
-          {[1, 2].map((i) => (
-            <div
-              key={i}
-              className="border border-gray-300 rounded px-3 py-2 bg-white shadow-sm"
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-6 h-6 bg-white border-2 border-[#f39c12] rounded-full"></div>
-                <span className="font-semibold text-sm">Person {i}</span>
+        {/* Weather Card */}
+        <div className="bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Sun className="w-8 h-8" />
+              <div>
+                <p className="text-2xl font-bold">75°F</p>
+                <p className="text-white/80">Sunny & Clear</p>
               </div>
-              <p className="text-gray-600 text-sm">
-                This trip was absolutely amazing. Loved the scenery and food!
-              </p>
             </div>
-          ))}
-
-          {/* View All Comments Link */}
-          <div className="text-center mt-2">
-            <button
-              onClick={() => router.push('/comments')}
-              className="text-blue-500 text-sm underline"
-            >
-              View All Comments
-            </button>
+            <div className="text-right text-white/80">
+              <div className="flex items-center mb-1">
+                <Calendar className="w-4 h-4 mr-2" />
+                <span className="text-xs">{today}</span>
+              </div>
+              <div className="flex items-center">
+                <MapPin className="w-4 h-4 mr-2" />
+                <span className="text-sm">
+                  {decodeURIComponent(destination)}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Menus */}
+      {/* Quick Actions */}
+      <div className="px-6 mb-8">
+        <h2 className="text-xl font-bold text-gray-900 mb-4">
+          Explore {decodeURIComponent(destination)}
+        </h2>
+        <div className="grid grid-cols-2 gap-4 h-80">
+          {quickActions.map((action, idx) => (
+            <button
+              key={idx}
+              className={`${action.color} ${action.size} rounded-2xl text-white p-6 shadow-lg flex flex-col justify-between`}
+            >
+              <div>{action.icon}</div>
+              <div>
+                <h3 className="font-semibold">{action.title}</h3>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Features */}
+      <div className="px-6 mb-8">
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Plan Your Trip</h2>
+        <div className="grid grid-cols-2 gap-3">
+          {additionalFeatures.map((feature, idx) => {
+            const handleClick = () => {
+              if (feature.title === 'Prep Essentials') {
+                router.push(`/dashboard/${destination}/prep`);
+              }
+            };
+
+            return (
+              <button
+                key={idx}
+                onClick={handleClick}
+                className={`bg-gradient-to-r ${feature.color} text-white p-4 rounded-xl flex items-center space-x-3`}
+              >
+                {feature.icon}
+                <span className="text-sm font-medium">{feature.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* CTA */}
+      <div className="px-6 mb-8">
+        <button className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl">
+          Create My Trip Plan
+        </button>
+      </div>
+
+      {/* Reviews */}
+      <div className="px-6 mb-8">
+        <div className="flex justify-between mb-4">
+          <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
+          <button className="text-[#3CA1DA] text-sm font-medium hover:underline">
+            View All
+          </button>
+        </div>
+        <div className="space-y-4">
+          {reviews.map((review) => (
+            <div
+              key={review.id}
+              className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
+            >
+              <div className="flex items-start space-x-4">
+                <User className="w-6 h-6 text-blue-400 mt-1" />
+                <div className="flex-1">
+                  <div className="flex justify-between mb-2">
+                    <h4 className="font-semibold text-gray-900">
+                      {review.name}
+                    </h4>
+                    <div className="flex space-x-1">
+                      {[...Array(review.rating)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className="w-4 h-4 text-yellow-400 fill-current"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-gray-600 text-sm mb-2">{review.comment}</p>
+                  <p className="text-gray-400 text-xs">{review.date}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Original Burger Menu */}
       {isMenuOpen && (
         <BurgerMenu
+          user={user}
           onClose={() => setIsMenuOpen(false)}
           onEditProfile={() => {
-            setIsMenuOpen(false);
             setShowEditProfile(true);
+            setIsMenuOpen(false);
           }}
         />
       )}
+
       {showEditProfile && (
         <EditProfileOverlay
           onClose={() => setShowEditProfile(false)}
