@@ -227,7 +227,10 @@ export default function DashboardPage() {
 
       {/* CTA */}
       <div className="px-6 mb-8">
-        <button className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl">
+        <button
+          onClick={() => router.push(`/dashboard/${destination}/plan`)}
+          className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl"
+        >
           Create My Trip Plan
         </button>
       </div>
@@ -236,7 +239,10 @@ export default function DashboardPage() {
       <div className="px-6 mb-8">
         <div className="flex justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
-          <button className="text-[#3CA1DA] text-sm font-medium hover:underline">
+          <button
+            onClick={() => router.push(`/dashboard/${destination}/reviews`)}
+            className="text-[#3CA1DA] text-sm font-medium hover:underline"
+          >
             View All
           </button>
         </div>
