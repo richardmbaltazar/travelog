@@ -15,7 +15,7 @@ export async function GET(request, { params }) {
   if (activityTypeHeader) activity = `${activityTypeHeader}`;
 
   const result = await callSearchText(
-    JSON.stringify({ textQuery: `${activity} in ${city} ${priceHeader}` })
+    JSON.stringify({ textQuery: `${activity} in ${city} ${price}` })
   );
 
   const places = result?.places || [];

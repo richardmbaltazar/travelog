@@ -22,6 +22,16 @@ export async function GET(request, { params }) {
     // console.log("Cache hit: " + placeId);
   }
 
+  const lastMonth = new Date();
+  lastMonth.setMonth(lastMonth.getMonth() - 1);
+  if (cacheResult.last_updated.getTime() < lastMonth.getTime()) {
+    result = await getPlaceDetails(placeId);
+    await GoogleMapsPlace.replaceOne(
+      { placeId: placeId },
+      { placeId: placeId, place: result, last_updated: Date.now() }
+    );
+  }
+
   return new Response(JSON.stringify({ place: result }), {
     status: 200,
     headers: {
