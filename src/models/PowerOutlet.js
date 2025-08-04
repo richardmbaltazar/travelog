@@ -1,12 +1,13 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
+const { Schema } = mongoose;
 
-const PowerOutletSchema = new mongoose.Schema({
-    country: {type: String, required: true},
-    plugTypes: [String], // Type A / C
-    voltage: {type: Number, required: true},
-    frequency: {type: Number, required: true}, 
-    adapterAvailability: {type: String, enum: ['Common', 'Limited']}
+const PowerOutletSchema = new Schema({
+  country: { type: String, required: true, unique: true },
+  plugTypes: { type: [String], required: true },
+  voltage: { type: Number, required: true },
+  frequency: { type: Number, required: true },
+  adapterAvailability: { type: String, required: true }
 });
 
-module.exports = mongoose.model('PowerOutlet', PowerOutletSchema);
-
+const PowerOutlet = mongoose.model('PowerOutlet', PowerOutletSchema);
+export default PowerOutlet;

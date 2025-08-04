@@ -1,0 +1,1435 @@
+[
+    {
+    "country": "Thailand",
+    "carriers": [
+        {
+        "name": "AIS (1-2-Call)",
+        "dataPlans": [
+            {
+            "dataPlans": "15 GB and Unlimited Social Media",
+            "durationDays": 8,
+            "priceUSD": 8.50,
+            "purchaseRequirements": "Passport and biometric registration"
+            },
+            {
+            "dataPlans": "30 GB and Unlimited Social Media",
+            "durationDays": 15,
+            "priceUSD": 17.00,
+            "purchaseRequirements": "Passport and biometric registration"
+            }
+        ]
+        },
+        {
+        "name": "TrueMove H",
+        "dataPlans": [
+            {
+            "dataPlans": "30 GB",
+            "durationDays": 30,
+            "priceUSD": 15.00,
+            "purchaseRequirements": "Passport and biometric registration"
+            }
+        ]
+        }
+    ],
+    "networkSpeed": "4G/5G",
+    "registrationProcess": "Available at airports, convenience stores, or carrier shops. Requires passport and biometric registration (face scan/fingerprints). Limit: 5 SIMs per person per provider."
+    },
+
+    {
+  "country": "United Kingdom",
+  "carriers": [
+    {
+      "name": "EE",
+      "dataPlans": [
+        {
+          "dataPlans": "8 GB",
+          "durationDays": 30,
+          "priceUSD": 12.50,
+          "purchaseRequirements": "None (anonymous purchase)"
+        },
+        {
+          "dataPlans": "25 GB",
+          "durationDays": 30,
+          "priceUSD": 18.75,
+          "purchaseRequirements": "None (anonymous purchase)"
+        }
+      ]
+    },
+    {
+      "name": "VOXI (Vodafone)",
+      "dataPlans": [
+        {
+          "dataPlans": "25 GB and Unlimited Social Media",
+          "durationDays": 30,
+          "priceUSD": 15.00,
+          "purchaseRequirements": "None (anonymous purchase)"
+        },
+        {
+          "dataPlans": "105 GB and Video Pass",
+          "durationDays": 30,
+          "priceUSD": 18.75,
+          "purchaseRequirements": "None (anonymous purchase)"
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G/5G",
+  "registrationProcess": "No registration required. SIM cards are anonymous and can be purchased at airports, convenience stores (SPAR, WHSmith), supermarkets, or online. EU roaming may require additional passes."
+    },
+
+    {
+  "country": "France",
+  "carriers": [
+    {
+      "name": "Orange",
+      "dataPlans": [
+        {
+          "dataPlans": "20 GB and 120 min international calls",
+          "durationDays": 30,
+          "priceUSD": 55,
+          "purchaseRequirements": "Passport required. Available at airports, Orange stores, and tabacs"
+        },
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. SIM cost: ~$11. Available at supermarkets and tabacs"
+        }
+      ]
+    },
+    {
+      "name": "Free Mobile",
+      "dataPlans": [
+        {
+          "dataPlans": "100 GB and Unlimited EU calls",
+          "durationDays": 30,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. SIM cost: ~$11. Available at Free stores and supermarkets"
+        },
+        {
+          "dataPlans": "50 GB",
+          "durationDays": 30,
+          "priceUSD": 11,
+          "purchaseRequirements": "Passport required. SIM cost: ~$11. Available at tabacs and electronics stores"
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G/5G",
+  "registrationProcess": "Valid ID (passport) required for all SIM purchases. Available at airports, tobacco shops, supermarkets (Carrefour, Monoprix), and carrier stores."
+    },
+
+    {
+  "country": "United Arab Emirates",
+  "carriers": [
+    {
+      "name": "Etisalat",
+      "dataPlans": [
+        {
+          "dataPlans": "4 GB and 30 Flexi minutes",
+          "durationDays": 28,
+          "priceUSD": 21.33,
+          "purchaseRequirements": "Passport with entry stamp required. Available at airports and official stores"
+        },
+        {
+          "dataPlans": "22.5 GB and 525 Flexi minutes",
+          "durationDays": 28,
+          "priceUSD": 54.00,
+          "purchaseRequirements": "Passport with entry stamp required. Available at airports and official stores"
+        }
+      ]
+    },
+    {
+      "name": "Du",
+      "dataPlans": [
+        {
+          "dataPlans": "6 GB",
+          "durationDays": 28,
+          "priceUSD": 26.73,
+          "purchaseRequirements": "Passport required. Free SIM at Dubai airport (1GB/24hr)"
+        },
+        {
+          "dataPlans": "20 GB and Social Data",
+          "durationDays": 28,
+          "priceUSD": 51.03,
+          "purchaseRequirements": "Passport required. Activation via SMS verification"
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "5G/4G",
+  "registrationProcess": "Mandatory passport verification at purchase. Tourist SIMs automatically deactivate upon exiting UAE. Max 2 SIMs per passport."
+},
+
+{
+  "country": "United States",
+  "carriers": [
+    {
+      "name": "Verizon",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 40,
+          "purchaseRequirements": "Compatible device required. Available at Walmart, Best Buy, Verizon stores"
+        },
+        {
+          "dataPlans": "Unlimited",
+          "durationDays": 30,
+          "priceUSD": 60,
+          "purchaseRequirements": "Compatible device required."
+        }
+      ]
+    },
+    {
+      "name": "T-Mobile",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 40,
+          "purchaseRequirements": "Compatible device required. Available at T-Mobile stores, Metro by T-Mobile"
+        },
+        {
+          "dataPlans": "Unlimited",
+          "durationDays": 30,
+          "priceUSD": 50,
+          "purchaseRequirements": "Compatible device required."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G/5G",
+  "registrationProcess": "Available at stores (Walmart, Best Buy, carrier stores) and online. SIM cards sold separately. Taxes extra (up to 10%). No ID required for prepaid."
+},
+
+{
+  "country": "Singapore",
+  "carriers": [
+    {
+      "name": "Singtel",
+      "dataPlans": [
+        {
+          "dataPlans": "100 GB",
+          "durationDays": 28,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. Available at airport, Singtel stores, 7-Eleven"
+        },
+        {
+          "dataPlans": "120 GB",
+          "durationDays": 28,
+          "priceUSD": 37,
+          "purchaseRequirements": "Passport required. Includes 10 GB roaming data"
+        }
+      ]
+    },
+    {
+      "name": "StarHub",
+      "dataPlans": [
+        {
+          "dataPlans": "100 GB",
+          "durationDays": 28,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. Available at airport, StarHub stores, Cheers"
+        },
+        {
+          "dataPlans": "Unlimited",
+          "durationDays": 28,
+          "priceUSD": 37,
+          "purchaseRequirements": "Passport required."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Valid passport required for purchase. Max 3 SIMs per person. Available at Changi Airport, carrier stores, 7-Eleven, Cheers. Tourist SIMs valid 30 days max."
+},
+
+{
+  "country": "Malaysia",
+  "carriers": [
+    {
+      "name": "CelcomDigi",
+      "dataPlans": [
+        {
+          "dataPlans": "Unlimited (3Mbps speed)",
+          "durationDays": 30,
+          "priceUSD": 8,
+          "purchaseRequirements": "Passport required. Available at airports, CelcomDigi stores, convenience stores"
+        },
+        {
+          "dataPlans": "Unlimited (3Mbps speed)",
+          "durationDays": 7,
+          "priceUSD": 3,
+          "purchaseRequirements": "Passport required. Available at airports, CelcomDigi stores, convenience stores"
+        }
+      ]
+    },
+    {
+      "name": "Maxis",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 16,
+          "purchaseRequirements": "Passport required. Available at airports, Maxis stores, 7-Eleven"
+        },
+        {
+          "dataPlans": "8 GB",
+          "durationDays": 30,
+          "priceUSD": 10,
+          "purchaseRequirements": "Passport required. Available at airports, Maxis stores, 7-Eleven"
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Valid passport required for purchase. Max 3 SIMs per person. Available at airports, carrier stores, and convenience stores."
+},
+
+{
+  "country": "Turkey",
+  "carriers": [
+    {
+      "name": "Turkcell",
+      "dataPlans": [
+        {
+          "dataPlans": "20 GB",
+          "durationDays": 28,
+          "priceUSD": 18,
+          "purchaseRequirements": "Passport required. Available at airports, Turkcell stores, and convenience stores."
+        },
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 28,
+          "priceUSD": 14,
+          "purchaseRequirements": "Passport required. Available at airports, Turkcell stores, and convenience stores."
+        }
+      ]
+    },
+    {
+      "name": "Vodafone",
+      "dataPlans": [
+        {
+          "dataPlans": "15 GB",
+          "durationDays": 28,
+          "priceUSD": 17,
+          "purchaseRequirements": "Passport required. Available at airports, Vodafone stores, and convenice stores."
+        },
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 7,
+          "priceUSD": 9,
+          "purchaseRequirements": "Passport required. Available at airports, Vodafone stores, and convenience stores."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Valid passport required for purchase. Max 3 SIMs per person. Available at airports, carrier stores, and convenience stores. Foreign devices may be used for up to 365 days without registration."
+},
+
+{
+  "country": "Japan",
+  "carriers": [
+    {
+      "name": "NTT docomo",
+      "dataPlans": [
+        {
+          "dataPlans": "50 GB",
+          "durationDays": 30,
+          "priceUSD": 36,
+          "purchaseRequirements": "No registration required. Available at BIC Camera, Yodobashi Camera, and electronics stores"
+        },
+        {
+          "dataPlans": "7 GB",
+          "durationDays": 21,
+          "priceUSD": 20,
+          "purchaseRequirements": "No registration required. Available at AEON, BIC Camera, Yodobashi Camera, and online"
+        }
+      ]
+    },
+    {
+      "name": "SoftBank",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 50,
+          "purchaseRequirements": "Passport required. Available at SoftBank counters at Narita, Haneda, Kansai airports"
+        },
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 21,
+          "priceUSD": 33,
+          "purchaseRequirements": "Passport required. Available at SoftBank counters at Narita, Haneda, Kansai airports"
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "No registration required for data-only SIMs. Available at airports, electronics stores, and online. Voice SIMs require Japanese residency."
+},
+
+{
+  "country": "South Korea",
+  "carriers": [
+    {
+      "name": "SK Telecom",
+      "dataPlans": [
+        {
+          "dataPlans": "Unlimited",
+          "durationDays": 30,
+          "priceUSD": 49,
+          "purchaseRequirements": "Available online (eSIM). Activation upon arrival in Korea. Passport required for voice services."
+        },
+        {
+          "dataPlans": "Unlimited",
+          "durationDays": 10,
+          "priceUSD": 26,
+          "purchaseRequirements": "Available online (eSIM). Activation upon arrival in Korea. Passport required for voice services."
+        }
+      ]
+    },
+    {
+      "name": "KT",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB and Unlimited reduced speed",
+          "durationDays": 30,
+          "priceUSD": 59,
+          "purchaseRequirements": "Passport required. Available at airports (CU, 7-Eleven), convenience stores, and online"
+        },
+        {
+          "dataPlans": "10 GB and Unlimited reduced speed",
+          "durationDays": 10,
+          "priceUSD": 32,
+          "purchaseRequirements": "Passport required. Available at airports (CU, 7-Eleven), convenience stores, and online"
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Passport required. Available at airports, convenience stores (CU, 7-Eleven, GS25), and online."
+},
+
+{
+  "country": "China",
+  "carriers": [
+    {
+      "name": "China Mobile",
+      "dataPlans": [
+        {
+          "dataPlans": "100 GB",
+          "durationDays": 30,
+          "priceUSD": 42,
+          "purchaseRequirements": "Passport and face scan required. Available at official China Mobile stores. Requires local address registration."
+        },
+        {
+          "dataPlans": "30 GB",
+          "durationDays": 30,
+          "priceUSD": 18,
+          "purchaseRequirements": "Passport and face scan required. Available at official China Mobile stores. Requires local address registration."
+        }
+      ]
+    },
+    {
+      "name": "China Unicom",
+      "dataPlans": [
+        {
+          "dataPlans": "8 GB",
+          "durationDays": 30,
+          "priceUSD": 4,
+          "purchaseRequirements": "Passport and face scan required. Special student plan for visitors under 27. Available near universities."
+        },
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 15,
+          "purchaseRequirements": "Passport and face scan required. Available at official China Unicom stores."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Passport and facial recognition scan required. Must register at official carrier stores. SIM cards are regionally based but offer nationwide coverage. Foreigners need local address (hotel registration accepted)."
+},
+
+{
+  "country": "Spain",
+  "carriers": [
+    {
+      "name": "Digi",
+      "dataPlans": [
+        {
+          "dataPlans": "200 GB",
+          "durationDays": 30,
+          "priceUSD": 17,
+          "purchaseRequirements": "Passport required. Available at independent phone shops. Registration required."
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "dataPlans": [
+        {
+          "dataPlans": "95 GB (35+60 promo)",
+          "durationDays": 28,
+          "priceUSD": 21,
+          "purchaseRequirements": "Passport required. Available at Orange stores. Registration required."
+        },
+        {
+          "dataPlans": "50 GB (20+30 promo)",
+          "durationDays": 28,
+          "priceUSD": 16,
+          "purchaseRequirements": "Passport required. Available at Orange stores. Registration required."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Passport required for registration. SIM cards must be registered at point of purchase. Available at carrier stores and independent shops."
+},
+
+{
+  "country": "Netherlands",
+  "carriers": [
+    {
+      "name": "Odido",
+      "dataPlans": [
+        {
+          "dataPlans": "Unlimited (100Mbps speed, 20GB/day)",
+          "durationDays": 30,
+          "priceUSD": 27,
+          "purchaseRequirements": "Available via SimWallet app (eSIM). No registration required."
+        },
+        {
+          "dataPlans": "4 GB",
+          "durationDays": 30,
+          "priceUSD": 24,
+          "purchaseRequirements": "Available at Odido stores and online. No registration required."
+        }
+      ]
+    },
+    {
+      "name": "KPN",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 24,
+          "purchaseRequirements": "Available at KPN stores and various outlets. No registration required."
+        },
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 30,
+          "priceUSD": 17,
+          "purchaseRequirements": "Available at KPN stores and various outlets. No registration required."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "No registration required. Available at carrier stores, supermarkets, kiosks, and online."
+},
+
+{
+  "country": "Italy",
+  "carriers": [
+    {
+      "name": "TIM",
+      "dataPlans": [
+        {
+          "dataPlans": "100 GB",
+          "durationDays": 30,
+          "priceUSD": 16,
+          "purchaseRequirements": "Foreign passport and proof of non-Italian birth required. Available at TIM stores."
+        },
+        {
+          "dataPlans": "50 GB",
+          "durationDays": 30,
+          "priceUSD": 16,
+          "purchaseRequirements": "Available with TIM Young plan (under 25). Includes TIM Music and chat apps."
+        }
+      ]
+    },
+    {
+      "name": "Vodafone",
+      "dataPlans": [
+        {
+          "dataPlans": "100 GB",
+          "durationDays": 28,
+          "priceUSD": 22,
+          "purchaseRequirements": "Available with RED Max plan. Includes unlimited calls/SMS and EU roaming."
+        },
+        {
+          "dataPlans": "50 GB",
+          "durationDays": 28,
+          "priceUSD": 16,
+          "purchaseRequirements": "Foreign passport required. C'all Global Power plan available at Vodafone stores."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Passport and Italian tax code (codice fiscale) required. Tax code can be generated online. Available at carrier stores."
+},
+
+{
+  "country": "Austria",
+  "carriers": [
+    {
+      "name": "A1 Telekom Austria",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 11,
+          "purchaseRequirements": "Passport required. Available at A1 stores. Registration required."
+        },
+        {
+          "dataPlans": "50 GB",
+          "durationDays": 30,
+          "priceUSD": 27,
+          "purchaseRequirements": "Passport required. Available at A1 stores. Registration required."
+        }
+      ]
+    },
+    {
+      "name": "Magenta Telekom",
+      "dataPlans": [
+        {
+          "dataPlans": "8 GB",
+          "durationDays": 30,
+          "priceUSD": 11,
+          "purchaseRequirements": "Passport required. Available at Magenta stores. Registration required."
+        },
+        {
+          "dataPlans": "20 GB",
+          "durationDays": 30,
+          "priceUSD": 17,
+          "purchaseRequirements": "Passport required. Available at Magenta stores. Registration required."
+        }
+      ]
+    },
+    {
+      "name": "Drei (3)",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 10,
+          "purchaseRequirements": "Passport required. Available at Drei stores and independent shops. Registration required."
+        },
+        {
+          "dataPlans": "40 GB",
+          "durationDays": 30,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. Available at Drei stores and independent shops. Registration required."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Passport required for registration. SIM cards must be registered at point of purchase. Available at carrier stores and independent shops."
+},
+
+{
+  "country": "Czech Republic",
+  "carriers": [
+    {
+      "name": "T-Mobile",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 17,
+          "purchaseRequirements": "Passport required. Available at T-Mobile stores, post offices, and electronics retailers. Registration required."
+        },
+        {
+          "dataPlans": "10 GB (+5 GB bonus)",
+          "durationDays": 30,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. Available at T-Mobile stores, post offices, and electronics retailers. Registration required."
+        }
+      ]
+    },
+    {
+      "name": "O2",
+      "dataPlans": [
+        {
+          "dataPlans": "7 GB",
+          "durationDays": 30,
+          "priceUSD": 13,
+          "purchaseRequirements": "Passport required. Available at O2 stores and online with Czech delivery address. Registration required."
+        },
+        {
+          "dataPlans": "10 GB (Tourist SIM)",
+          "durationDays": 30,
+          "priceUSD": 21,
+          "purchaseRequirements": "No registration required. Available as plastic SIM or eSIM. Can be used in EU/EEA."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Passport required for registration. SIM cards must be registered at point of purchase. Tourist SIMs from O2 do not require registration. Available at carrier stores and major electronics retailers."
+},
+
+{
+  "country": "Ireland",
+  "carriers": [
+    {
+      "name": "Vodafone",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 28,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. Available at Vodafone stores and phone retailers. Registration required."
+        },
+        {
+          "dataPlans": "Unlimited (FUP 40 GB EU/UK)",
+          "durationDays": 28,
+          "priceUSD": 27,
+          "purchaseRequirements": "Passport required. Available at Vodafone stores and phone retailers. Registration required."
+        }
+      ]
+    },
+    {
+      "name": "Three",
+      "dataPlans": [
+        {
+          "dataPlans": "Unlimited (FUP 26 GB EU/UK)",
+          "durationDays": 28,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. Available at Three stores and phone retailers. Registration required."
+        },
+        {
+          "dataPlans": "Unlimited + 100 intl mins (FUP 32 GB EU/UK)",
+          "durationDays": 28,
+          "priceUSD": 27,
+          "purchaseRequirements": "Passport required. Available at Three stores and phone retailers. Registration required."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G",
+  "registrationProcess": "Passport required for registration. SIM cards must be registered at point of purchase. Available at carrier stores and major phone retailers."
+},
+
+{
+  "country": "Germany",
+  "carriers": [
+    {
+      "name": "Telekom",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 28,
+          "priceUSD": 12,
+          "purchaseRequirements": "Passport required. Available at Telekom stores and select retailers. Registration required with video ID verification."
+        },
+        {
+          "dataPlans": "20 GB",
+          "durationDays": 28,
+          "priceUSD": 18,
+          "purchaseRequirements": "Passport required. Available at Telekom stores and select retailers. Registration required with video ID verification."
+        }
+      ]
+    },
+    {
+      "name": "Vodafone",
+      "dataPlans": [
+        {
+          "dataPlans": "15 GB",
+          "durationDays": 28,
+          "priceUSD": 14,
+          "purchaseRequirements": "Passport required. Available at Vodafone stores and kiosks. Registration required with video or in-store ID check."
+        },
+        {
+          "dataPlans": "25 GB",
+          "durationDays": 28,
+          "priceUSD": 22,
+          "purchaseRequirements": "Passport required. Available at Vodafone stores and kiosks. Registration required with video or in-store ID check."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G available. 5G coverage expanding in urban areas.",
+  "registrationProcess": "Passport required for registration. SIM cards must be registered through video ID verification or in-store at purchase. Available at carrier shops, kiosks, and supermarkets."
+},
+
+{
+  "country": "India",
+  "carriers": [
+    {
+      "name": "Airtel",
+      "dataPlans": [
+        {
+          "dataPlans": "1.4 GB/day",
+          "durationDays": 28,
+          "priceUSD": 2.39,
+          "purchaseRequirements": "Passport required. Available at Airtel stores and airport kiosks. SIM registration includes in-store ID check and OTP verification. Activation may take up to 24 hours."
+        },
+        {
+          "dataPlans": "2 GB/day",
+          "durationDays": 28,
+          "priceUSD": 2.93,
+          "purchaseRequirements": "Passport required. Available at Airtel stores and airport kiosks. SIM registration includes in-store ID check and OTP verification. Activation may take up to 24 hours."
+        }
+      ]
+    },
+    {
+      "name": "Vi (Vodafone Idea)",
+      "dataPlans": [
+        {
+          "dataPlans": "1.5 GB/day",
+          "durationDays": 28,
+          "priceUSD": 2.65,
+          "purchaseRequirements": "Passport required. Available at Vi stores and airport kiosks. SIM registration includes in-store ID check and OTP verification. Activation may take up to 24 hours."
+        },
+        {
+          "dataPlans": "2 GB/day",
+          "durationDays": 28,
+          "priceUSD": 3.02,
+          "purchaseRequirements": "Passport required. Available at Vi stores and airport kiosks. SIM registration includes in-store ID check and OTP verification. Activation may take up to 24 hours."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G available.",
+  "registrationProcess": "Passport required. SIM registration involves in-store ID check and OTP verification. Activation may take 1–24 hours."
+},
+
+{
+  "country": "Saudi Arabia",
+  "carriers": [
+    {
+      "name": "STC",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 15,
+          "purchaseRequirements": "Passport required. Available at STC stores and Jawwy vending machines. SIM registration requires fingerprinting."
+        },
+        {
+          "dataPlans": "20 GB",
+          "durationDays": 30,
+          "priceUSD": 25,
+          "purchaseRequirements": "Passport required. Available at STC stores and Jawwy vending machines. SIM registration requires fingerprinting."
+        }
+      ]
+    },
+    {
+      "name": "Mobily",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 14,
+          "purchaseRequirements": "Passport required. Available at Mobily stores and authorized resellers. SIM registration requires fingerprinting."
+        },
+        {
+          "dataPlans": "20 GB",
+          "durationDays": 30,
+          "priceUSD": 23,
+          "purchaseRequirements": "Passport required. Available at Mobily stores and authorized resellers. SIM registration requires fingerprinting."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G available.",
+  "registrationProcess": "Passport required for registration. SIM registration includes fingerprinting and must be completed in person at official outlets or kiosks."
+},
+
+
+{
+  "country": "Canada",
+  "carriers": [
+    {
+      "name": "Rogers",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 38,
+          "purchaseRequirements": "Passport recommended. Available at Rogers stores and authorized retailers. SIM registration requires basic ID verification."
+        },
+        {
+          "dataPlans": "20 GB",
+          "durationDays": 30,
+          "priceUSD": 55,
+          "purchaseRequirements": "Passport recommended. Available at Rogers stores and authorized retailers. SIM registration requires basic ID verification."
+        }
+      ]
+    },
+    {
+      "name": "Bell",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 36,
+          "purchaseRequirements": "Passport recommended. Available at Bell stores and partner locations. SIM registration requires basic ID verification."
+        },
+        {
+          "dataPlans": "20 GB",
+          "durationDays": 30,
+          "priceUSD": 52,
+          "purchaseRequirements": "Passport recommended. Available at Bell stores and partner locations. SIM registration requires basic ID verification."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G available.",
+  "registrationProcess": "Passport recommended for registration. SIM registration requires basic ID verification and in person at official stores or retail partners."
+},
+
+{
+  "country": "Peru",
+  "carriers": [
+    {
+      "name": "Movistar",
+      "dataPlans": [
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 30,
+          "priceUSD": 8,
+          "purchaseRequirements": "Passport required. Available at Movistar stores only. SIM registration requires in-person fingerprinting and completion of paperwork."
+        },
+        {
+          "dataPlans": "7 GB",
+          "durationDays": 30,
+          "priceUSD": 15,
+          "purchaseRequirements": "Passport required. Available at Movistar stores only. SIM registration requires in-person fingerprinting and completion of paperwork."
+        }
+      ]
+    },
+    {
+      "name": "Claro",
+      "dataPlans": [
+        {
+          "dataPlans": "4.5 GB",
+          "durationDays": 30,
+          "priceUSD": 8,
+          "purchaseRequirements": "Passport required. Available at Claro corporate stores only. SIM registration requires photocopy of passport and in-person verification."
+        },
+        {
+          "dataPlans": "14 GB",
+          "durationDays": 30,
+          "priceUSD": 27,
+          "purchaseRequirements": "Passport required. Available at Claro corporate stores only. SIM registration requires photocopy of passport and in-person verification."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G available nationwide. 5G available on Claro and Entel in select areas but not open for prepaid.",
+  "registrationProcess": "Passport required for foreigners. SIM registration must be done in person with fingerprinting."
+},
+
+{
+  "country": "Australia",
+  "carriers": [
+    {
+      "name": "Telstra",
+      "dataPlans": [
+        {
+          "dataPlans": "12 GB",
+          "durationDays": 28,
+          "priceUSD": 20,
+          "purchaseRequirements": "Passport required. Available at Telstra stores, airports, and major retailers. SIM registration requires online activation with passport and Australian address."
+        },
+        {
+          "dataPlans": "60 GB",
+          "durationDays": 28,
+          "priceUSD": 46,
+          "purchaseRequirements": "Passport required. Available at Telstra stores, airports, and major retailers. SIM registration requires online activation with passport and Australian address."
+        }
+      ]
+    },
+    {
+      "name": "Optus",
+      "dataPlans": [
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 28,
+          "priceUSD": 20,
+          "purchaseRequirements": "Passport required. Available at Optus stores, airports, and partner outlets. SIM registration requires online activation with passport and local address."
+        },
+        {
+          "dataPlans": "40 GB",
+          "durationDays": 28,
+          "priceUSD": 31,
+          "purchaseRequirements": "Passport required. Available at Optus stores, airports, and partner outlets. SIM registration requires online activation with passport and local address."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G available. Telstra offers best rural coverage; Optus is strong in cities and towns.",
+  "registrationProcess": "Passport required for registration. SIM activation is completed online using a passport and an Australian address. Activation requires internet access and a valid credit/debit card for ID verification."
+},
+
+{
+  "country": "Portugal",
+  "carriers": [
+    {
+      "name": "MEO",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 11.00,
+          "purchaseRequirements": "Passport required. Available at MEO stores, Phone House and Worten branches. SIM registration requires in‑store ID check."
+        },
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 11,
+          "purchaseRequirements": "Passport required. Available at MEO stores, Phone House and Worten branches. SIM registration requires in‑store ID check."
+        }
+      ]
+    },
+    {
+      "name": "Vodafone",
+      "dataPlans": [
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 30,
+          "priceUSD": 11.00,
+          "purchaseRequirements": "Passport required. Available at Vodafone stores. SIM registration requires in‑store ID check."
+        },
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 11.00,
+          "purchaseRequirements": "Passport required. Available at Vodafone stores. SIM registration requires in‑store ID check."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G available nationwide; 5G coverage expanding in major cities.",
+  "registrationProcess": "Passport required for registration. SIM activation usually requires in‑store ID verification and paperwork in operator outlet."
+},
+
+{
+  "country": "South Africa",
+  "carriers": [
+    {
+      "name": "Vodacom",
+      "dataPlans": [
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 30,
+          "priceUSD": 12,
+          "purchaseRequirements": "Passport required. Available at Vodacom stores, airports, and major retailers. SIM registration (RICA) requires in-person verification with passport and proof of accommodation."
+        },
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 25,
+          "purchaseRequirements": "Passport required. Available at Vodacom stores, airports, and major retailers. SIM registration (RICA) requires in-person verification with passport and proof of accommodation."
+        }
+      ]
+    },
+    {
+      "name": "MTN",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 20,
+          "purchaseRequirements": "Passport required. Available at MTN stores, airports, and supermarkets. SIM registration (RICA) requires in-person verification with passport and proof of accommodation."
+        },
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 27,
+          "purchaseRequirements": "Passport required. Available at MTN stores, airports, and supermarkets. SIM registration (RICA) requires in-person verification with passport and proof of accommodation."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G available.",
+  "registrationProcess": "Passport required for registration. SIM registration (RICA) must be completed in person with a passport and proof of accommodation. Available at official stores and some supermarkets with RICA agents."
+},
+
+{
+  "country": "Hungary",
+  "carriers": [
+    {
+      "name": "Magyar Telekom",
+      "dataPlans": [
+        {
+          "dataPlans": "1 GB",
+          "durationDays": 30,
+          "priceUSD": 1.60,
+          "purchaseRequirements": "Passport required. Available at Telekom stores, petrol stations and kiosks. SIM registration requires in‑store ID verification and fingerprinting."
+        },
+        {
+          "dataPlans": "15 GB",
+          "durationDays": 30,
+          "priceUSD": 8.00,
+          "purchaseRequirements": "Passport required. Available at Telekom stores, petrol stations and kiosks. SIM registration requires in‑store ID verification and fingerprinting."
+        }
+      ]
+    },
+    {
+      "name": "Yettel",
+      "dataPlans": [
+        {
+          "dataPlans": "1 GB",
+          "durationDays": 30,
+          "priceUSD": 1.80,
+          "purchaseRequirements": "Passport required. Available at Yettel stores, supermarkets and kiosks. SIM registration requires in-store ID verification and fingerprinting."
+        },
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 5.20,
+          "purchaseRequirements": "Passport required. Available at Yettel stores, supermarkets and kiosks. SIM registration requires in-store ID verification and fingerprinting."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G and 5G available.",
+  "registrationProcess": "Passport required for registration. SIM activation must be completed in person with fingerprint or biometric check at operator store."
+},
+
+{
+  "country": "Vietnam",
+  "carriers": [
+    {
+      "name": "Viettel",
+      "dataPlans": [
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 30,
+          "priceUSD": 3,
+          "purchaseRequirements": "SIM cards available at airports and Viettel stores. Registration recommended in store with ID."
+        },
+        {
+          "dataPlans": "15 GB",
+          "durationDays": 30,
+          "priceUSD": 8.50,
+          "purchaseRequirements": "SIM cards available at airports and Viettel stores. Registration recommended in store with ID."
+        }
+      ]
+    },
+    {
+      "name": "Vinaphone",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 3,
+          "purchaseRequirements": "SIM cards available at kiosks and convenience stores. Registration usually required with ID."
+        },
+        {
+          "dataPlans": "12 GB",
+          "durationDays": 30,
+          "priceUSD": 5,
+          "purchaseRequirements": "SIM cards available at kiosks and convenience stores. Registration usually required with ID."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G LTE widely available and 5G limited rollout.",
+  "registrationProcess": "ID required for registration. Best done in-store at carrier shops. SIM activation and registration needed to avoid deactivation."
+},
+
+{
+  "country": "Mexico",
+  "carriers": [
+    {
+      "name": "Telcel",
+      "dataPlans": [
+        {
+          "dataPlans": "100 MB",
+          "durationDays": 1,
+          "priceUSD": 1,
+          "purchaseRequirements": "SIM cards available at Telcel dealers, Oxxo convenience stores and the Mexico City airport. No registration needed for tourist use."
+        },
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 30,
+          "priceUSD": 10,
+          "purchaseRequirements": "SIM cards available at Telcel dealers, Oxxo convenience stores and the Mexico City airport. No registration needed for tourist use."
+        }
+      ]
+    },
+    {
+      "name": "AT&T Unidos Mexico",
+      "dataPlans": [
+        {
+          "dataPlans": "300 MB",
+          "durationDays": 3,
+          "priceUSD": 1.50,
+          "purchaseRequirements": "SIM cards available at Elektra, Coppel, Famsa, Walmart and Bodega Aurrera stores. Registration recommended in store."
+        },
+        {
+          "dataPlans": "2 GB",
+          "durationDays": 35,
+          "priceUSD": 7,
+          "purchaseRequirements": "SIM cards available at Elektra, Coppel, Famsa, Walmart and Bodega Aurrera stores. Registration recommended in store."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G LTE available nationwide with limited 5G rollout.",
+  "registrationProcess": "No registration required for tourist SIMs with Telcel at convenience stores. Registration and ID recommended for AT&T SIMs in store."
+},
+
+{
+  "country": "Dominican Republic",
+  "carriers": [
+    {
+      "name": "Claro RD",
+      "dataPlans": [
+        {
+          "dataPlans": "10 MB",
+          "durationDays": 1,
+          "priceUSD": 0.18,
+          "purchaseRequirements": "SIM cards free or up to RD$150 in Claro shops with ID registration. Top-up required for activation."
+        },
+        {
+          "dataPlans": "1 GB",
+          "durationDays": 30,
+          "priceUSD": 7.20,
+          "purchaseRequirements": "SIM cards free or up to RD$150 in Claro shops with ID registration. Top-up required for activation."
+        }
+      ]
+    },
+    {
+      "name": "Altice Dominicana",
+      "dataPlans": [
+        {
+          "dataPlans": "1 GB",
+          "durationDays": 7,
+          "priceUSD": 4.50,
+          "purchaseRequirements": "SIMO Prepago Data SIM costs RD$250 with 500 MB included. SIMs available in Altice stores with credit preloaded."
+        },
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 53.40,
+          "purchaseRequirements": "SIMO Prepago Data SIM costs RD$250 with 500 MB included. SIMs available in Altice stores with credit preloaded."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G LTE widely available with expanding 4G coverage and limited 5G.",
+  "registrationProcess": "ID registration required for SIM card purchase at Claro and Altice stores. SIM activation often requires in-store assistance."
+},
+
+{
+  "country": "Belgium",
+  "carriers": [
+    {
+      "name": "Proximus",
+      "dataPlans": [
+        {
+          "dataPlans": "100 MB",
+          "durationDays": 31,
+          "priceUSD": 11.00,
+          "purchaseRequirements": "SIM cards available in Proximus stores for €10 with passport or EU national ID registration. Activation may take up to 5 days."
+        },
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 31,
+          "priceUSD": 18.00,
+          "purchaseRequirements": "SIM cards available in Proximus stores for €10 with passport or EU national ID registration. Activation may take up to 5 days."
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "dataPlans": [
+        {
+          "dataPlans": "1 GB",
+          "durationDays": 31,
+          "priceUSD": 11.00,
+          "purchaseRequirements": "SIM cards free at Orange centers with ID or passport verification. Top-up required immediately after purchase."
+        },
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 31,
+          "priceUSD": 16.50,
+          "purchaseRequirements": "SIM cards free at Orange centers with ID or passport verification. Top-up required immediately after purchase."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G LTE available nationwide, 5G available but not for prepaid users yet.",
+  "registrationProcess": "Passport or EU national ID required for SIM registration in-store. Proximus activation may take up to 5 days, Orange activation is instant."
+},
+
+{
+  "country": "Hong Kong",
+  "carriers": [
+    {
+      "name": "csl.",
+      "dataPlans": [
+        {
+          "dataPlans": "1.2 GB",
+          "durationDays": 1,
+          "priceUSD": 2.30,
+          "purchaseRequirements": "SIM cards sold at 1O1O, csl, HKT stores, 7-Eleven, Van Go, Circle K kiosks. Passport required for registration."
+        },
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 7,
+          "priceUSD": 8.70,
+          "purchaseRequirements": "SIM cards sold at 1O1O, csl, HKT stores, 7-Eleven, Van Go, Circle K kiosks. Passport required for registration."
+        }
+      ]
+    },
+    {
+      "name": "China Mobile Hong Kong (CMHK)",
+      "dataPlans": [
+        {
+          "dataPlans": "3 GB",
+          "durationDays": 5,
+          "priceUSD": 6.20,
+          "purchaseRequirements": "SIM sold for HK$80 with HK$78 credit, validity 180 days, monthly admin fee HK$2. Passport required for registration."
+        },
+        {
+          "dataPlans": "1 GB",
+          "durationDays": 10,
+          "priceUSD": 8.70,
+          "purchaseRequirements": "SIM sold for HK$80 with HK$78 credit, validity 180 days, monthly admin fee HK$2. Passport required for registration."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G LTE and 5G available.",
+  "registrationProcess": "Passport required for SIM registration in-store. Activation on first call or SMS."
+},
+
+{
+  "country": "Switzerland",
+  "carriers": [
+    {
+      "name": "Swisscom",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 30,
+          "priceUSD": 29.90,
+          "purchaseRequirements": "Prepaid SIM cards available in Swisscom shops and major retailers. Passport required for registration."
+        },
+        {
+          "dataPlans": "Unlimited daily data (up to 10 GB at full speed)",
+          "durationDays": 1,
+          "priceUSD": 2.00,
+          "purchaseRequirements": "Prepaid SIM cards available in Swisscom shops and major retailers. Passport required for registration."
+        }
+      ]
+    },
+    {
+      "name": "Lyca Mobile Suisse",
+      "dataPlans": [
+        {
+          "dataPlans": "1 GB",
+          "durationDays": 28,
+          "priceUSD": 6.90,
+          "purchaseRequirements": "Prepaid SIM cards available in multiple stores. Passport required for registration."
+        },
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 28,
+          "priceUSD": 13.90,
+          "purchaseRequirements": "Prepaid SIM cards available in multiple stores. Passport required for registration."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "3G, 4G LTE, and 5G available with up to 150 Mbps on prepaid.",
+  "registrationProcess": "Passport required for SIM registration in-store."
+},
+
+{
+  "country": "Taiwan",
+  "carriers": [
+    {
+      "name": "Chunghwa Telecom",
+      "dataPlans": [
+        {
+          "dataPlans": "60 GB",
+          "durationDays": 30,
+          "priceUSD": 32.00,
+          "purchaseRequirements": "5G starter packs available at Chunghwa Telecom shops and airport kiosks. Passport or official ID required for purchase and registration. Activation takes about 15 minutes after dialing 539."
+        },
+        {
+          "dataPlans": "1.2 GB",
+          "durationDays": 30,
+          "priceUSD": 9.60,
+          "purchaseRequirements": "4G/LTE starter packs available at Chunghwa Telecom shops and airport kiosks. Passport or official ID required for purchase and registration. Activation takes about 15 minutes after dialing 539."
+        }
+      ]
+    },
+    {
+      "name": "Taiwan Mobile",
+      "dataPlans": [
+        {
+          "dataPlans": "8 GB",
+          "durationDays": 185,
+          "priceUSD": 32.00,
+          "purchaseRequirements": "Prepaid starter packs sold in Taiwan Mobile stores and major convenience stores. Passport required for purchase and registration."
+        },
+        {
+          "dataPlans": "1.2 GB",
+          "durationDays": 60,
+          "priceUSD": 9.60,
+          "purchaseRequirements": "Prepaid starter packs sold in Taiwan Mobile stores and major convenience stores. Passport required for purchase and registration."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G LTE and 5G available nationwide.",
+  "registrationProcess": "Passport or official ID required for SIM registration at point of sale. Activation usually completes within 15 minutes after dialing the activation code."
+},
+
+{
+  "country": "Brazil",
+  "carriers": [
+    {
+      "name": "Vivo",
+      "dataPlans": [
+        {
+          "dataPlans": "5 GB",
+          "durationDays": 17,
+          "priceUSD": 4.00,
+          "purchaseRequirements": "Prepaid SIM cards available at Vivo branded stores. Passport required for registration."
+        },
+        {
+          "dataPlans": "10 GB",
+          "durationDays": 30,
+          "priceUSD": 6.00,
+          "purchaseRequirements": "Prepaid SIM cards available at Vivo branded stores. Passport required for registration."
+        }
+      ]
+    },
+    {
+      "name": "TIM",
+      "dataPlans": [
+        {
+          "dataPlans": "3.2 GB",
+          "durationDays": 15,
+          "priceUSD": 2.50,
+          "purchaseRequirements": "Prepaid SIM cards available at TIM branded stores. Passport required for registration."
+        },
+        {
+          "dataPlans": "6.14 GB",
+          "durationDays": 30,
+          "priceUSD": 4.50,
+          "purchaseRequirements": "Prepaid SIM cards available at TIM branded stores. Passport required for registration."
+        }
+      ]
+    }
+  ],
+  "networkSpeed": "4G LTE and 3G available nationwide.",
+  "registrationProcess": "Passport required for SIM registration at branded stores. Activation via SMS or phone code depending on carrier."
+}
+]

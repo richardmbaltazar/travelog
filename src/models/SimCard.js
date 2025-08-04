@@ -7,7 +7,7 @@ const SimCardSchema = new mongoose.Schema({
         dataPlans: [{
             dataPlans: String, // Unlimited / GBs
             durationDays: Number, // Days
-            priceUSD: Number, // ??? convert 
+            priceUSD: Number, // display price in usd
             purchaseRequirements: String // Passport requirement
         }]
     }],
