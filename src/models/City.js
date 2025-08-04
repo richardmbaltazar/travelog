@@ -11,6 +11,9 @@ const CitySchema = new mongoose.Schema({
     required: true,
   },
   language: [String],
+  timeZone: String,
+  summary: String,
+  image: String,
 });
 
 export default mongoose.models.City || mongoose.model('City', CitySchema);

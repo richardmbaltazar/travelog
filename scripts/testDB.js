@@ -1,8 +1,9 @@
 import dotenv from 'dotenv';
 dotenv.config();
 import Country from '../src/models/Country.js';
+import City from '../src/models/City.js';
 import mongoose from 'mongoose';
-import fs from 'fs';
+import fs from 'fs/promises';
 
 async function testing() {
   await mongoose.connect(process.env.MONGODB_URI, {
@@ -66,7 +67,47 @@ async function testing() {
   console.log('\n🔌 Disconnected from MongoDB');
 }
 
-testing().catch((err) => {
-  console.error('❌ Error:', err);
-  process.exit(1);
-});
+// Load cities from a JSON file
+async function loadCitiesFromFile(filepath) {
+  const fileData = await fs.readFile(filepath, 'utf-8');
+  const cities = JSON.parse(fileData);
+  return cities;
+}
+
+async function updateCityData(cityData) {
+  const result = await City.findOneAndUpdate(
+    { city: cityData.city },
+    {
+      $set: {
+        summary: cityData.summary,
+        image: cityData.image,
+      },
+    },
+    { new: true }
+  );
+
+  if (result) {
+    console.log(`✅ Updated: ${cityData.city}`);
+  } else {
+    console.warn(`⚠️ Not found: ${cityData.city}`);
+  }
+}
+
+async function main() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('Connected to MongoDB');
+
+    const cities = await loadCitiesFromFile('./src/data/descriptions.json');
+
+    for (const city of cities) {
+      await updateCityData(city);
+    }
+  } catch (err) {
+    console.error('Error:', err);
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+main();

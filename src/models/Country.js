@@ -40,10 +40,13 @@ const CountrySchema = new mongoose.Schema({
   },
   internet: {
     simOptions: String,
-    powerPlugType: [String],
+    powerPlugType: {
+      plugTypes: [String],
+      voltage: Number,
+      frequency: Number,
+    },
   },
   emergencyInfo: EmergencyInfoSchema,
-  timeZone: String,
   essentialApps: [String],
   tips: [String],
 });
