@@ -17,6 +17,24 @@ const EmergencyInfoSchema = new mongoose.Schema({
   localOnly: Boolean,
 });
 
+const SimSchema = new mongoose.Schema({
+  carriers: [
+    {
+      name: String,
+      dataPlans: [
+        {
+          dataPlans: String,
+          durationDays: Number,
+          priceUSD: Number,
+          purchaseRequirements: String,
+        },
+      ],
+    },
+  ],
+  networkSpeed: String,
+  registrationProcess: String,
+});
+
 const CountrySchema = new mongoose.Schema({
   country: {
     type: String,
@@ -39,7 +57,7 @@ const CountrySchema = new mongoose.Schema({
     exchangeRate: Number,
   },
   internet: {
-    simOptions: String,
+    simOptions: SimSchema,
     powerPlugType: {
       plugTypes: [String],
       voltage: Number,
