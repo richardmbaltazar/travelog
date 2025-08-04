@@ -93,15 +93,67 @@ async function updateCityData(cityData) {
   }
 }
 
+async function loadPowerFromFile(filepath) {
+  const fileData = await fs.readFile(filepath, 'utf-8');
+  const powers = JSON.parse(fileData);
+  return powers;
+}
+
+async function updatePowerData(powerData) {
+  const result = await Country.findOneAndUpdate(
+    { country: powerData.country },
+    {
+      $set: {
+        'internet.powerPlugType.plugTypes': powerData.plugTypes,
+        'internet.powerPlugType.voltage': powerData.voltage,
+        'internet.powerPlugType.frequency': powerData.frequency,
+      },
+    },
+    { new: true }
+  );
+
+  if (result) {
+    console.log(`✅ Updated: ${powerData.country}`);
+  } else {
+    console.warn(`⚠️ Not found: ${powerData.country}`);
+  }
+}
+
+async function loadSimsFromFile(filepath) {
+  const fileData = await fs.readFile(filepath, 'utf-8');
+  const sims = JSON.parse(fileData);
+  return sims;
+}
+
+async function updateSimsData(simsData) {
+  const result = await Country.findOneAndUpdate(
+    { country: simsData.country },
+    {
+      $set: {
+        'internet.simOptions.carriers': simsData.carriers,
+        'internet.simOptions.networkSpeed': simsData.networkSpeed,
+        'internet.simOptions.registrationProcess': simsData.registrationProcess,
+      },
+    },
+    { new: true }
+  );
+
+  if (result) {
+    console.log(`✅ Updated: ${simsData.country}`);
+  } else {
+    console.warn(`⚠️ Not found: ${simsData.country}`);
+  }
+}
+
 async function main() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
 
-    const cities = await loadCitiesFromFile('./src/data/descriptions.json');
+    const countries = await loadSimsFromFile('./src/data/simcards.json');
 
-    for (const city of cities) {
-      await updateCityData(city);
+    for (const country of countries) {
+      await updateSimsData(country);
     }
   } catch (err) {
     console.error('Error:', err);
