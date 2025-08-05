@@ -17,11 +17,13 @@ export async function GET(request, { params }) {
   const { city } = await params;
 
   // Request
-  try{
-    const reply = await getCurrentWeather(city)
+  try {
+    const reply = await getCurrentWeather(city);
     return Response.json(reply);
   } catch (error) {
-    return Response.json({ error: error.message }, { status: error.status || 
-      500 });
+    return Response.json(
+      { error: error.message },
+      { status: error.status || 500 }
+    );
   }
 }

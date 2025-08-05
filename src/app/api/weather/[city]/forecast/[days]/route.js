@@ -32,11 +32,13 @@ export async function GET(request, { params }) {
   }
 
   // Make the request and respond with data
-  try{
+  try {
     const reply = await getFutureWeather(days, city);
     return Response.json(reply);
   } catch (error) {
-    return Response.json({ error: error.message }, { status: error.status || 
-      500 });
+    return Response.json(
+      { error: error.message },
+      { status: error.status || 500 }
+    );
   }
 }
