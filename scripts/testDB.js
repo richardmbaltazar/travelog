@@ -145,16 +145,38 @@ async function updateSimsData(simsData) {
   }
 }
 
+async function updateTravelData() {
+  const cities = await City.find({});
+
+  for (const city of cities) {
+    const input = `https://en.wikivoyage.org/wiki/${city.city}#Get_around`;
+
+    await City.updateOne(
+      { _id: city._id },
+      { $set: { transportation: input } }
+    );
+  }
+}
+
 async function main() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
 
-    const countries = await loadSimsFromFile('./src/data/simcards.json');
+    // const cities = await loadCitiesFromFile('./src/data/descriptions.json');
 
-    for (const country of countries) {
-      await updateSimsData(country);
-    }
+    // for (const city of cities) {
+    //   await updateCityData(city);
+    // }
+
+    await updateTravelData();
+
+    await Country.updateMany(
+      {},
+      {
+        $unset: { transportation: '' },
+      }
+    );
   } catch (err) {
     console.error('Error:', err);
   } finally {
