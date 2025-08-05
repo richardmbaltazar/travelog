@@ -3,300 +3,350 @@
     "city": "Bangkok",
     "country": "Thailand",
     "language": ["Thai"],
-    "currency": "THB"
+    "currency": "THB",
+    "timezone": "ICT (UTC+07:00)"
   },
   {
     "city": "London",
     "country": "United Kingdom",
     "language": ["English"],
-    "currency": "GBP"
+    "currency": "GBP",
+    "timezone": "GMT (UTC+00:00)"
   },
   {
     "city": "Paris",
     "country": "France",
     "language": ["French"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Dubai",
     "country": "United Arab Emirates",
     "language": ["Arabic"],
-    "currency": "AED"
+    "currency": "AED",
+    "timezone": "GST (UTC+04:00)"
   },
   {
     "city": "New York City",
     "country": "United States",
     "language": ["English"],
-    "currency": "USD"
+    "currency": "USD",
+    "timezone": "EST (UTC−05:00)"
   },
   {
     "city": "Singapore",
     "country": "Singapore",
     "language": ["English", "Mandarin Chinese"],
-    "currency": "SGD"
+    "currency": "SGD",
+    "timezone": "SGT (UTC+08:00)"
   },
   {
     "city": "Kuala Lumpur",
     "country": "Malaysia",
     "language": ["Malay"],
-    "currency": "MYR"
+    "currency": "MYR",
+    "timezone": "MYT (UTC+08:00)"
   },
   {
     "city": "Istanbul",
     "country": "Turkey",
     "language": ["Turkish"],
-    "currency": "TRY"
+    "currency": "TRY",
+    "timezone": "TRT (UTC+03:00)"
   },
   {
     "city": "Tokyo",
     "country": "Japan",
     "language": ["Japanese"],
-    "currency": "JPY"
+    "currency": "JPY",
+    "timezone": "JST (UTC+09:00)"
   },
   {
     "city": "Seoul",
     "country": "South Korea",
     "language": ["Korean"],
-    "currency": "KRW"
+    "currency": "KRW",
+    "timezone": "KST (UTC+09:00)"
   },
   {
     "city": "Hong Kong",
     "country": "China",
     "language": ["Cantonese Chinese"],
-    "currency": "HKD"
+    "currency": "HKD",
+    "timezone": "HKT (UTC+08:00)"
   },
   {
     "city": "Barcelona",
     "country": "Spain",
     "language": ["Spanish"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Amsterdam",
     "country": "Netherlands",
     "language": ["Dutch"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Milan",
     "country": "Italy",
     "language": ["Italian"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Taipei",
     "country": "Taiwan",
     "language": ["Taiwanese Mandarin"],
-    "currency": "TWD"
+    "currency": "TWD",
+    "timezone": "CST (UTC+08:00)"
   },
   {
     "city": "Rome",
     "country": "Italy",
     "language": ["Italian"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Osaka",
     "country": "Japan",
     "language": ["Japanese"],
-    "currency": "JPY"
+    "currency": "JPY",
+    "timezone": "JST (UTC+09:00)"
   },
   {
     "city": "Vienna",
     "country": "Austria",
     "language": ["German"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Shanghai",
     "country": "China",
     "language": ["Mandarin Chinese"],
-    "currency": "CNY"
+    "currency": "CNY",
+    "timezone": "CST (UTC+08:00)"
   },
   {
     "city": "Prague",
     "country": "Czech Republic",
     "language": ["Czech"],
-    "currency": "CZK"
+    "currency": "CZK",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Los Angeles",
     "country": "United States",
     "language": ["English"],
-    "currency": "USD"
+    "currency": "USD",
+    "timezone": "PST (UTC−08:00)"
   },
   {
     "city": "Madrid",
     "country": "Spain",
     "language": ["Spanish"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Munich",
     "country": "Germany",
     "language": ["German"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Miami",
     "country": "United States",
     "language": ["English"],
-    "currency": "USD"
+    "currency": "USD",
+    "timezone": "EST (UTC−05:00)"
   },
   {
     "city": "Dublin",
     "country": "Ireland",
     "language": ["English"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "GMT (UTC+00:00)"
   },
   {
     "city": "Berlin",
     "country": "Germany",
     "language": ["German"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Mumbai",
     "country": "India",
     "language": ["Hindi", "English"],
-    "currency": "INR"
+    "currency": "INR",
+    "timezone": "IST (UTC+05:30)"
   },
   {
     "city": "Riyadh",
     "country": "Saudi Arabia",
     "language": ["Arabic"],
-    "currency": "SAR"
+    "currency": "SAR",
+    "timezone": "AST (UTC+03:00)"
   },
   {
     "city": "Toronto",
     "country": "Canada",
     "language": ["English"],
-    "currency": "CAD"
+    "currency": "CAD",
+    "timezone": "EST (UTC−05:00)"
   },
   {
     "city": "Chennai",
     "country": "India",
     "language": ["Tamil"],
-    "currency": "INR"
+    "currency": "INR",
+    "timezone": "IST (UTC+05:30)"
   },
   {
     "city": "Beijing",
     "country": "China",
     "language": ["Mandarin Chinese"],
-    "currency": "CNY"
+    "currency": "CNY",
+    "timezone": "CST (UTC+08:00)"
   },
   {
     "city": "Lima",
     "country": "Peru",
     "language": ["Spanish"],
-    "currency": "PEN"
+    "currency": "PEN",
+    "timezone": "PET (UTC−05:00)"
   },
   {
     "city": "San Francisco",
     "country": "United States",
     "language": ["English"],
-    "currency": "USD"
+    "currency": "USD",
+    "timezone": "PST (UTC−08:00)"
   },
   {
     "city": "Vancouver",
     "country": "Canada",
     "language": ["English"],
-    "currency": "CAD"
+    "currency": "CAD",
+    "timezone": "PST (UTC−08:00)"
   },
   {
     "city": "Sydney",
     "country": "Australia",
     "language": ["English"],
-    "currency": "AUD"
+    "currency": "AUD",
+    "timezone": "AEST (UTC+10:00)"
   },
   {
     "city": "Guangzhou",
     "country": "China",
     "language": ["Mandarin Chinese", "Cantonese Chinese"],
-    "currency": "CNY"
+    "currency": "CNY",
+    "timezone": "CST (UTC+08:00)"
   },
   {
     "city": "Lisbon",
     "country": "Portugal",
     "language": ["Portuguese"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "WET (UTC+00:00)"
   },
   {
     "city": "Frankfurt",
     "country": "Germany",
     "language": ["German"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Johannesburg",
     "country": "South Africa",
     "language": ["English", "Zulu"],
-    "currency": "ZAR"
+    "currency": "ZAR",
+    "timezone": "SAST (UTC+02:00)"
   },
   {
     "city": "Budapest",
     "country": "Hungary",
     "language": ["Hungarian"],
-    "currency": "HUF"
+    "currency": "HUF",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Naples",
     "country": "Italy",
     "language": ["Italian"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Abu Dhabi",
     "country": "United Arab Emirates",
     "language": ["Arabic"],
-    "currency": "AED"
+    "currency": "AED",
+    "timezone": "GST (UTC+04:00)"
   },
   {
     "city": "Ho Chi Minh City",
     "country": "Vietnam",
     "language": ["Vietnamese"],
-    "currency": "VND"
+    "currency": "VND",
+    "timezone": "ICT (UTC+07:00)"
   },
   {
     "city": "Mexico City",
     "country": "Mexico",
     "language": ["Spanish"],
-    "currency": "MXN"
+    "currency": "MXN",
+    "timezone": "CST (UTC+08:00)"
   },
   {
     "city": "Punta Cana",
     "country": "Dominican Republic",
     "language": ["Spanish"],
-    "currency": "DOP"
+    "currency": "DOP",
+    "timezone": "AST (UTC+03:00)"
   },
   {
     "city": "Brussels",
     "country": "Belgium",
     "language": ["French", "Dutch"],
-    "currency": "EUR"
+    "currency": "EUR",
+    "timezone": "CET (UTC+01:00)"
   },
   {
     "city": "Melbourne",
     "country": "Australia",
     "language": ["English"],
-    "currency": "AUD"
+    "currency": "AUD",
+    "timezone": "AEST (UTC+10:00)"
   },
   {
     "city": "Delhi",
     "country": "India",
     "language": ["Hindi", "English"],
-    "currency": "INR"
+    "currency": "INR",
+    "timezone": "IST (UTC+05:30)"
   },
   {
     "city": "San Diego",
     "country": "United States",
     "language": ["English"],
-    "currency": "USD"
+    "currency": "USD",
+    "timezone": "PST (UTC−08:00)"
   },
   {
     "city": "Shenzhen",
     "country": "China",
     "language": ["Mandarin Chinese", "Cantonese Chinese"],
-    "currency": "CNY"
+    "currency": "CNY",
+    "timezone": "CST (UTC+08:00)"
   }
 ]
