@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import BurgerMenu from '@/components/layout/burgerMenu';
 import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const mockItineraries = [
   {
@@ -124,30 +125,39 @@ export default function Home() {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-3 gap-3 mb-8">
+        {/* Total Trips */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-          <div className="flex items-center space-x-2 mb-2">
+          <div className="flex items-center justify-start space-x-2 mb-2">
             <Plane className="w-5 h-5 text-[#3CA1DA]" />
-            <span className="text-xs text-gray-500">Total Trips</span>
+            <span className="text-xs text-gray-500 whitespace-nowrap">
+              Total Trips
+            </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-gray-900 mx-0.25">
             {mockItineraries.length}
           </p>
         </div>
 
+        {/* Countries */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-          <div className="flex items-center space-x-2 mb-2">
-            <MapPin className="w-5 h-5 text-[#E67E50]" />
-            <span className="text-xs text-gray-500">Countries</span>
+          <div className="flex items-center justify-start space-x-2 mb-2">
+            <MapPin className="w-5 h-5 text-[#E67E50] " />
+            <span className="text-xs text-gray-500 whitespace-nowrap">
+              Countries
+            </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">5</p>
+          <p className="text-2xl font-bold text-gray-900 mx-0.5">5</p>
         </div>
 
+        {/* This Year */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-          <div className="flex items-center space-x-2 mb-2">
+          <div className="flex items-center justify-start space-x-2 mb-2">
             <Calendar className="w-5 h-5 text-[#BC8CF2]" />
-            <span className="text-xs text-gray-500">This Year</span>
+            <span className="text-xs text-gray-500 whitespace-nowrap">
+              This Year
+            </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">4</p>
+          <p className="text-2xl font-bold text-gray-900 mx-0.5">4</p>
         </div>
       </div>
 
@@ -225,16 +235,38 @@ export default function Home() {
         </p>
       </div>
 
-      {/* BurgerMenu and EditProfileOverlay restored */}
-      {isMenuOpen && (
-        <BurgerMenu
-          onClose={() => setIsMenuOpen(false)}
-          onEditProfile={() => {
-            setIsMenuOpen(false);
-            setShowEditProfile(true);
-          }}
-        />
-      )}
+      {/* BurgerMenu and EditProfileOverlay*/}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-40 bg-black/40"
+              onClick={() => setIsMenuOpen(false)}
+            />
+
+            {/* Slide-in Menu */}
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="fixed inset-y-0 right-0 z-50 w-[90%] max-w-xs"
+            >
+              <BurgerMenu
+                onClose={() => setIsMenuOpen(false)}
+                onEditProfile={() => {
+                  setIsMenuOpen(false);
+                  setShowEditProfile(true);
+                }}
+              />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
       {showEditProfile && (
         <>
           {console.log('Rendering EditProfileOverlay')}

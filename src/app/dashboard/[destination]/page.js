@@ -24,6 +24,7 @@ import {
   BookOpen,
   Menu,
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -155,7 +156,10 @@ export default function DashboardPage() {
         </div>
 
         {/* Weather Card */}
-        <div className="bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6">
+        <button
+          onClick={() => router.push(`/dashboard/${destination}/weather`)}
+          className="w-full bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6 transition-all duration-200 transform hover:scale-105 text-left"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Sun className="w-8 h-8" />
@@ -177,7 +181,7 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Quick Actions */}
@@ -185,18 +189,39 @@ export default function DashboardPage() {
         <h2 className="text-xl font-bold text-gray-900 mb-4">
           Explore {decodeURIComponent(destination)}
         </h2>
-        <div className="grid grid-cols-2 gap-4 h-80">
-          {quickActions.map((action, idx) => (
-            <button
-              key={idx}
-              className={`${action.color} ${action.size} rounded-2xl text-white p-6 shadow-lg flex flex-col justify-between`}
-            >
-              <div>{action.icon}</div>
-              <div>
-                <h3 className="font-semibold">{action.title}</h3>
-              </div>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 gap-4 auto-rows-fr">
+          {quickActions.map((action, idx) => {
+            const handleClick = () => {
+              switch (action.title) {
+                case 'Places to Visit':
+                  router.push(
+                    `/dashboard/${destination}/explore/places-to-visit`
+                  );
+                  break;
+                case 'Food & Dining':
+                  router.push(`/dashboard/${destination}/explore/food`);
+                  break;
+                case 'Things to Know':
+                  router.push(`/dashboard/${destination}/prep`);
+                  break;
+                default:
+                  break;
+              }
+            };
+
+            return (
+              <button
+                key={idx}
+                onClick={handleClick}
+                className={`${action.color} ${action.size} rounded-2xl text-white p-6 shadow-lg flex flex-col justify-between transition-all duration-200 transform hover:scale-105 hover:shadow-xl`}
+              >
+                <div>{action.icon}</div>
+                <div>
+                  <h3 className="font-semibold">{action.title}</h3>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -206,8 +231,20 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 gap-3">
           {additionalFeatures.map((feature, idx) => {
             const handleClick = () => {
-              if (feature.title === 'Prep Essentials') {
-                router.push(`/dashboard/${destination}/prep`);
+              switch (feature.title) {
+                case 'Hotels & Stays':
+                  router.push(`/dashboard/${destination}/explore/hotels`);
+                  break;
+                case 'Transportation':
+                  router.push(`/dashboard/${destination}/transportation`);
+                  break;
+                case 'Prep Essentials':
+                  router.push(`/dashboard/${destination}/prep`);
+                  break;
+                case 'Language Guide':
+                  break;
+                default:
+                  break;
               }
             };
 
@@ -215,7 +252,7 @@ export default function DashboardPage() {
               <button
                 key={idx}
                 onClick={handleClick}
-                className={`bg-gradient-to-r ${feature.color} text-white p-4 rounded-xl flex items-center space-x-3`}
+                className={`bg-gradient-to-r ${feature.color} text-white p-4 rounded-xl flex items-center space-x-3 transition-all duration-200 transform hover:scale-105`}
               >
                 {feature.icon}
                 <span className="text-sm font-medium">{feature.title}</span>
@@ -229,7 +266,7 @@ export default function DashboardPage() {
       <div className="px-6 mb-8">
         <button
           onClick={() => router.push(`/dashboard/${destination}/plan`)}
-          className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl"
+          className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
         >
           Create My Trip Plan
         </button>
@@ -277,17 +314,38 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Original Burger Menu */}
-      {isMenuOpen && (
-        <BurgerMenu
-          user={user}
-          onClose={() => setIsMenuOpen(false)}
-          onEditProfile={() => {
-            setShowEditProfile(true);
-            setIsMenuOpen(false);
-          }}
-        />
-      )}
+      {/* BurgerMenu and EditProfileOverlay*/}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-40 bg-black/40"
+              onClick={() => setIsMenuOpen(false)}
+            />
+
+            {/* Slide-in Menu */}
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="fixed inset-y-0 right-0 z-50 w-[90%] max-w-xs"
+            >
+              <BurgerMenu
+                onClose={() => setIsMenuOpen(false)}
+                onEditProfile={() => {
+                  setIsMenuOpen(false);
+                  setShowEditProfile(true);
+                }}
+              />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {showEditProfile && (
         <EditProfileOverlay

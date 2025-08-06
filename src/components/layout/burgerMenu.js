@@ -23,7 +23,7 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
   return (
     <div className="fixed inset-0 z-40">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose}></div>
+      <div className="absolute inset-0" onClick={onClose}></div>
 
       {/* Menu Panel */}
       <div className="absolute top-0 right-0 h-full w-[90%] max-w-xs bg-white text-gray-800 p-6 rounded-l-3xl shadow-xl z-50 flex flex-col">
