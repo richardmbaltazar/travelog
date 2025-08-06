@@ -138,7 +138,7 @@ export default function DashboardPage() {
         <div className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
           <Image
-            src={`/cali.jpg`}
+            src={`/los-angeles-sunset-photo-l.jpg`}
             alt={`${destination} landscape`}
             fill
             className="object-cover"
