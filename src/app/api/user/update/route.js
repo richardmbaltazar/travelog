@@ -1,11 +1,27 @@
 import { connectDB } from '@/lib/mongoose';
 import User from '@/models/User';
+import admin from '@/lib/firebase-admin';
 
 // usage: given a uid, update to new email, name, profile picture
 // body json: { uid, email?, name?, profilePicture? }
 export async function POST(req) {
+  const authHeader = req.headers.get('authorization') || '';
+  const token = authHeader.replace('Bearer', '');
+
+  let uid;
+
+  try {
+    const decoded = await admin.auth().verifyIdToken(token);
+    uid = decoded.uid;
+  } catch (e) {
+    return new Response(JSON.stringify({ error: 'User not authenticated' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   const body = await req.json();
-  const { uid, email, name, profilePicture } = body;
+  const { email, name, profilePicture } = body;
 
   try {
     await connectDB();
