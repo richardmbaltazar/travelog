@@ -3,10 +3,11 @@ import connectDB from '@/app/lib/mongodb';
 import User from '@/models/User';
 
 // after sign-up, add user to mongodb
-// body json: { idToken }
+// use firebase JWT auth
+
 export async function POST(req) {
-  const body = await req.json();
-  const { idToken } = body;
+  const authHeader = req.headers.get('authorization') || '';
+  const idToken = authHeader.replace('Bearer', '');
 
   try {
     const decoded = await admin.auth().verifyIdToken(idToken);
