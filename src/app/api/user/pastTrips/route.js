@@ -7,10 +7,11 @@
  */
 
 // Import necessary modules and models
-import { connectDB } from '@/lib/mongoose';
-import mongoose from 'mongoose';
-import Trip from '@/models/Trip';
-import User from '@/models/User';
+import {
+  getPastTrips,
+  putPastTrips,
+  patchPastTrip,
+} from '@/controllers/tripsController';
 
 /**
  * Getting the user's past trips
@@ -22,7 +23,19 @@ import User from '@/models/User';
  */
 export async function POST(request) {
   // Get the user ID from the request body
-  const { uid, userObjectId } = await request.json();
+
+  let uid;
+  let userObjectId;
+  try {
+    const obj = await request.json();
+    uid = obj.uid;
+    userObjectId = obj.userObjectId;
+  } catch (err) {
+    return new Response(error.message || 'Invalid request body', {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
   // Check if the user ID is provided
   if (!uid && !userObjectId) {
@@ -34,47 +47,12 @@ export async function POST(request) {
       }
     );
   }
-  var filter = {};
-
   try {
-    // Connect to the database and fetch the user's trips
-    await connectDB();
-
-    // If both userId and userObjectId are provided, prioritize userObjectId
-    // If userObjectId is provided, use it to filter the trips
-    if (userObjectId && !uid) {
-      filter = { userId: new mongoose.Types.ObjectId(userObjectId) };
-      // If only uid is provided, find the object ID of the user
-    } else if (uid && !userObjectId) {
-      // Find the user by their unique identifier
-      const user = await User.findOne({ uid: uid });
-
-      // If the user is not found, return a 404 response
-      if (!user) {
-        return new Response(JSON.stringify({ message: 'User not found' }), {
-          status: 404,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      }
-
-      filter = { userId: user._id };
-    } else {
-      filter = { userId: new mongoose.Types.ObjectId(userObjectId) };
-    }
-    const trips = await Trip.find(filter);
-
-    return new Response(JSON.stringify({ trips: trips }), {
-      status: trips.length > 0 ? 200 : 404,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return await getPastTrips(uid, userObjectId);
   } catch (err) {
-    // Log the error and return a 500 response with an error message
-    console.error(err);
-    return new Response(JSON.stringify({ error: err }), {
+    return new Response(err, {
       status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
     });
   }
 }
@@ -94,9 +72,21 @@ export async function POST(request) {
  */
 export async function PUT(request) {
   // Get all the fields from the request body
-  const { userId, title, destinations, startDate, endDate, notes } =
-    await request.json();
-
+  let userId, title, destinations, startDate, endDate, notes;
+  try {
+    const body = await request.json();
+    userId = body.userId;
+    title = body.title;
+    destinations = body.destinations;
+    startDate = body.startDate;
+    endDate = body.endDate;
+    notes = body.notes || '';
+  } catch (error) {
+    return new Response(JSON.stringify({ error: 'Invalid request body' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   // Check the validity of the fields
   if (!userId || !title || !destinations || !startDate || !endDate) {
     return new Response(JSON.stringify({ error: 'Missing required fields' }), {
@@ -121,34 +111,18 @@ export async function PUT(request) {
   }
 
   try {
-    // Connect to the database and create a new trip with the given fields
-    await connectDB();
-
-    let destinationIds = destinations.map((dest) => {
-      return new mongoose.Types.ObjectId(dest);
-    });
-    const trip = new Trip({
-      userId: new mongoose.Types.ObjectId(userId),
-      title: title,
-      destinations: destinationIds,
-      startDate: new Date(startDate),
-      endDate: new Date(endDate),
-      notes: notes || '',
-    });
-
-    // Save the trip to the database
-    await trip.save();
-
-    // Return the trip data in the response
-    return new Response(JSON.stringify({ trip }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return await putPastTrips(
+      userId,
+      title,
+      destinations,
+      startDate,
+      endDate,
+      notes
+    );
     // Catch any errors that occur during the process
   } catch (err) {
     // Log the error and return a 500 response with an error message
-    console.error(err);
-    return new Response(JSON.stringify({ error: 'Unable to create trip!' }), {
+    return new Response(err, {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -168,8 +142,21 @@ export async function PUT(request) {
  */
 export async function PATCH(request) {
   // Get the trip ID and updated fields from the request body
-  const { tripId, title, destinations, startDate, endDate, notes } =
-    await request.json();
+  let tripId, title, destinations, startDate, endDate, notes;
+  try {
+    const body = await request.json();
+    tripId = body.tripId;
+    title = body.title;
+    destinations = body.destinations;
+    startDate = body.startDate;
+    endDate = body.endDate;
+    notes = body.notes;
+  } catch (error) {
+    return new Response(JSON.stringify({ error: 'Invalid request body' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
   // Check if the trip ID is provided
   if (!tripId) {
@@ -180,37 +167,18 @@ export async function PATCH(request) {
   }
 
   try {
-    // Connect to the database and find the trip by its ID
-    await connectDB();
-    const trip = await Trip.findById(tripId);
-
-    // If the trip is not found, return a 404 response
-    if (!trip) {
-      return new Response(JSON.stringify({ message: 'Trip not found' }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Update the trip fields if they are provided
-    if (title) trip.title = title;
-    if (destinations) trip.destinations = destinations;
-    if (startDate) trip.startDate = new Date(startDate);
-    if (endDate) trip.endDate = new Date(endDate);
-    if (notes) trip.notes = notes;
-
-    // Save the updated trip to the database
-    await trip.save();
-
-    // Return the updated trip data in the response
-    return new Response(JSON.stringify({ trip }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return await patchPastTrip(
+      tripId,
+      title,
+      destinations,
+      startDate,
+      endDate,
+      notes
+    );
+    // Catch any errors that occur during the process
   } catch (err) {
     // Log the error and return a 500 response with an error message
-    console.error(err);
-    return new Response(JSON.stringify({ error: 'Unable to update trip!' }), {
+    return new Response(err, {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });

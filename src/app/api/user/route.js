@@ -1,38 +1,26 @@
-import { connectDB } from '@/lib/mongoose';
-import User from '@/models/User';
+import { getUserInfo } from '@/controllers/userController';
 
 // return user data
-// body json: { uid }
-export async function POST(request) {
-  const body = await request.json();
-  const { uid } = body;
+// authorization header: token
+export async function GET(req) {
+  const authHeader = req.headers.get('authorization') || '';
 
   try {
-    await connectDB();
-    const user = await User.findOne({ uid: uid });
+    const user = getUserInfo(authHeader);
 
-    if (!user) {
-      return new Response(JSON.stringify({ message: 'User not found ' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    return new Response(JSON.stringify({ user }), {
+    return new Response(JSON.stringify(user), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
       },
     });
   } catch (err) {
-    console.error(err);
+    console.err(err);
     return new Response(
-      JSON.stringify({ error: 'Unable to fetch user data!' }),
+      JSON.stringify({ message: err.message || 'Server error' }),
       {
         status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
       }
     );
   }
