@@ -9,45 +9,28 @@
  * 1 and 14 inclusive
  */
 
-// Importing modules
-import 'dotenv/config';
-import axios from 'axios';
+import { getWeatherForecast } from '@/controllers/weatherController';
 
 export async function GET(request, { params }) {
   // Define all the inputs
   let { city, days } = await params;
-  days = parseInt(days);
 
-  // Make sure input is valid
-  if (isNaN(days) || 1 > days || 14 < days) {
-    return Response.json(
+  const data = await getWeatherForecast(city, days);
+
+  if (!data) {
+    return new Response(
+      JSON.stringify({
+        error: `Failed to retrieve weather data for ${city}, ${days}`,
+      }),
       {
-        message: 'days input must be an integer between 1 and 14',
-      },
-      {
-        status: 400,
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
       }
     );
   }
 
-  // Make the request and respond with data
-  let config = {
-    method: 'get',
-    maxBodyLength: Infinity,
-    url:
-      'http://api.weatherapi.com/v1/forecast.json?key=' +
-      process.env.WEATHER_API +
-      '&days=' +
-      days +
-      '&aqi=yes&alerts=yes&q=' +
-      city,
-  };
-  try {
-    // Make the request and return the response data
-    const { data } = await axios.request(config);
-    return Response.json(data);
-  } catch (error) {
-    // If errored, return the error object and its status code
-    return Response.json(error, { status: error.status });
-  }
+  return new Response(JSON.stringify(data), {
+    status: 500,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }

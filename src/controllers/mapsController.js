@@ -1,4 +1,6 @@
 import fetch from 'node-fetch';
+import GoogleMapsPlace from '@/models/GoogleMapsPlace';
+import { connectDB } from '@/lib/mongoose';
 
 const GOOGLE_MAPS_API_KEY = process.env.MAPS_API_KEY;
 
@@ -44,4 +46,34 @@ export async function getPlaceDetails(placeId) {
 
   const data = await response.json();
   return data;
+}
+
+export async function getCachedPlaceDetails(placeId) {
+  await connectDB();
+  const cacheResult = await GoogleMapsPlace.findOne({ placeId: placeId });
+
+  let result;
+
+  if (!cacheResult) {
+    result = await getPlaceDetails(placeId);
+    const place = new GoogleMapsPlace({
+      placeId: placeId,
+      place: result,
+    });
+    await place.save();
+  } else {
+    result = cacheResult.place;
+  }
+
+  const lastMonth = new Date();
+  lastMonth.setMonth(lastMonth.getMonth() - 1);
+  if (cacheResult.last_updated.getTime() < lastMonth.getTime()) {
+    result = await getPlaceDetails(placeId);
+    await GoogleMapsPlace.replaceOne(
+      { placeId: placeId },
+      { placeId: placeId, place: result, last_updated: Date.now() }
+    );
+  }
+
+  return result;
 }

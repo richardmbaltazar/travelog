@@ -10,4 +10,16 @@ if (!admin.apps.length) {
   });
 }
 
+export async function verifyUser(authHeader) {
+  if (!authHeader) throw new Error('No authentication header');
+  const idToken = authHeader.replace('Bearer ', '');
+
+  const decoded = await admin.auth().verifyIdToken(idToken);
+
+  if (!decoded) throw new Error('Failed to verify user!');
+
+  const uid = decoded.uid;
+  return uid;
+}
+
 export default admin;
