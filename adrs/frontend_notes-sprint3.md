@@ -1,4 +1,4 @@
-# Frontend Notes 
+# Frontend Notes
 
 -- Minnie Zhang
 
@@ -24,7 +24,7 @@
 - [x] BeforeYouGo and Prep Essentials would be merged to one thing altogether
 - [x] When the info cards are clicked, have an enlarging animation if possible; similarly, when the user wants to go back to the Dashboard, have a minimizing animation
 - [ ] Delete Prep Essentials
-- [ ] The background's black gradient makes it a bit difficult to read each section's title; could change it to another shade? Either lighter or another color. (could be discussed further) 
+- [ ] The background's black gradient makes it a bit difficult to read each section's title; could change it to another shade? Either lighter or another color. (could be discussed further)
 - [ ] Info card colors(?)
 
 ### Planner Page
