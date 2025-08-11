@@ -13,3 +13,16 @@ export async function getPhrases(languageSlug) {
 
   return languagePhrases;
 }
+
+export async function getPhrasesLanguageName(language) {
+  await connectDB();
+  const languagePhrases = await LanguagePhrase.findOne({
+    language: language,
+  });
+
+  if (!languagePhrases) {
+    throw new Error(`Error: language ${language} not found!`);
+  }
+
+  return languagePhrases;
+}

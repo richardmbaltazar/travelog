@@ -1,5 +1,5 @@
 /**
- * This file contains the controller logic for managing trips.
+ * This file contains the controller logic for managing trips and trip planner.
  * It handles creating, retrieving, updating, and deleting trip records.
  */
 
