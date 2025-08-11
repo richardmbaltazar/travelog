@@ -1,4 +1,4 @@
-# Frontend Notes (08/04)
+# Frontend Notes 
 
 -- Minnie Zhang
 
