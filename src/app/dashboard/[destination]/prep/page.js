@@ -25,6 +25,26 @@ export default function PrepPage() {
   const { destination } = useParams();
   const router = useRouter();
 
+  // ---- slug helpers: tolerate double-encoded URLs ----
+  const safeDecodeSlug = (s = '') => {
+    try {
+      let prev = String(s);
+      let cur = decodeURIComponent(prev);
+      // keep decoding until it stops changing (handles %2520 etc.)
+      while (cur !== prev) {
+        prev = cur;
+        cur = decodeURIComponent(prev);
+      }
+      return cur;
+    } catch {
+      return String(s);
+    }
+  };
+
+  const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
+  const cityDecoded = safeDecodeSlug(raw); // "San Diego"
+  const citySlug = encodeURIComponent(cityDecoded); // "San%20Diego"
+
   const [activeTab, setActiveTab] = useState('documents');
   const [showExchangeCalc, setShowExchangeCalc] = useState(false);
   const [amount, setAmount] = useState('100');
@@ -32,11 +52,11 @@ export default function PrepPage() {
   const [documents, setDocuments] = useState([]);
   const [currencyInfo, setCurrencyInfo] = useState(null);
   const [lastUpdated, setLastUpdated] = useState('');
-  const [expanded, setExpanded] = useState({}); // per-card expand/collapse
+  const [expanded, setExpanded] = useState({});
 
   const toggleCard = (idx) => setExpanded((s) => ({ ...s, [idx]: !s[idx] }));
 
-  //helpers for text formatting / URLs
+  // utils
   const isURL = (str = '') => /^https?:\/\/\S+/i.test(str);
   const getDomain = (url = '') => {
     try {
@@ -48,10 +68,8 @@ export default function PrepPage() {
   const faviconFor = (url = '') =>
     `https://www.google.com/s2/favicons?domain=${encodeURIComponent(getDomain(url))}&sz=64`;
 
-  //prevents double bold
   const stripBold = (txt = '') => String(txt).replace(/\*\*/g, '');
 
-  //auto-link URLs inside a line and strip any ** markers
   const autoLinkAndStrip = (line) => {
     const urlRe = /(https?:\/\/[^\s)]+)([)\].,!?;:]*)/gi;
     const chunks = [];
@@ -86,10 +104,9 @@ export default function PrepPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const param = Array.isArray(destination) ? destination[0] : destination;
-        const city = decodeURIComponent(param || '');
+        // Use DECODED for data fetching
         const res = await fetch(
-          `/api/dashboard?city=${encodeURIComponent(city)}`
+          `/api/dashboard?city=${encodeURIComponent(cityDecoded)}`
         );
         if (!res.ok) throw new Error('Failed to fetch');
         const data = await res.json();
@@ -103,7 +120,7 @@ export default function PrepPage() {
 
             mappedDocuments.push({
               type: looksLikeUrl ? 'Documents Website' : requirement,
-              url: looksLikeUrl ? requirement : null, //for URL display
+              url: looksLikeUrl ? requirement : null,
               required: true,
               status: 'required',
               validityNeeded: '',
@@ -193,7 +210,7 @@ export default function PrepPage() {
     }
 
     fetchData();
-  }, [destination]);
+  }, [cityDecoded]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -219,13 +236,12 @@ export default function PrepPage() {
     }
   };
 
-  const formatCurrency = (value, currency) => {
-    return new Intl.NumberFormat('en-US', {
+  const formatCurrency = (value, currency) =>
+    new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency,
       minimumFractionDigits: currency === 'JPY' ? 0 : 2,
     }).format(value);
-  };
 
   if (!destinationData) return <div>Loading...</div>;
 
@@ -233,7 +249,8 @@ export default function PrepPage() {
     <div className="w-full min-h-screen bg-[#fefaf6] px-4 py-6">
       <div className="w-full max-w-screen-sm mx-auto bg-white px-4 py-5 sm:px-6 rounded-2xl shadow-lg border border-gray-100">
         <button
-          onClick={() => router.push(`/dashboard/${destination}`)}
+          // Use the re-encoded slug for navigation
+          onClick={() => router.push(`/dashboard/${citySlug}`)}
           className="flex items-center text-sm text-blue-600 hover:underline mb-4"
         >
           <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
@@ -296,7 +313,6 @@ export default function PrepPage() {
                 <div className="flex space-x-3 items-start">
                   <div className="text-gray-600 mt-1">{doc.icon}</div>
                   <div className="flex-1 min-w-0">
-                    {/* Header row */}
                     <div className="flex items-center justify-between gap-3 mb-1">
                       <div className="flex items-center gap-2 min-w-0">
                         {doc.url ? (
@@ -306,7 +322,6 @@ export default function PrepPage() {
                               alt=""
                               className="h-4 w-4 rounded-sm ring-1 ring-gray-200"
                             />
-                            {/* Always semibold, no markdown bold */}
                             <span className="text-sm font-semibold text-gray-900 truncate">
                               {stripBold(doc.type)}
                             </span>
@@ -327,7 +342,6 @@ export default function PrepPage() {
                       </div>
                     </div>
 
-                    {/* Clickable domain for URL items */}
                     {doc.url ? (
                       <a
                         href={doc.url}
@@ -347,7 +361,6 @@ export default function PrepPage() {
                       </p>
                     ) : null}
 
-                    {/* Multi-line bullets if provided */}
                     {Array.isArray(doc.lines) && doc.lines.length > 0 ? (
                       <>
                         <ul className="mt-1 space-y-1">

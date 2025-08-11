@@ -35,15 +35,22 @@ export default function DashboardPage() {
   const { destination } = useParams();
   const [user, authLoading] = useAuthState(auth);
 
+  // Canonical decoded city (for display / fetching)
   const decodedCity = useMemo(
     () => decodeURIComponent(String(destination || '')).trim(),
     [destination]
   );
 
+  // Canonical slug (for URLs only)
+  const citySlug = useMemo(
+    () => encodeURIComponent(decodedCity),
+    [decodedCity]
+  );
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
 
-  //city & weather
+  // city & weather
   const [cityData, setCityData] = useState(null);
   const [cityLoading, setCityLoading] = useState(true);
   const [cityError, setCityError] = useState(null);
@@ -52,7 +59,7 @@ export default function DashboardPage() {
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [weatherError, setWeatherError] = useState(null);
 
-  //remote fallback
+  // remote fallback
   const REMOTE_FALLBACK =
     'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
 
@@ -60,7 +67,7 @@ export default function DashboardPage() {
     if (!authLoading && !user) router.push('/');
   }, [user, authLoading, router]);
 
-  //fetch city
+  // fetch city
   useEffect(() => {
     let abort = false;
     async function loadCity() {
@@ -91,7 +98,7 @@ export default function DashboardPage() {
     };
   }, [decodedCity]);
 
-  //fetch weather
+  // fetch weather
   useEffect(() => {
     let abort = false;
     async function loadWeather() {
@@ -173,28 +180,28 @@ export default function DashboardPage() {
       icon: <BookOpen className="w-6 h-6" />,
       color: 'bg-gradient-to-br from-[#E67E50] to-[#D86A47]',
       size: 'col-span-1 row-span-2',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/prep`,
+      route: `/dashboard/${citySlug}/prep`,
     },
     {
       title: 'Places to Visit',
       icon: <Camera className="w-6 h-6" />,
       color: 'bg-gradient-to-br from-[#6EC5F8] to-[#3CA1DA]',
       size: 'col-span-1 row-span-3',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/explore/places-to-visit`,
+      route: `/dashboard/${citySlug}/explore/places-to-visit`,
     },
     {
       title: 'Food & Dining',
       icon: <Utensils className="w-6 h-6" />,
       color: 'bg-gradient-to-br from-[#C6F755] to-[#A8D946]',
       size: 'col-span-1 row-span-3',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/explore/food`,
+      route: `/dashboard/${citySlug}/explore/food`,
     },
     {
       title: 'Interactive Map',
       icon: <Map className="w-6 h-6" />,
       color: 'bg-gradient-to-br from-[#BC8CF2] to-[#A073E8]',
       size: 'col-span-1 row-span-2',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/map`,
+      route: `/dashboard/${citySlug}/map`,
     },
   ];
 
@@ -203,25 +210,25 @@ export default function DashboardPage() {
       title: 'Hotels & Stays',
       icon: <Building2 className="w-5 h-5" />,
       color: 'from-[#A2DBFA] to-[#6EC5F8]',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/explore/hotels`,
+      route: `/dashboard/${citySlug}/explore/hotels`,
     },
     {
       title: 'Transportation',
       icon: <Car className="w-5 h-5" />,
       color: 'from-[#E67E50] to-[#D86A47]',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/transportation`,
+      route: `/dashboard/${citySlug}/transportation`,
     },
     {
       title: 'Prep Essentials',
       icon: <FileText className="w-5 h-5" />,
       color: 'from-[#BC8CF2] to-[#A073E8]',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/prep`,
+      route: `/dashboard/${citySlug}/prep`,
     },
     {
       title: 'Language Guide',
       icon: <Languages className="w-5 h-5" />,
       color: 'from-[#C6F755] to-[#A8D946]',
-      route: `/dashboard/${encodeURIComponent(String(destination))}/language`,
+      route: `/dashboard/${citySlug}/language`,
     },
   ];
 
@@ -258,9 +265,7 @@ export default function DashboardPage() {
   const showCityError = !cityLoading && cityError;
   const showWeatherError = !weatherLoading && weatherError;
 
-  //use the DB image or remote fallback
   const heroSrc = cityData?.image || REMOTE_FALLBACK;
-  const isRemote = /^https?:\/\//.test(heroSrc);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#fefaf6] via-[#A2DBFA]/10 to-[#BC8CF2]/5">
@@ -311,7 +316,7 @@ export default function DashboardPage() {
 
         {/* Weather */}
         <button
-          onClick={() => router.push(`/dashboard/${destination}/weather`)}
+          onClick={() => router.push(`/dashboard/${citySlug}/weather`)}
           className="w-full bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6 transition-all duration-200 transform hover:scale-105 text-left"
         >
           <div className="flex items-center justify-between">
@@ -391,7 +396,7 @@ export default function DashboardPage() {
       {/* CTA */}
       <div className="px-6 mb-8">
         <button
-          onClick={() => router.push(`/dashboard/${destination}/plan`)}
+          onClick={() => router.push(`/dashboard/${citySlug}/plan`)}
           className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
         >
           Create My Trip Plan
@@ -403,14 +408,14 @@ export default function DashboardPage() {
         <div className="flex justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
           <button
-            onClick={() => router.push(`/dashboard/${destination}/reviews`)}
+            onClick={() => router.push(`/dashboard/${citySlug}/reviews`)}
             className="text-[#3CA1DA] text-sm font-medium hover:underline"
           >
             View All
           </button>
         </div>
         <div className="space-y-4">
-          {reviews.map((review) => (
+          {[...reviews].map((review) => (
             <div
               key={review.id}
               className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
