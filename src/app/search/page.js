@@ -27,8 +27,10 @@ export default function SearchPage() {
   const { startPlaneTransition } = usePlaneTransition();
 
   const handleSearch = () => {
-    const destination = encodeURIComponent(to.trim());
-    startPlaneTransition(`/dashboard/${destination}`);
+    const destinationEncoded = encodeURIComponent(to.trim());
+    localStorage.setItem('travelogStartDate', startDate);
+    localStorage.setItem('travelogEndDate', endDate);
+    startPlaneTransition(`/dashboard/${destinationEncoded}`);
   };
 
   return (
@@ -55,19 +57,18 @@ export default function SearchPage() {
       >
         {/* Header */}
         <div className="w-full max-w-sm rounded-t-[2rem] bg-blue-400 text-white flex items-center justify-between px-4 py-4 relative mt-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Image
               src="/Logo.png"
               alt="Travelog Logo"
-              width={32}
-              height={32}
+              width={48}
+              height={48}
               className="object-contain rounded-full"
             />
-            <h1 className="text-lg font-bold tracking-wide text-white">
+            <h1 className="text-2xl font-bold tracking-wide text-white">
               TRAVELOG
             </h1>
           </div>
-          <FiSearch className="w-6 h-6" />
         </div>
 
         {/* Card Body */}

@@ -14,6 +14,7 @@ import {
   Heart,
   Plane,
 } from 'lucide-react';
+import Image from 'next/image';
 
 const slides = [
   {
@@ -98,9 +99,13 @@ export default function Home() {
         {/* Welcome Header */}
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 bg-black rounded-2xl flex items-center justify-center transform rotate-12 shadow-lg">
-              <Plane className="w-6 h-6 text-white transform -rotate-12" />
-            </div>
+            <Image
+              src="/Logo.png"
+              alt="Travelog Logo"
+              width={60}
+              height={60}
+              className="rounded-2xl object-cover"
+            />
             <div>
               <h1 className="text-3xl font-light text-gray-600 leading-none">
                 Welcome to
