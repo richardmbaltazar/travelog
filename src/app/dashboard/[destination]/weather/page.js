@@ -16,105 +16,66 @@ import {
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 
-const WeatherApp = ({ city = 'California', onClose }) => {
+const WeatherApp = ({ onClose }) => {
   const [currentWeather, setCurrentWeather] = useState(null);
   const [forecast, setForecast] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const router = useRouter();
-  const { destination } = useParams();
+  const { destination } = useParams(); //use `destination` from URL params
+
+  //decode the destination name for display purposes
+  const decodedDestination = decodeURIComponent(destination);
 
   useEffect(() => {
     const fetchWeather = async () => {
+      if (!destination) return; //if no destination is provided, do nothing
+
+      setLoading(true);
+
       try {
-        setTimeout(() => {
-          setCurrentWeather({
-            temp_f: 72,
-            condition: { text: 'Partly Cloudy', icon: 'partly-cloudy' },
-            feelslike_f: 75,
-            wind_mph: 8,
-            wind_dir: 'NW',
-            humidity: 65,
-            precip_in: 0.0,
-            uv: 6,
-            visibility_miles: 10,
-          });
+        //fetch current weather data using `destination`
+        const weatherRes = await fetch(`/api/weather/${destination}/current`);
+        const weatherData = await weatherRes.json();
 
-          setForecast([
-            {
-              date: '2025-08-06',
-              day: {
-                maxtemp_f: 75,
-                mintemp_f: 62,
-                condition: { text: 'Sunny', icon: 'sunny' },
-                chance_of_rain: 10,
-              },
-            },
-            {
-              date: '2025-08-07',
-              day: {
-                maxtemp_f: 78,
-                mintemp_f: 64,
-                condition: { text: 'Partly Cloudy', icon: 'partly-cloudy' },
-                chance_of_rain: 20,
-              },
-            },
-            {
-              date: '2025-08-08',
-              day: {
-                maxtemp_f: 73,
-                mintemp_f: 59,
-                condition: { text: 'Cloudy', icon: 'cloudy' },
-                chance_of_rain: 45,
-              },
-            },
-            {
-              date: '2025-08-09',
-              day: {
-                maxtemp_f: 71,
-                mintemp_f: 58,
-                condition: { text: 'Light Rain', icon: 'rain' },
-                chance_of_rain: 80,
-              },
-            },
-            {
-              date: '2025-08-10',
-              day: {
-                maxtemp_f: 69,
-                mintemp_f: 56,
-                condition: { text: 'Rain', icon: 'rain' },
-                chance_of_rain: 90,
-              },
-            },
-            {
-              date: '2025-08-11',
-              day: {
-                maxtemp_f: 74,
-                mintemp_f: 61,
-                condition: { text: 'Partly Cloudy', icon: 'partly-cloudy' },
-                chance_of_rain: 25,
-              },
-            },
-            {
-              date: '2025-08-12',
-              day: {
-                maxtemp_f: 77,
-                mintemp_f: 63,
-                condition: { text: 'Sunny', icon: 'sunny' },
-                chance_of_rain: 5,
-              },
-            },
-          ]);
+        if (!weatherRes.ok) {
+          throw new Error(
+            weatherData.message || 'Failed to fetch weather data'
+          );
+        }
 
-          setLoading(false);
-        }, 500);
+        setCurrentWeather(weatherData.current);
+
+        //fetch forecast data using `destination`
+        const forecastRes = await fetch(
+          `/api/weather/${destination}/forecast/7`
+        );
+        const forecastData = await forecastRes.json();
+
+        if (!forecastRes.ok) {
+          throw new Error(
+            forecastData.message || 'Failed to fetch forecast data'
+          );
+        }
+
+        setForecast(forecastData.forecast.forecastday.slice(0, 7));
+        setLoading(false);
       } catch (err) {
-        console.error('Failed to fetch weather:', err);
+        setError(err.message);
         setLoading(false);
       }
     };
 
     fetchWeather();
-  }, [city]);
+  }, [destination]); //trigger fetch when `destination` changes
+
+  if (loading) {
+    return <p>Loading...</p>;
+  }
+
+  if (error) {
+    return <p>{error}</p>;
+  }
 
   const getWeatherIcon = (condition, size = 'w-6 h-6') => {
     const iconClass = `${size}`;
@@ -150,25 +111,12 @@ const WeatherApp = ({ city = 'California', onClose }) => {
     });
   };
 
-  if (loading) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
-        <div className="bg-white rounded-2xl p-8 shadow-2xl border border-gray-100">
-          <div className="flex flex-col items-center space-y-4">
-            <div className="animate-spin rounded-full h-10 w-10 border-3 border-blue-600 border-t-transparent"></div>
-            <p className="text-gray-600 font-medium">Loading weather...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto bg-white">
       <div className="relative w-full max-w-[500px] md:max-w-[600px] lg:max-w-[700px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] overflow-y-auto">
         {/* Close Button */}
         <button
-          onClick={() => router.push(`/dashboard/${destination}`)}
+          onClick={() => router.push(`/dashboard/${destination}`)} // Ensure dynamic routing with `destination`
           className="absolute top-1 right-2 z-10 p-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition-all duration-200"
         >
           <X className="w-4 h-4 text-gray-600" />
@@ -181,8 +129,9 @@ const WeatherApp = ({ city = 'California', onClose }) => {
               <div className="flex items-center space-x-2 mb-1">
                 <MapPin className="w-4 h-4 text-gray-500" />
                 <h2 className="text-lg font-semibold text-gray-900">
-                  {destination}
-                </h2>
+                  {decodedDestination}
+                </h2>{' '}
+                {/* Use decoded name */}
               </div>
               <div className="flex items-center space-x-2 text-sm text-gray-600">
                 <Calendar className="w-4 h-4" />
@@ -274,7 +223,7 @@ const WeatherApp = ({ city = 'California', onClose }) => {
             7-Day Forecast
           </h3>
           <div className="space-y-3">
-            {forecast.map((day, index) => (
+            {forecast.slice(0, 7).map((day, index) => (
               <div
                 key={index}
                 className="flex items-center justify-between py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all duration-200"
@@ -292,7 +241,7 @@ const WeatherApp = ({ city = 'California', onClose }) => {
                     </div>
                     {day.day.chance_of_rain > 30 && (
                       <div className="flex items-center mt-1">
-                        <Droplets className="w-3 h-3 text-blue-500 mr-1" />
+                        <Droplets className="w-3 h-3" />
                         <span className="text-xs text-blue-600 font-medium">
                           {day.day.chance_of_rain}%
                         </span>

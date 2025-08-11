@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useParams } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import {
   FileText,
   CreditCard,
   AlertTriangle,
   CheckCircle,
-  RefreshCw,
   Clock,
   MapPin,
   Info,
@@ -18,116 +17,183 @@ import {
   ShieldCheck,
   Lightbulb,
   ArrowLeft,
+  RefreshCw,
+  Globe,
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 
 export default function PrepPage() {
   const { destination } = useParams();
+  const router = useRouter();
+
   const [activeTab, setActiveTab] = useState('documents');
   const [showExchangeCalc, setShowExchangeCalc] = useState(false);
   const [amount, setAmount] = useState('100');
+  const [destinationData, setDestinationData] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [currencyInfo, setCurrencyInfo] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState('');
+  const [expanded, setExpanded] = useState({}); // per-card expand/collapse
 
-  const router = useRouter();
+  const toggleCard = (idx) => setExpanded((s) => ({ ...s, [idx]: !s[idx] }));
 
-  const destinationData = {
-    country: decodeURIComponent(destination),
-    city: 'Los Angeles',
-    currency: 'JPY',
-    currencySymbol: '\u00a5',
-    flag: '\ud83c\uddfa\ud83c\uddf8',
+  //helpers for text formatting / URLs
+  const isURL = (str = '') => /^https?:\/\/\S+/i.test(str);
+  const getDomain = (url = '') => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
+  };
+  const faviconFor = (url = '') =>
+    `https://www.google.com/s2/favicons?domain=${encodeURIComponent(getDomain(url))}&sz=64`;
+
+  //prevents double bold
+  const stripBold = (txt = '') => String(txt).replace(/\*\*/g, '');
+
+  //auto-link URLs inside a line and strip any ** markers
+  const autoLinkAndStrip = (line) => {
+    const urlRe = /(https?:\/\/[^\s)]+)([)\].,!?;:]*)/gi;
+    const chunks = [];
+    let lastIndex = 0;
+    let m;
+    const s = String(line);
+
+    while ((m = urlRe.exec(s)) !== null) {
+      const [full, url, trail = ''] = m;
+      const before = s.slice(lastIndex, m.index);
+      if (before)
+        chunks.push(<span key={`b-${m.index}`}>{stripBold(before)}</span>);
+      chunks.push(
+        <a
+          key={`u-${m.index}`}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-dotted hover:decoration-solid"
+        >
+          {url}
+        </a>
+      );
+      if (trail) chunks.push(<span key={`t-${m.index}`}>{trail}</span>);
+      lastIndex = m.index + full.length;
+    }
+    const rest = s.slice(lastIndex);
+    if (rest) chunks.push(<span key="rest">{stripBold(rest)}</span>);
+    return <>{chunks}</>;
   };
 
-  const userCurrency = { code: 'USD', symbol: '$' };
-  const exchangeRate = 149.85;
-  const lastUpdated = '2 hours ago';
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const param = Array.isArray(destination) ? destination[0] : destination;
+        const city = decodeURIComponent(param || '');
+        const res = await fetch(
+          `/api/dashboard?city=${encodeURIComponent(city)}`
+        );
+        if (!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
 
-  const documents = [
-    {
-      type: 'Passport',
-      required: true,
-      status: 'required',
-      validityNeeded: '6+ months',
-      notes: 'Must be valid for at least 6 months from entry date',
-      icon: <FileText className="w-5 h-5" />,
-      color: 'bg-[#fa6e50]',
-    },
-    {
-      type: 'Visa',
-      required: false,
-      status: 'not_required',
-      validityNeeded: '90 days tourist stay',
-      notes: 'US citizens can stay up to 90 days visa-free for tourism',
-      icon: <FileText className="w-5 h-5" />,
-      color: 'bg-[#bc8cf2]',
-    },
-    {
-      type: 'Travel Insurance',
-      required: false,
-      status: 'recommended',
-      validityNeeded: 'Trip duration',
-      notes: 'Highly recommended for medical emergencies',
-      icon: <FileText className="w-5 h-5" />,
-      color: 'bg-[#c6f755]',
-    },
-    {
-      type: 'Emergency Contact Numbers',
-      required: true,
-      status: 'required',
-      validityNeeded: 'Local & international',
-      notes: 'Save local emergency numbers like 911 and embassy contacts',
-      icon: <Phone className="w-5 h-5" />,
-      color: 'bg-[#a2dbfa]',
-    },
-    {
-      type: 'Power Outlet & Voltage',
-      required: false,
-      status: 'recommended',
-      validityNeeded: '120V / Type A & B',
-      notes: 'Bring a universal adapter if needed',
-      icon: <Zap className="w-5 h-5" />,
-      color: 'bg-[#6ec5f8]',
-    },
-    {
-      type: 'Common Scams',
-      required: false,
-      status: 'recommended',
-      validityNeeded: 'Stay vigilant',
-      notes: 'Beware of fake tickets, overcharging, and street distractions',
-      icon: <ShieldCheck className="w-5 h-5" />,
-      color: 'bg-[#3ca1da]',
-    },
-    {
-      type: 'Traveler Tips',
-      required: false,
-      status: 'recommended',
-      validityNeeded: 'General advice',
-      notes:
-        'Keep valuables safe, carry a copy of your ID, learn basic phrases',
-      icon: <Lightbulb className="w-5 h-5" />,
-      color: 'bg-[#1f77a2]',
-    },
-  ];
+        const mappedDocuments = [];
 
-  const currencyInfo = {
-    exchangeRate,
-    trend: 'up',
-    trendPercent: '+2.3%',
-    bestExchangeSpots: [
-      '7-Eleven ATMs',
-      'Japan Post Bank',
-      'Airport currency exchange',
-    ],
-    paymentMethods: {
-      cash: { accepted: 'Widely used', icon: <Wallet /> },
-      card: { accepted: 'Major cities only', icon: <CreditCard /> },
-      mobile: { accepted: 'Limited (IC cards)', icon: <Smartphone /> },
-    },
-    tips: [
-      'Cash is still king in Japan - carry yen',
-      '7-Eleven ATMs accept foreign cards',
-      "Many places don't accept credit cards",
-    ],
-  };
+        if (Array.isArray(data.documentation)) {
+          data.documentation.forEach((doc) => {
+            const requirement = doc.requirement || '';
+            const looksLikeUrl = isURL(requirement);
+
+            mappedDocuments.push({
+              type: looksLikeUrl ? 'Documents Website' : requirement,
+              url: looksLikeUrl ? requirement : null, //for URL display
+              required: true,
+              status: 'required',
+              validityNeeded: '',
+              notes: '',
+              lines: doc.description || [],
+              icon: looksLikeUrl ? (
+                <Globe className="w-5 h-5" />
+              ) : (
+                <FileText className="w-5 h-5" />
+              ),
+              color: 'bg-[#fa6e50]',
+            });
+          });
+        }
+
+        if (data.electrical) {
+          mappedDocuments.push({
+            type: 'Power Outlet & Voltage',
+            required: false,
+            status: 'recommended',
+            validityNeeded: `${data.electrical.voltage}V / ${data.electrical.plugTypes.join(', ')}`,
+            notes: `Frequency ${data.electrical.frequency}Hz. Bring a universal adapter if needed`,
+            icon: <Zap className="w-5 h-5" />,
+            color: 'bg-[#6ec5f8]',
+          });
+        }
+
+        if (data.emergencyInfo?.cities?.[0]?.contacts?.length) {
+          mappedDocuments.push({
+            type: 'Emergency Contact Numbers',
+            required: true,
+            status: 'required',
+            validityNeeded: 'Local & international',
+            notes: '',
+            lines: data.emergencyInfo.cities[0].contacts.map(
+              (c) => `${c.type}: ${c.number}${c.note ? ` (${c.note})` : ''}`
+            ),
+            icon: <Phone className="w-5 h-5" />,
+            color: 'bg-[#a2dbfa]',
+          });
+        }
+
+        mappedDocuments.push({
+          type: 'Common Scams',
+          required: false,
+          status: 'recommended',
+          validityNeeded: 'Stay vigilant',
+          notes:
+            'Beware of fake tickets, overcharging, and street distractions',
+          icon: <ShieldCheck className="w-5 h-5" />,
+          color: 'bg-[#3ca1da]',
+        });
+
+        mappedDocuments.push({
+          type: 'Traveler Tips',
+          required: false,
+          status: 'recommended',
+          validityNeeded: 'General advice',
+          notes: (data.tips || []).join(', '),
+          icon: <Lightbulb className="w-5 h-5" />,
+          color: 'bg-[#1f77a2]',
+        });
+
+        setDocuments(mappedDocuments);
+
+        setDestinationData({
+          country: data.country || '',
+          city: data.city || '',
+          currency: data.currency?.name || 'USD',
+          currencySymbol: data.currency?.symbol || '',
+          flag: data.flag || '',
+        });
+
+        setCurrencyInfo({
+          exchangeRate: Number(data.currency?.exchangeRate) || 1,
+          paymentMethods: {
+            cash: { accepted: 'Widely used', icon: <Wallet /> },
+            card: { accepted: 'Major cities only', icon: <CreditCard /> },
+            mobile: { accepted: 'Limited', icon: <Smartphone /> },
+          },
+        });
+
+        setLastUpdated(new Date().toLocaleString());
+      } catch (err) {
+        console.error('Error loading data:', err);
+      }
+    }
+
+    fetchData();
+  }, [destination]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -160,6 +226,8 @@ export default function PrepPage() {
       minimumFractionDigits: currency === 'JPY' ? 0 : 2,
     }).format(value);
   };
+
+  if (!destinationData) return <div>Loading...</div>;
 
   return (
     <div className="w-full min-h-screen bg-[#fefaf6] px-4 py-6">
@@ -223,30 +291,94 @@ export default function PrepPage() {
             {documents.map((doc, i) => (
               <div
                 key={i}
-                className="border border-gray-200 rounded-lg p-4 hover:shadow-sm"
+                className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow"
               >
                 <div className="flex space-x-3 items-start">
                   <div className="text-gray-600 mt-1">{doc.icon}</div>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-1">
-                      <h4 className="font-semibold text-gray-900">
-                        {doc.type}
-                      </h4>
-                      <span
-                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                          doc.status
-                        )}`}
-                      >
-                        {getStatusIcon(doc.status)}
-                        <span className="ml-1 capitalize">
-                          {doc.status.replace('_', ' ')}
+                  <div className="flex-1 min-w-0">
+                    {/* Header row */}
+                    <div className="flex items-center justify-between gap-3 mb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {doc.url ? (
+                          <>
+                            <img
+                              src={faviconFor(doc.url)}
+                              alt=""
+                              className="h-4 w-4 rounded-sm ring-1 ring-gray-200"
+                            />
+                            {/* Always semibold, no markdown bold */}
+                            <span className="text-sm font-semibold text-gray-900 truncate">
+                              {stripBold(doc.type)}
+                            </span>
+                          </>
+                        ) : (
+                          <h4 className="text-sm font-semibold text-gray-900">
+                            {stripBold(doc.type)}
+                          </h4>
+                        )}
+                        <span
+                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}
+                        >
+                          {getStatusIcon(doc.status)}
+                          <span className="ml-1 capitalize">
+                            {doc.status.replace('_', ' ')}
+                          </span>
                         </span>
-                      </span>
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-600">
-                      <strong>Validity:</strong> {doc.validityNeeded}
-                    </p>
-                    <p className="text-sm text-gray-500">{doc.notes}</p>
+
+                    {/* Clickable domain for URL items */}
+                    {doc.url ? (
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-blue-600 hover:underline mb-2 inline-block break-all"
+                        title={doc.url}
+                      >
+                        {getDomain(doc.url)}
+                      </a>
+                    ) : null}
+
+                    {doc.validityNeeded ? (
+                      <p className="text-sm text-gray-600 mb-2">
+                        <strong>Validity:</strong>{' '}
+                        {stripBold(doc.validityNeeded)}
+                      </p>
+                    ) : null}
+
+                    {/* Multi-line bullets if provided */}
+                    {Array.isArray(doc.lines) && doc.lines.length > 0 ? (
+                      <>
+                        <ul className="mt-1 space-y-1">
+                          {(expanded[i]
+                            ? doc.lines
+                            : doc.lines.slice(0, 3)
+                          ).map((line, j) => (
+                            <li key={j} className="text-sm text-gray-700 flex">
+                              <span className="mt-1 mr-2 inline-block h-1.5 w-1.5 rounded-full bg-gray-400" />
+                              <span className="leading-5">
+                                {autoLinkAndStrip(line)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        {doc.lines.length > 3 && (
+                          <button
+                            onClick={() => toggleCard(i)}
+                            className="mt-2 text-xs font-medium text-blue-600 hover:underline"
+                          >
+                            {expanded[i]
+                              ? 'Show less'
+                              : `Show ${doc.lines.length - 3} more`}
+                          </button>
+                        )}
+                      </>
+                    ) : doc.notes ? (
+                      <p className="text-sm text-gray-500">
+                        {stripBold(doc.notes)}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -256,13 +388,14 @@ export default function PrepPage() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">
-                1 {userCurrency.code} = {destinationData.currencySymbol}
-                {exchangeRate.toFixed(2)}
+                1 USD = {destinationData.currencySymbol}
+                {currencyInfo?.exchangeRate?.toFixed(2)}
               </h3>
               <div className="text-sm text-gray-600 flex items-center">
                 <RefreshCw className="w-4 h-4 mr-1" /> {lastUpdated}
               </div>
             </div>
+
             <div>
               <button
                 onClick={() => setShowExchangeCalc(!showExchangeCalc)}
@@ -281,7 +414,7 @@ export default function PrepPage() {
                   <span>=</span>
                   <span className="text-blue-600 font-semibold">
                     {formatCurrency(
-                      amount * exchangeRate,
+                      (Number(amount) || 0) * (currencyInfo?.exchangeRate || 1),
                       destinationData.currency
                     )}
                   </span>
@@ -294,20 +427,21 @@ export default function PrepPage() {
                 Payment Methods
               </h4>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {Object.entries(currencyInfo.paymentMethods).map(
-                  ([method, { accepted, icon }]) => (
-                    <div
-                      key={method}
-                      className="border border-gray-200 rounded-lg p-4 text-center"
-                    >
-                      <div className="flex justify-center mb-2 text-gray-700">
-                        {icon}
+                {currencyInfo &&
+                  Object.entries(currencyInfo.paymentMethods).map(
+                    ([method, { accepted, icon }]) => (
+                      <div
+                        key={method}
+                        className="border border-gray-200 rounded-lg p-4 text-center"
+                      >
+                        <div className="flex justify-center mb-2 text-gray-700">
+                          {icon}
+                        </div>
+                        <div className="font-medium capitalize">{method}</div>
+                        <div className="text-sm text-gray-500">{accepted}</div>
                       </div>
-                      <div className="font-medium capitalize">{method}</div>
-                      <div className="text-sm text-gray-500">{accepted}</div>
-                    </div>
-                  )
-                )}
+                    )
+                  )}
               </div>
             </div>
           </div>
