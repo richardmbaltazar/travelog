@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'react-big-calendar/lib/css/react-big-calendar.css';
 
 :root {
   --background: #ffffff;
@@ -32,4 +33,17 @@ body {
 
 .swiper-pagination-bullet-active {
   background-color: #0a0a0a !important;
+}
+
+.rbc-allday-cell {
+  display: none !important;
+}
+
+.rbc-time-view,
+.rbc-month-view,
+.rbc-agenda-view {
+  border-radius: 1rem; /* or 16px, 0.75rem, etc. */
+  overflow: hidden;
+  border: 1px solid #e5e7eb; /* tailwind gray-200 */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
 }
