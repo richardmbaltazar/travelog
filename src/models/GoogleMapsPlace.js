@@ -1,38 +1,47 @@
 import mongoose from 'mongoose';
 
-const DaySchema = new mongoose.Schema({
-  open: {
-    day: Number,
-    hour: Number,
-    minute: Number,
-  },
-  close: {
-    day: Number,
-    hour: Number,
-    minute: Number,
-  },
-});
-
-const OpenHoursSchema = new mongoose.Schema({
-  openNow: Boolean,
-  periods: [DaySchema],
-  weekdayDescriptions: [String],
-});
-
-const PhotoSchema = new mongoose.Schema({
-  name: String,
-  widthPx: Number,
-  heightPX: Number,
-  authorAttributions: [
-    {
-      displayName: String,
-      uri: String,
-      photoUri: String,
+const DaySchema = new mongoose.Schema(
+  {
+    open: {
+      day: Number,
+      hour: Number,
+      minute: Number,
     },
-  ],
-  flagContentUri: String,
-  googleMapsUri: String,
-});
+    close: {
+      day: Number,
+      hour: Number,
+      minute: Number,
+    },
+  },
+  { _id: false }
+);
+
+const OpenHoursSchema = new mongoose.Schema(
+  {
+    openNow: Boolean,
+    periods: [DaySchema],
+    weekdayDescriptions: [String],
+  },
+  { _id: false }
+);
+
+const PhotoSchema = new mongoose.Schema(
+  {
+    name: String,
+    widthPx: Number,
+    heightPX: Number,
+    authorAttributions: [
+      {
+        displayName: String,
+        uri: String,
+        photoUri: String,
+      },
+    ],
+    flagContentUri: String,
+    googleMapsUri: String,
+  },
+  { _id: false }
+);
 
 const GoogleMapsPlaceSchema = new mongoose.Schema({
   placeId: String,
