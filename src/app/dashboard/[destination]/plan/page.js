@@ -1,17 +1,17 @@
-// PlanGeneratorPage.jsx
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  ArrowLeft,
-  Plus,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  X,
-  Info,
-} from 'lucide-react';
-import { useRouter, useParams } from 'next/navigation';
+import React, { useState } from 'react';
+import { ArrowLeft, Plus, Clock, Info, X } from 'lucide-react';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { Calendar as BigCalendar, momentLocalizer } from 'react-big-calendar';
+import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
+import moment from 'moment';
+import { parseISO } from 'date-fns';
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
+
+const localizer = momentLocalizer(moment);
+const DnDCalendar = withDragAndDrop(BigCalendar);
 
 const activities = [
   {
@@ -20,6 +20,7 @@ const activities = [
     duration: '2 hours',
     type: 'culture',
     color: 'bg-orange-100 border-orange-300 text-orange-800',
+    tailwindColor: 'bg-orange-100 text-orange-800',
   },
   {
     id: 2,
@@ -27,6 +28,7 @@ const activities = [
     duration: '1.5 hours',
     type: 'food',
     color: 'bg-red-100 border-red-300 text-red-800',
+    tailwindColor: 'bg-red-100 text-red-800',
   },
   {
     id: 3,
@@ -34,6 +36,7 @@ const activities = [
     duration: '3 hours',
     type: 'sightseeing',
     color: 'bg-blue-100 border-blue-300 text-blue-800',
+    tailwindColor: 'bg-blue-100 text-blue-800',
   },
   {
     id: 4,
@@ -41,6 +44,7 @@ const activities = [
     duration: '4 hours',
     type: 'leisure',
     color: 'bg-cyan-100 border-cyan-300 text-cyan-800',
+    tailwindColor: 'bg-cyan-100 text-cyan-800',
   },
   {
     id: 5,
@@ -48,6 +52,7 @@ const activities = [
     duration: '2 hours',
     type: 'shopping',
     color: 'bg-purple-100 border-purple-300 text-purple-800',
+    tailwindColor: 'bg-purple-100 text-purple-800',
   },
   {
     id: 6,
@@ -55,6 +60,7 @@ const activities = [
     duration: '1 hour',
     type: 'nature',
     color: 'bg-yellow-100 border-yellow-300 text-yellow-800',
+    tailwindColor: 'bg-yellow-100 text-yellow-800',
   },
   {
     id: 7,
@@ -62,6 +68,7 @@ const activities = [
     duration: '2 hours',
     type: 'culture',
     color: 'bg-green-100 border-green-300 text-green-800',
+    tailwindColor: 'bg-green-100 text-green-800',
   },
   {
     id: 8,
@@ -69,140 +76,167 @@ const activities = [
     duration: '1 hour',
     type: 'food',
     color: 'bg-amber-100 border-amber-300 text-amber-800',
-  },
-  {
-    id: 9,
-    name: 'Test',
-    duration: '1 hour',
-    type: 'food',
-    color: 'bg-yellow-100 border-yellow-300 text-yellow-800',
-  },
-  {
-    id: 10,
-    name: 'Test2',
-    duration: '1 hour',
-    type: 'food',
-    color: 'bg-orange-100 border-orange-300 text-orange-800',
-  },
-  {
-    id: 11,
-    name: 'Test3',
-    duration: '1 hour',
-    type: 'food',
-    color: 'bg-blue-100 border-blue-300 text-blue-800',
+    tailwindColor: 'bg-amber-100 text-amber-800',
   },
 ];
 
-const timeSlots = [
-  '8 am',
-  '9 am',
-  '10 am',
-  '11 am',
-  '12 pm',
-  '1 pm',
-  '2 pm',
-  '3 pm',
-  '4 pm',
-  '5 pm',
-  '6 pm',
-  '7 pm',
-  '8 pm',
-  '9 pm',
-];
+function CustomToolbar({ label, onNavigate, date }) {
+  const monthLabel = new Date(date).toLocaleString('default', {
+    month: 'long',
+  });
+  const dayLabel = `Day ${new Date(date).getDate()}`;
 
-const months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+  return (
+    <div className="flex flex-col items-center justify-center gap-1 text-gray-800 text-sm mb-4">
+      {/* Month Row */}
+      <div className="flex items-center gap-2">
+        <span className="text-base font-bold">{monthLabel}</span>
+      </div>
+
+      {/* Day Row */}
+      <div className="flex items-center gap-4 text-gray-600">
+        <button
+          onClick={() => onNavigate('PREV')}
+          className="text-2xl font-bold px-2 py-1 hover:text-black"
+        >
+          ‹
+        </button>
+        <span className="text-base font-semibold">{dayLabel}</span>
+        <button
+          onClick={() => onNavigate('NEXT')}
+          className="text-2xl font-bold px-2 py-1 hover:text-black"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function PlanGeneratorPage() {
   const router = useRouter();
   const { destination } = useParams();
-  const [selectedDate, setSelectedDate] = useState(new Date().getDate());
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [draggedActivity, setDraggedActivity] = useState(null);
-  const [scheduledActivities, setScheduledActivities] = useState({});
+  const searchParams = useSearchParams();
+  const start = searchParams.get('start');
+  const end = searchParams.get('end');
+
+  const [events, setEvents] = useState([]);
+  const [dragItem, setDragItem] = useState(null);
   const [showTips, setShowTips] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [view, setView] = useState('day');
+  const [date, setDate] = useState(
+    start ? parseISO(start + 'T00:00:00') : new Date()
+  );
 
-  const handleDragStart = (e, activity) => {
-    setDraggedActivity(activity);
-    e.dataTransfer.effectAllowed = 'move';
+  const handleDropFromOutside = ({ start }) => {
+    if (dragItem) {
+      const [durationValue] = dragItem.duration.split(' ');
+      const durationHours = parseFloat(durationValue);
+      const end = new Date(start.getTime() + durationHours * 60 * 60 * 1000);
+
+      setEvents((prev) => [
+        ...prev,
+        {
+          title: dragItem.name,
+          start,
+          end,
+          activity: dragItem,
+          tailwindColor: dragItem.tailwindColor,
+        },
+      ]);
+      setDragItem(null);
+    }
   };
 
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
-
-  const getSpannedTimeSlots = (startTime, durationStr) => {
-    const hours = Math.round(parseFloat(durationStr));
-    const startIndex = timeSlots.indexOf(startTime);
-    return timeSlots.slice(startIndex, startIndex + hours);
-  };
-
-  const handleDrop = (e, date, timeSlot) => {
-    e.preventDefault();
-    if (!draggedActivity) return;
-    const spanned = getSpannedTimeSlots(timeSlot, draggedActivity.duration);
-    if (spanned.some((slot) => scheduledActivities[date]?.[slot])) return;
-
-    setScheduledActivities((prev) => {
-      const updated = { ...(prev[date] || {}) };
-      for (let slot of spanned) {
-        updated[slot] = draggedActivity;
-      }
-      return { ...prev, [date]: updated };
-    });
-    setDraggedActivity(null);
-  };
-
-  const removeActivity = (date, timeSlot) => {
-    setScheduledActivities((prev) => {
-      const day = { ...prev[date] };
-      const removedActivity = day[timeSlot];
-      if (!removedActivity) return prev;
-      const spanned = getSpannedTimeSlots(timeSlot, removedActivity.duration);
-      for (let slot of spanned) delete day[slot];
-      const newSchedule = { ...prev, [date]: day };
-      if (Object.keys(day).length === 0) delete newSchedule[date];
-      return newSchedule;
-    });
-  };
-
-  const handleDateInput = (e) => {
-    const selected = new Date(e.target.value + 'T00:00:00');
-    setSelectedDate(selected.getDate());
-    setSelectedMonth(selected.getMonth());
-    setSelectedYear(selected.getFullYear());
-  };
-
-  const handleClearAll = () => {
-    setScheduledActivities({});
-    setShowClearConfirm(false);
-  };
-
-  const handleDone = () => {
-    console.log(
-      `Scheduled for ${months[selectedMonth]} ${selectedDate}, ${selectedYear}:`,
-      scheduledActivities
+  const handleEventResize = ({ event, start, end }) => {
+    setEvents((prev) =>
+      prev.map((e) => (e === event ? { ...e, start, end } : e))
     );
   };
 
+  const handleEventDrop = ({ event, start, end }) => {
+    setEvents((prev) =>
+      prev.map((e) => (e === event ? { ...e, start, end } : e))
+    );
+  };
+
+  const eventStyleGetter = (event) => {
+    const tailwindColors = {
+      food: '#FEE2E2', // red-100
+      culture: '#FFEDD5', // orange-100
+      sightseeing: '#DBEAFE', // blue-100
+      leisure: '#CFFAFE', // cyan-100
+      shopping: '#EDE9FE', // purple-100
+      nature: '#FEF9C3', // yellow-100
+    };
+
+    const backgroundColor = tailwindColors[event.activity?.type] || '#E5E7EB'; // fallback gray-200
+
+    return {
+      style: {
+        backgroundColor,
+        color: '#1F2937', // text-gray-800
+        borderRadius: '0.75rem',
+        padding: '0.5rem',
+        fontSize: '0.75rem',
+        border: '1px solid #ccc',
+        height: '100%',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      },
+    };
+  };
+
+  const EventWithDelete = ({ event }) => {
+    return (
+      <div className="relative h-full w-full px-2 py-1">
+        {/* Close Button in Top Right */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setEvents((prev) => prev.filter((ev) => ev !== event));
+          }}
+          className="absolute top-[-15] right-0 bg-white text-red-500 rounded-full w-4 h-4 text-xs flex items-center justify-center shadow-sm hover:bg-red-100 z-10"
+        >
+          ×
+        </button>
+
+        {/* Event Title */}
+        <span className="text-sm font-medium text-gray-800">{event.title}</span>
+      </div>
+    );
+  };
+
+  const handleDone = () => {
+    console.log('Scheduled Events:', events);
+  };
+
+  const handleClearAll = () => {
+    setEvents([]);
+    setShowClearConfirm(false);
+  };
+
+  function formatTripDuration(startDateStr, endDateStr) {
+    const startDate = parseISO(startDateStr);
+    const endDate = parseISO(endDateStr);
+
+    const options = { month: 'short', day: 'numeric' };
+    const startStr = startDate.toLocaleDateString('en-US', options);
+    const endStr = endDate.getDate(); // only day for end
+
+    return `${startStr} - ${endStr}`;
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-row relative">
-      {/* Back Arrow */}
+    <div className="min-h-screen flex flex-row relative bg-gray-50">
+      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20">
+        <h1 className="text-md sm:text-lg font-semibold text-gray-800 bg-white px-4 py-2 rounded-xl shadow">
+          Trip Duration: {formatTripDuration(start, end)}
+        </h1>
+      </div>
+
       <button
         onClick={() => router.push(`/dashboard/${destination}`)}
         className="absolute top-4 left-4 z-30 p-2 bg-white shadow-md rounded-xl"
@@ -210,7 +244,6 @@ export default function PlanGeneratorPage() {
         <ArrowLeft className="w-5 h-5 text-gray-600" />
       </button>
 
-      {/* Tips Button */}
       <button
         onClick={() => setShowTips(true)}
         className="absolute top-4 right-4 z-30 p-2 bg-blue-100 rounded-full"
@@ -218,133 +251,73 @@ export default function PlanGeneratorPage() {
         <Info className="w-5 h-5 text-blue-700" />
       </button>
 
-      {/* Activities */}
-      <div className="w-1/2 sm:w-1/2 bg-white pt-20 p-4 overflow-y-auto max-h-screen">
+      <div className="w-2/5 sm:w-2/5 bg-white pt-20 p-4 overflow-y-auto max-h-screen">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-4">
           <Plus className="w-4 h-4 text-blue-500" /> Activities
         </h2>
-        <div className="space-y-3 overflow-y-auto max-h-[80vh]">
+        <div className="space-y-3">
           {activities.map((activity) => (
             <div
               key={activity.id}
               draggable
-              onDragStart={(e) => handleDragStart(e, activity)}
+              onDragStart={() => setDragItem(activity)}
               className={`p-3 rounded-xl border-2 border-dashed cursor-move text-xs hover:shadow-md ${activity.color}`}
             >
-              <div className="flex items-center justify-between mb-1">
-                <h3 className="font-semibold">{activity.name}</h3>
+              <div className="flex justify-between mb-1">
+                <h3 className="font-semibold text-gray-800">{activity.name}</h3>
                 <Clock className="w-4 h-4 opacity-60" />
               </div>
-              <p className="text-[10px] opacity-75">{activity.duration}</p>
+              <p className="text-[10px] opacity-75 text-gray-700">
+                {activity.duration}
+              </p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Calendar */}
-      <div className="w-1/2 sm:w-1/2 pt-20 p-4 overflow-hidden">
-        <div className="mb-3">
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <button
-              onClick={() =>
-                setSelectedMonth((prev) => (prev === 0 ? 11 : prev - 1))
-              }
-              className="p-1"
-            >
-              <ChevronLeft className="w-4 h-4 text-gray-600" />
-            </button>
-            <h2 className="text-lg font-bold">{months[selectedMonth]}</h2>
-            <button
-              onClick={() =>
-                setSelectedMonth((prev) => (prev === 11 ? 0 : prev + 1))
-              }
-              className="p-1"
-            >
-              <ChevronRight className="w-4 h-4 text-gray-600" />
-            </button>
-          </div>
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <button
-              onClick={() =>
-                setSelectedDate((prev) => (prev === 1 ? 31 : prev - 1))
-              }
-              className="p-1"
-            >
-              <ChevronLeft className="w-4 h-4 text-gray-600" />
-            </button>
-            <p className="text-sm text-gray-600">Day {selectedDate}</p>
-            <button
-              onClick={() =>
-                setSelectedDate((prev) => (prev === 31 ? 1 : prev + 1))
-              }
-              className="p-1"
-            >
-              <ChevronRight className="w-4 h-4 text-gray-600" />
-            </button>
-          </div>
+      <div className="w-3/5 sm:w-3/5 pt-20 p-4 flex flex-col">
+        <DnDCalendar
+          selectable
+          resizable
+          localizer={localizer}
+          events={events}
+          view={view}
+          onView={setView}
+          date={date}
+          onNavigate={setDate}
+          onEventDrop={handleEventDrop}
+          onEventResize={handleEventResize}
+          onDropFromOutside={handleDropFromOutside}
+          dragFromOutsideItem={() => dragItem}
+          style={{
+            height: '75vh',
+            backgroundColor: 'white',
+            borderRadius: '1rem',
+            padding: '1rem',
+          }}
+          components={{ toolbar: CustomToolbar, event: EventWithDelete }}
+          draggableAccessor={() => true}
+          resizableAccessor={() => true}
+          views={['day']}
+          eventPropGetter={eventStyleGetter}
+        />
 
-          <input
-            type="date"
-            onChange={handleDateInput}
-            className="w-full px-3 py-2 text-sm rounded-md border border-gray-300 mb-3"
-          />
-        </div>
-
-        <div className="bg-white rounded-2xl shadow border overflow-y-auto max-h-[65vh]">
-          {timeSlots.map((time) => (
-            <div key={time} className="grid grid-cols-6 border-t">
-              <div className="col-span-2 p-2 text-xs text-gray-600 flex items-center justify-center border-r bg-gray-50">
-                {time}
-              </div>
-              <div
-                className="col-span-4 min-h-[60px] p-2 relative hover:bg-gray-50"
-                onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, selectedDate, time)}
-              >
-                {scheduledActivities[selectedDate]?.[time] ? (
-                  <div
-                    className={`rounded-xl p-3 ${scheduledActivities[selectedDate][time].color} relative group text-xs`}
-                  >
-                    <button
-                      onClick={() => removeActivity(selectedDate, time)}
-                      className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100"
-                    >
-                      ×
-                    </button>
-                    <h4 className="font-semibold mb-1">
-                      {scheduledActivities[selectedDate][time].name}
-                    </h4>
-                    <p className="opacity-75">
-                      {scheduledActivities[selectedDate][time].duration}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="w-full h-full border-2 border-dashed border-gray-200 rounded-xl flex items-center justify-center text-gray-400 text-xs">
-                    Drop here
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex justify-end gap-3 mt-4">
+        <div className="mt-4 flex gap-3 justify-end">
           <button
             onClick={() => setShowClearConfirm(true)}
-            className="px-4 py-2 text-sm text-red-600 border border-red-300 rounded-xl hover:bg-red-50"
+            className="px-4 py-2 border border-red-300 rounded-xl text-red-600 hover:bg-gray-50"
           >
             Clear All
           </button>
           <button
             onClick={handleDone}
-            className="px-4 py-2 text-sm bg-blue-500 text-white rounded-xl hover:bg-blue-600"
+            className="px-4 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600"
           >
             Done
           </button>
         </div>
       </div>
 
-      {/* Tips Modal */}
       {showTips && (
         <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-40">
           <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 relative">
@@ -372,7 +345,6 @@ export default function PlanGeneratorPage() {
         </div>
       )}
 
-      {/* Clear Confirmation Modal */}
       {showClearConfirm && (
         <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-40">
           <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 relative">
@@ -386,7 +358,7 @@ export default function PlanGeneratorPage() {
               Confirm Clear All?
             </h3>
             <p className="text-sm text-gray-600 mb-6">
-              This will remove all activities from the schedule for this day.
+              This will remove all activities from your calendar.
             </p>
             <div className="flex gap-3">
               <button

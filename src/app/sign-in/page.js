@@ -88,7 +88,7 @@ export default function LoginPage() {
         <div className="flex justify-center mb-6">
           <div className="relative h-20 w-40">
             <Image
-              src="/google-logo.png"
+              src="/logo.png"
               alt="Logo"
               fill
               className="object-contain"

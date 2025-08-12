@@ -251,21 +251,18 @@ export default function DashboardPage() {
     },
   ];
 
-  const heroSummary =
-    (cityData && cityData.summary) ||
-    `Discover ${decodedCity}'s unique blend of neighborhoods, landmarks, and local flavor.`;
+  const handleGoToPlan = () => {
+    const start = localStorage.getItem('travelogStartDate');
+    const end = localStorage.getItem('travelogEndDate');
 
-  const weatherTemp =
-    typeof weather?.tempF === 'number'
-      ? `${Math.round(weather.tempF)}°F`
-      : typeof weather?.tempC === 'number'
-        ? `${Math.round(weather.tempC)}°C`
-        : '—';
-
-  const showCityError = !cityLoading && cityError;
-  const showWeatherError = !weatherLoading && weatherError;
-
-  const heroSrc = cityData?.image || REMOTE_FALLBACK;
+    if (start && end) {
+      router.push(
+        `/dashboard/${encodeURIComponent(destination)}/plan?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
+      );
+    } else {
+      alert('Missing trip data!');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#fefaf6] via-[#A2DBFA]/10 to-[#BC8CF2]/5">
@@ -396,7 +393,7 @@ export default function DashboardPage() {
       {/* CTA */}
       <div className="px-6 mb-8">
         <button
-          onClick={() => router.push(`/dashboard/${citySlug}/plan`)}
+          onClick={handleGoToPlan}
           className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
         >
           Create My Trip Plan
