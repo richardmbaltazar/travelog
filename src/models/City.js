@@ -15,6 +15,15 @@ const CitySchema = new mongoose.Schema({
   summary: String,
   image: String,
   transportation: String,
+  comments: [
+    {
+      content: String,
+      stars: Number,
+      user: String,
+      postTime: Date,
+      editTime: Date,
+    },
+  ],
 });
 
 export default mongoose.models.City || mongoose.model('City', CitySchema);

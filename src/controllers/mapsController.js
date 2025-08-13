@@ -61,6 +61,7 @@ export async function getCachedPlaceDetails(placeId) {
       place: result,
     });
     await place.save();
+    return place;
   } else {
     result = cacheResult.place;
   }
@@ -74,6 +75,18 @@ export async function getCachedPlaceDetails(placeId) {
       { placeId: placeId, place: result, last_updated: Date.now() }
     );
   }
+  const updatedCacheResult = await GoogleMapsPlace.findOne({
+    placeId: placeId,
+  });
+  return updatedCacheResult;
+}
 
+export async function getMultiplePlaceDetails(places) {
+  const result = [];
+  for (const place of places) {
+    const curr = await getCachedPlaceDetails(place.id);
+
+    result.push(curr);
+  }
   return result;
 }
