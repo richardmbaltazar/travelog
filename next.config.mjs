@@ -1,7 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ['upload.wikimedia.org', 'lh3.googleusercontent.com'],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'upload.wikimedia.org', pathname: '/**' },
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com', pathname: '/**' },
+      { protocol: 'https', hostname: 'places.googleapis.com', pathname: '/**' },
+      { protocol: 'https', hostname: 'flagcdn.com', pathname: '/**' }
+    ],
     dangerouslyAllowSVG: true,
   },
 };
