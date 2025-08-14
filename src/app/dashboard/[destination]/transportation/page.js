@@ -1,8 +1,18 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  X, MapPin, Star, Clock, DollarSign, ExternalLink, Navigation,
-  Train, Bus, Plane, Globe, ChevronRight,
+  X,
+  MapPin,
+  Star,
+  Clock,
+  DollarSign,
+  ExternalLink,
+  Navigation,
+  Train,
+  Bus,
+  Plane,
+  Globe,
+  ChevronRight,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -11,20 +21,32 @@ const API_BASE = '/api/maps/activities';
 // ————— utils —————
 const safeDecode = (s = '') => {
   try {
-    let prev = String(s), cur = decodeURIComponent(prev);
-    while (cur !== prev) { prev = cur; cur = decodeURIComponent(prev); }
+    let prev = String(s),
+      cur = decodeURIComponent(prev);
+    while (cur !== prev) {
+      prev = cur;
+      cur = decodeURIComponent(prev);
+    }
     return cur;
-  } catch { return String(s); }
+  } catch {
+    return String(s);
+  }
 };
 
 const toDollar = (level) => {
   switch (String(level || '').toUpperCase()) {
-    case 'PRICE_LEVEL_FREE': return 'Free';
-    case 'PRICE_LEVEL_INEXPENSIVE': return '$';
-    case 'PRICE_LEVEL_MODERATE': return '$$';
-    case 'PRICE_LEVEL_EXPENSIVE': return '$$$';
-    case 'PRICE_LEVEL_VERY_EXPENSIVE': return '$$$$';
-    default: return '';
+    case 'PRICE_LEVEL_FREE':
+      return 'Free';
+    case 'PRICE_LEVEL_INEXPENSIVE':
+      return '$';
+    case 'PRICE_LEVEL_MODERATE':
+      return '$$';
+    case 'PRICE_LEVEL_EXPENSIVE':
+      return '$$$';
+    case 'PRICE_LEVEL_VERY_EXPENSIVE':
+      return '$$$$';
+    default:
+      return '';
   }
 };
 
@@ -32,29 +54,40 @@ const guessType = (name = '', address = '') => {
   const s = `${name} ${address}`;
   if (/\b(airport|shuttle|terminal|airline)s?\b/i.test(s)) return 'airport';
   if (/\b(bus|coach|terminal)\b/i.test(s)) return 'bus';
-  if (/\b(train|rail|metro|subway|trolley|station|transit center)\b/i.test(s)) return 'metro';
+  if (/\b(train|rail|metro|subway|trolley|station|transit center)\b/i.test(s))
+    return 'metro';
   return 'metro';
 };
 
-const iconFor = (type) => (type === 'bus' ? <Bus className="w-5 h-5" />
-  : type === 'airport' ? <Plane className="w-5 h-5" />
-  : <Train className="w-5 h-5" />);
+const iconFor = (type) =>
+  type === 'bus' ? (
+    <Bus className="w-5 h-5" />
+  ) : type === 'airport' ? (
+    <Plane className="w-5 h-5" />
+  ) : (
+    <Train className="w-5 h-5" />
+  );
 
-const colorFor = (type) => (type === 'bus'
-  ? 'bg-green-100 text-green-700 border-green-200'
-  : type === 'airport'
-    ? 'bg-purple-100 text-purple-700 border-purple-200'
-    : 'bg-blue-100 text-blue-700 border-blue-200');
+const colorFor = (type) =>
+  type === 'bus'
+    ? 'bg-green-100 text-green-700 border-green-200'
+    : type === 'airport'
+      ? 'bg-purple-100 text-purple-700 border-purple-200'
+      : 'bg-blue-100 text-blue-700 border-blue-200';
 
 const defaultServices = (t) =>
-  t === 'bus' ? ['Local Routes', 'Regional', 'Express']
-    : t === 'airport' ? ['Airport Shuttle', 'Express', 'Luggage']
-    : ['Subway/Metro', 'Light Rail', 'Express'];
+  t === 'bus'
+    ? ['Local Routes', 'Regional', 'Express']
+    : t === 'airport'
+      ? ['Airport Shuttle', 'Express', 'Luggage']
+      : ['Subway/Metro', 'Light Rail', 'Express'];
 
 const defaultAmenities = (t) =>
-  t === 'bus' ? ['24/7', 'Security', 'Ticket Booth', 'Waiting Area']
-    : t === 'airport' ? ['WiFi', 'A/C', 'Luggage Storage', 'Tracking']
-    : ['WiFi', 'Restrooms', 'Accessibility', 'Parking'];
+  t === 'bus'
+    ? ['24/7', 'Security', 'Ticket Booth', 'Waiting Area']
+    : t === 'airport'
+      ? ['WiFi', 'A/C', 'Luggage Storage', 'Tracking']
+      : ['WiFi', 'Restrooms', 'Accessibility', 'Parking'];
 
 const photoUrl = (city, photoName, maxHeightPx = 800) =>
   `${API_BASE}/${encodeURIComponent(city)}?name=${encodeURIComponent(photoName)}&maxHeightPx=${maxHeightPx}`;
@@ -110,7 +143,10 @@ export default function TransportationPage() {
   const { destination } = useParams();
   const router = useRouter();
   const city = useMemo(
-    () => safeDecode(Array.isArray(destination) ? destination[0] : destination || ''),
+    () =>
+      safeDecode(
+        Array.isArray(destination) ? destination[0] : destination || ''
+      ),
     [destination]
   );
 
@@ -142,13 +178,13 @@ export default function TransportationPage() {
           if (res.status === 404) {
             throw new Error(
               `Activities API route not found at ${API_BASE}/[city]. ` +
-              `Make sure you have src/app${API_BASE}/[city]/route.(js|ts)`
+                `Make sure you have src/app${API_BASE}/[city]/route.(js|ts)`
             );
           }
           const ctype = res.headers.get('content-type') || '';
           const msg = ctype.includes('application/json')
             ? (await res.json())?.message
-            : (await res.text());
+            : await res.text();
           throw new Error(msg || `Request failed (${res.status})`);
         }
 
@@ -158,14 +194,15 @@ export default function TransportationPage() {
         const rawPlaces = uniqPlaces(extractPlaces(data));
 
         // If the API returns mixed activity types, filter here just in case
-        const places = rawPlaces.filter(p => {
+        const places = rawPlaces.filter((p) => {
           const t = (p?.activityType || p?.type || '').toString().toLowerCase();
           // include if explicitly transportation OR if missing the field (assume our endpoint already filtered)
           return !t || t.includes('transportation');
         });
 
         const mapped = places.map((p, i) => {
-          const name = p?.displayName?.text || p?.displayName || p?.name || 'Transit';
+          const name =
+            p?.displayName?.text || p?.displayName || p?.name || 'Transit';
           const address = p?.formattedAddress || p?.address || '';
           const rating = p?.rating ?? null;
           const reviews = p?.userRatingCount || p?.reviews || 0;
@@ -182,13 +219,24 @@ export default function TransportationPage() {
             reviews,
             cost: price || '$',
             type,
-            hours: p?.regularOpeningHours?.openNow != null
-              ? (p.regularOpeningHours.openNow ? 'Open now' : 'Closed now')
-              : (p?.openNow != null ? (p.openNow ? 'Open now' : 'Closed now') : 'Hours vary'),
+            hours:
+              p?.regularOpeningHours?.openNow != null
+                ? p.regularOpeningHours.openNow
+                  ? 'Open now'
+                  : 'Closed now'
+                : p?.openNow != null
+                  ? p.openNow
+                    ? 'Open now'
+                    : 'Closed now'
+                  : 'Hours vary',
             services: defaultServices(type),
             amenities: defaultAmenities(type),
             mapUrl: p?.googleMapsUri || p?.mapUri || gmapsLink(name, address),
-            websiteUrl: p?.websiteUri || p?.website || p?.googleMapsUri || gmapsLink(name, address),
+            websiteUrl:
+              p?.websiteUri ||
+              p?.website ||
+              p?.googleMapsUri ||
+              gmapsLink(name, address),
             img,
           };
         });
@@ -201,7 +249,9 @@ export default function TransportationPage() {
       }
     })();
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [city]);
 
   return (
@@ -209,7 +259,9 @@ export default function TransportationPage() {
       {/* Header */}
       <div className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">Transit Information</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Transit Information
+          </h1>
           <button
             onClick={() => router.back()}
             className="flex items-center space-x-2 px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors duration-200"
@@ -225,7 +277,10 @@ export default function TransportationPage() {
         {loading && (
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="animate-pulse bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <div
+                key={i}
+                className="animate-pulse bg-white rounded-2xl shadow-sm border border-gray-100 p-6"
+              >
                 <div className="h-4 w-40 bg-gray-200 rounded mb-3" />
                 <div className="h-3 w-64 bg-gray-200 rounded mb-4" />
                 <div className="h-24 w-full bg-gray-100 rounded" />
@@ -242,7 +297,8 @@ export default function TransportationPage() {
 
         {!loading && !err && items.length === 0 && (
           <div className="p-6 bg-white rounded-2xl border border-gray-100 text-gray-600">
-            No transit results for <span className="font-semibold">{city}</span> yet.
+            No transit results for <span className="font-semibold">{city}</span>{' '}
+            yet.
           </div>
         )}
 
@@ -258,7 +314,9 @@ export default function TransportationPage() {
                     src={station.img}
                     alt={station.name}
                     className="w-full h-48 object-cover"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
                 )}
 
@@ -266,11 +324,15 @@ export default function TransportationPage() {
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3 mb-2">
-                        <div className={`p-2 rounded-lg border ${colorFor(station.type)}`}>
+                        <div
+                          className={`p-2 rounded-lg border ${colorFor(station.type)}`}
+                        >
                           {iconFor(station.type)}
                         </div>
                         <div>
-                          <h2 className="text-xl font-bold text-gray-900">{station.name}</h2>
+                          <h2 className="text-xl font-bold text-gray-900">
+                            {station.name}
+                          </h2>
                           <div className="flex items-center space-x-1 text-gray-600 mt-1">
                             <MapPin className="w-4 h-4" />
                             <span className="text-sm">{station.address}</span>
@@ -282,8 +344,12 @@ export default function TransportationPage() {
                         {station.rating ? (
                           <div className="flex items-center space-x-1 bg-yellow-50 px-3 py-1 rounded-full">
                             <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                            <span className="font-semibold text-gray-900">{station.rating}</span>
-                            <span className="text-gray-600 text-sm">({station.reviews})</span>
+                            <span className="font-semibold text-gray-900">
+                              {station.rating}
+                            </span>
+                            <span className="text-gray-600 text-sm">
+                              ({station.reviews})
+                            </span>
                           </div>
                         ) : (
                           <div className="flex items-center space-x-1 bg-gray-50 px-3 py-1 rounded-full text-gray-600">
@@ -306,10 +372,15 @@ export default function TransportationPage() {
 
                       <div className="grid md:grid-cols-2 gap-6">
                         <div>
-                          <h3 className="text-sm font-semibold text-gray-900 mb-3">Services</h3>
+                          <h3 className="text-sm font-semibold text-gray-900 mb-3">
+                            Services
+                          </h3>
                           <div className="flex flex-wrap gap-2">
                             {station.services.map((s, idx) => (
-                              <span key={idx} className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-100">
+                              <span
+                                key={idx}
+                                className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-100"
+                              >
                                 {s}
                               </span>
                             ))}
@@ -317,10 +388,15 @@ export default function TransportationPage() {
                         </div>
 
                         <div>
-                          <h3 className="text-sm font-semibold text-gray-900 mb-3">Amenities</h3>
+                          <h3 className="text-sm font-semibold text-gray-900 mb-3">
+                            Amenities
+                          </h3>
                           <div className="flex flex-wrap gap-2">
                             {station.amenities.map((a, idx) => (
-                              <span key={idx} className="px-3 py-1 bg-gray-50 text-gray-700 text-xs font-medium rounded-full border border-gray-200">
+                              <span
+                                key={idx}
+                                className="px-3 py-1 bg-gray-50 text-gray-700 text-xs font-medium rounded-full border border-gray-200"
+                              >
                                 {a}
                               </span>
                             ))}
@@ -361,8 +437,12 @@ export default function TransportationPage() {
         <div className="mt-8 p-6 bg-white rounded-2xl border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-semibold text-gray-900 mb-1">Need More Help?</h3>
-              <p className="text-sm text-gray-600">Get real-time transit updates and route planning.</p>
+              <h3 className="font-semibold text-gray-900 mb-1">
+                Need More Help?
+              </h3>
+              <p className="text-sm text-gray-600">
+                Get real-time transit updates and route planning.
+              </p>
             </div>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`transit in ${city}`)}`}

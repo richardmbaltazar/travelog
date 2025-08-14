@@ -16,14 +16,17 @@ async function getCityInfo(city) {
     data.weather = null;
   }
 
-  const langs = Array.isArray(data.language) ? data.language : (data.language ? [data.language] : []);
+  const langs = Array.isArray(data.language)
+    ? data.language
+    : data.language
+      ? [data.language]
+      : [];
   const phrases = [];
   for (const language of langs) {
     try {
       const curr = await getPhrasesLanguageName(language);
       if (curr) phrases.push(curr);
-    } catch {
-    }
+    } catch {}
   }
   data.languagePhrases = phrases;
 
@@ -45,7 +48,6 @@ export async function getAllDestinationInfo(city) {
     city,
     date: new Date(),
   };
-
 
   return { ...template, ...cityInfo, ...countryInfo };
 }

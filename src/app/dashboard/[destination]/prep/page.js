@@ -32,7 +32,10 @@ export default function PrepPage() {
     try {
       let prev = String(s);
       let cur = decodeURIComponent(prev);
-      while (cur !== prev) { prev = cur; cur = decodeURIComponent(prev); }
+      while (cur !== prev) {
+        prev = cur;
+        cur = decodeURIComponent(prev);
+      }
       return cur;
     } catch {
       return String(s);
@@ -57,16 +60,27 @@ export default function PrepPage() {
 
   // helpers
   const isURL = (str = '') => /^https?:\/\/\S+/i.test(str);
-  const getDomain = (url = '') => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
-  const faviconFor = (url = '') => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(getDomain(url))}&sz=64`;
+  const getDomain = (url = '') => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
+  };
+  const faviconFor = (url = '') =>
+    `https://www.google.com/s2/favicons?domain=${encodeURIComponent(getDomain(url))}&sz=64`;
   const stripBold = (txt = '') => String(txt).replace(/\*\*/g, '');
   const autoLinkAndStrip = (line) => {
     const urlRe = /(https?:\/\/[^\s)]+)([)\].,!?;:]*)/gi;
-    const chunks = []; let lastIndex = 0; let m; const s = String(line);
+    const chunks = [];
+    let lastIndex = 0;
+    let m;
+    const s = String(line);
     while ((m = urlRe.exec(s)) !== null) {
       const [full, url, trail = ''] = m;
       const before = s.slice(lastIndex, m.index);
-      if (before) chunks.push(<span key={`b-${m.index}`}>{stripBold(before)}</span>);
+      if (before)
+        chunks.push(<span key={`b-${m.index}`}>{stripBold(before)}</span>);
       chunks.push(
         <a
           key={`u-${m.index}`}
@@ -89,11 +103,29 @@ export default function PrepPage() {
   // simple symbol fallback by ISO code
   const symbolFor = (code = '') => {
     const map = {
-      USD: '$', EUR: '€', GBP: '£', JPY: '¥', THB: '฿',
-      CAD: 'C$', AUD: 'A$', MXN: 'MX$', KRW: '₩', INR: '₹',
-      AED: 'د.إ', TRY: '₺', MYR: 'RM', SGD: 'S$', CNY: '¥',
-      HKD: 'HK$', TWD: 'NT$', CZK: 'Kč', HUF: 'Ft', ZAR: 'R',
-      SAR: '﷼', PEN: 'S/', VND: '₫'
+      USD: '$',
+      EUR: '€',
+      GBP: '£',
+      JPY: '¥',
+      THB: '฿',
+      CAD: 'C$',
+      AUD: 'A$',
+      MXN: 'MX$',
+      KRW: '₩',
+      INR: '₹',
+      AED: 'د.إ',
+      TRY: '₺',
+      MYR: 'RM',
+      SGD: 'S$',
+      CNY: '¥',
+      HKD: 'HK$',
+      TWD: 'NT$',
+      CZK: 'Kč',
+      HUF: 'Ft',
+      ZAR: 'R',
+      SAR: '﷼',
+      PEN: 'S/',
+      VND: '₫',
     };
     return map[String(code).toUpperCase()] || '';
   };
@@ -103,10 +135,13 @@ export default function PrepPage() {
   // emoji 🇺🇸 -> "US"
   const iso2FromEmoji = (emoji = '') => {
     if (!emoji) return null;
-    const cps = Array.from(emoji, ch => ch.codePointAt(0) || 0);
+    const cps = Array.from(emoji, (ch) => ch.codePointAt(0) || 0);
     if (cps.length < 2) return null;
     const A = 0x1f1e6; // 'A'
-    const code = cps.slice(0, 2).map(cp => String.fromCharCode(cp - A + 65)).join('');
+    const code = cps
+      .slice(0, 2)
+      .map((cp) => String.fromCharCode(cp - A + 65))
+      .join('');
     return /^[A-Z]{2}$/.test(code) ? code : null;
   };
 
@@ -115,7 +150,9 @@ export default function PrepPage() {
     const code = String(iso2).toUpperCase();
     if (!/^[A-Z]{2}$/.test(code)) return '';
     const A = 0x1f1e6; // 'A'
-    return String.fromCodePoint(...[...code].map(ch => A + (ch.charCodeAt(0) - 65)));
+    return String.fromCodePoint(
+      ...[...code].map((ch) => A + (ch.charCodeAt(0) - 65))
+    );
   };
 
   // Country-name → ISO2 (covers your city list)
@@ -197,7 +234,11 @@ export default function PrepPage() {
             validityNeeded: '',
             notes: '',
             lines: Array.isArray(doc.description) ? doc.description : [],
-            icon: looksLikeUrl ? <Globe className="w-5 h-5" /> : <FileText className="w-5 h-5" />,
+            icon: looksLikeUrl ? (
+              <Globe className="w-5 h-5" />
+            ) : (
+              <FileText className="w-5 h-5" />
+            ),
             color: 'bg-[#fa6e50]',
           });
         });
@@ -221,7 +262,9 @@ export default function PrepPage() {
         if (em) {
           const lines = [];
           const pushIf = (label, arr) => {
-            (Array.isArray(arr) ? arr : []).filter(Boolean).forEach((n) => lines.push(`${label}: ${n}`));
+            (Array.isArray(arr) ? arr : [])
+              .filter(Boolean)
+              .forEach((n) => lines.push(`${label}: ${n}`));
           };
           pushIf('Dispatch', em.dispatch?.all);
           pushIf('Police', em.police?.all);
@@ -248,7 +291,8 @@ export default function PrepPage() {
           required: false,
           status: 'recommended',
           validityNeeded: 'Stay vigilant',
-          notes: 'Beware of fake tickets, overcharging, and street distractions',
+          notes:
+            'Beware of fake tickets, overcharging, and street distractions',
           icon: <ShieldCheck className="w-5 h-5" />,
           color: 'bg-[#3ca1da]',
         });
@@ -287,8 +331,8 @@ export default function PrepPage() {
           city: data.city || cityDecoded,
           currency: currencyCode,
           currencySymbol,
-          flag: flagEmoji,       // keep emoji fallback
-          countryCode: iso2,     // normalized ISO2 if known
+          flag: flagEmoji, // keep emoji fallback
+          countryCode: iso2, // normalized ISO2 if known
         });
 
         setCurrencyInfo({
@@ -306,22 +350,31 @@ export default function PrepPage() {
       }
     })();
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [cityDecoded]);
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'required': return 'text-red-600 bg-red-50';
-      case 'recommended': return 'text-amber-600 bg-amber-50';
-      case 'not_required': return 'text-green-600 bg-green-50';
-      default: return 'text-gray-600 bg-gray-50';
+      case 'required':
+        return 'text-red-600 bg-red-50';
+      case 'recommended':
+        return 'text-amber-600 bg-amber-50';
+      case 'not_required':
+        return 'text-green-600 bg-green-50';
+      default:
+        return 'text-gray-600 bg-gray-50';
     }
   };
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'required': return <AlertTriangle className="w-4 h-4" />;
-      case 'not_required': return <CheckCircle className="w-4 h-4" />;
-      default: return <Info className="w-4 h-4" />;
+      case 'required':
+        return <AlertTriangle className="w-4 h-4" />;
+      case 'not_required':
+        return <CheckCircle className="w-4 h-4" />;
+      default:
+        return <Info className="w-4 h-4" />;
     }
   };
 
@@ -384,7 +437,9 @@ export default function PrepPage() {
           <button
             onClick={() => setActiveTab('documents')}
             className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              activeTab === 'documents' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+              activeTab === 'documents'
+                ? 'bg-white text-blue-600 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             <FileText className="w-4 h-4 inline mr-2" />
@@ -393,7 +448,9 @@ export default function PrepPage() {
           <button
             onClick={() => setActiveTab('currency')}
             className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              activeTab === 'currency' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+              activeTab === 'currency'
+                ? 'bg-white text-blue-600 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             <CreditCard className="w-4 h-4 inline mr-2" />
@@ -405,7 +462,10 @@ export default function PrepPage() {
         {activeTab === 'documents' ? (
           <div className="space-y-4">
             {documents.map((doc, i) => (
-              <div key={i} className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow">
+              <div
+                key={i}
+                className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow"
+              >
                 <div className="flex space-x-3 items-start">
                   <div className="text-gray-600 mt-1">{doc.icon}</div>
                   <div className="flex-1 min-w-0">
@@ -413,17 +473,27 @@ export default function PrepPage() {
                       <div className="flex items-center gap-2 min-w-0">
                         {doc.url ? (
                           <>
-                            <img src={faviconFor(doc.url)} alt="" className="h-4 w-4 rounded-sm ring-1 ring-gray-200" />
-                            <span className="text-sm font-semibold text-gray-900 truncate">{stripBold(doc.type)}</span>
+                            <img
+                              src={faviconFor(doc.url)}
+                              alt=""
+                              className="h-4 w-4 rounded-sm ring-1 ring-gray-200"
+                            />
+                            <span className="text-sm font-semibold text-gray-900 truncate">
+                              {stripBold(doc.type)}
+                            </span>
                           </>
                         ) : (
-                          <h4 className="text-sm font-semibold text-gray-900">{stripBold(doc.type)}</h4>
+                          <h4 className="text-sm font-semibold text-gray-900">
+                            {stripBold(doc.type)}
+                          </h4>
                         )}
                         <span
                           className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}
                         >
                           {getStatusIcon(doc.status)}
-                          <span className="ml-1 capitalize">{doc.status.replace('_', ' ')}</span>
+                          <span className="ml-1 capitalize">
+                            {doc.status.replace('_', ' ')}
+                          </span>
                         </span>
                       </div>
                     </div>
@@ -442,28 +512,41 @@ export default function PrepPage() {
 
                     {doc.validityNeeded ? (
                       <p className="text-sm text-gray-600 mb-2">
-                        <strong>Validity:</strong> {stripBold(doc.validityNeeded)}
+                        <strong>Validity:</strong>{' '}
+                        {stripBold(doc.validityNeeded)}
                       </p>
                     ) : null}
 
                     {Array.isArray(doc.lines) && doc.lines.length > 0 ? (
                       <>
                         <ul className="mt-1 space-y-1">
-                          {(expanded[i] ? doc.lines : doc.lines.slice(0, 3)).map((line, j) => (
+                          {(expanded[i]
+                            ? doc.lines
+                            : doc.lines.slice(0, 3)
+                          ).map((line, j) => (
                             <li key={j} className="text-sm text-gray-700 flex">
                               <span className="mt-1 mr-2 inline-block h-1.5 w-1.5 rounded-full bg-gray-400" />
-                              <span className="leading-5">{autoLinkAndStrip(line)}</span>
+                              <span className="leading-5">
+                                {autoLinkAndStrip(line)}
+                              </span>
                             </li>
                           ))}
                         </ul>
                         {doc.lines.length > 3 && (
-                          <button onClick={() => toggleCard(i)} className="mt-2 text-xs font-medium text-blue-600 hover:underline">
-                            {expanded[i] ? 'Show less' : `Show ${doc.lines.length - 3} more`}
+                          <button
+                            onClick={() => toggleCard(i)}
+                            className="mt-2 text-xs font-medium text-blue-600 hover:underline"
+                          >
+                            {expanded[i]
+                              ? 'Show less'
+                              : `Show ${doc.lines.length - 3} more`}
                           </button>
                         )}
                       </>
                     ) : doc.notes ? (
-                      <p className="text-sm text-gray-500">{stripBold(doc.notes)}</p>
+                      <p className="text-sm text-gray-500">
+                        {stripBold(doc.notes)}
+                      </p>
                     ) : null}
                   </div>
                 </div>
@@ -483,7 +566,10 @@ export default function PrepPage() {
             </div>
 
             <div>
-              <button onClick={() => setShowExchangeCalc(!showExchangeCalc)} className="text-blue-600 hover:underline text-sm">
+              <button
+                onClick={() => setShowExchangeCalc(!showExchangeCalc)}
+                className="text-blue-600 hover:underline text-sm"
+              >
                 {showExchangeCalc ? 'Hide' : 'Show'} Calculator
               </button>
               {showExchangeCalc && (
@@ -496,23 +582,35 @@ export default function PrepPage() {
                   />
                   <span>=</span>
                   <span className="text-blue-600 font-semibold">
-                    {formatCurrency((Number(amount) || 0) * (currencyInfo?.exchangeRate || 1), destinationData.currency)}
+                    {formatCurrency(
+                      (Number(amount) || 0) * (currencyInfo?.exchangeRate || 1),
+                      destinationData.currency
+                    )}
                   </span>
                 </div>
               )}
             </div>
 
             <div>
-              <h4 className="font-semibold text-gray-800 mb-2">Payment Methods</h4>
+              <h4 className="font-semibold text-gray-800 mb-2">
+                Payment Methods
+              </h4>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {currencyInfo &&
-                  Object.entries(currencyInfo.paymentMethods).map(([method, { accepted, icon }]) => (
-                    <div key={method} className="border border-gray-200 rounded-lg p-4 text-center">
-                      <div className="flex justify-center mb-2 text-gray-700">{icon}</div>
-                      <div className="font-medium capitalize">{method}</div>
-                      <div className="text-sm text-gray-500">{accepted}</div>
-                    </div>
-                  ))}
+                  Object.entries(currencyInfo.paymentMethods).map(
+                    ([method, { accepted, icon }]) => (
+                      <div
+                        key={method}
+                        className="border border-gray-200 rounded-lg p-4 text-center"
+                      >
+                        <div className="flex justify-center mb-2 text-gray-700">
+                          {icon}
+                        </div>
+                        <div className="font-medium capitalize">{method}</div>
+                        <div className="text-sm text-gray-500">{accepted}</div>
+                      </div>
+                    )
+                  )}
               </div>
             </div>
           </div>

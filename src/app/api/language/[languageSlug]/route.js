@@ -5,7 +5,7 @@ import { getPhrasesLanguageName } from '@/controllers/languagePhraseController';
 // returns language phrases
 // ex. /language/fr
 export async function GET(_req, { params }) {
-  const raw = typeof params?.then === 'function' ? await params : (params || {});
+  const raw = typeof params?.then === 'function' ? await params : params || {};
   const languageSlug = raw.languageSlug;
 
   try {

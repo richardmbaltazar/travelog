@@ -40,7 +40,9 @@ export async function getPhrasesLanguageName(language) {
   if (doc) return doc;
 
   const rx = new RegExp(`^${language.split(/\s+/)[0]}`, 'i');
-  doc = await LanguagePhrase.findOne({ $or: [{ language: rx }, { slug: rx }] }).lean();
+  doc = await LanguagePhrase.findOne({
+    $or: [{ language: rx }, { slug: rx }],
+  }).lean();
 
   return doc || null;
 }

@@ -34,13 +34,18 @@ export async function callSearchText(input) {
 
   if (!response.ok) {
     const body = await response.text().catch(() => '');
-    throw new Error(`Google Places API error: ${response.status} ${response.statusText} — ${body}`);
+    throw new Error(
+      `Google Places API error: ${response.status} ${response.statusText} — ${body}`
+    );
   }
   return response.json();
 }
 
 /* ----------------------- Search Text (ALL pages) ----------------------- */
-export async function callSearchTextAll(input, { maxPages = 8, delayMs = 1200 } = {}) {
+export async function callSearchTextAll(
+  input,
+  { maxPages = 8, delayMs = 1200 } = {}
+) {
   const base = typeof input === 'string' ? { textQuery: input } : { ...input };
   const all = [];
   let pageToken = null;
@@ -62,7 +67,10 @@ export async function callSearchTextAll(input, { maxPages = 8, delayMs = 1200 } 
   const seen = new Set();
   const deduped = [];
   for (const p of all) {
-    const id = p.id || p.placeId || `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
+    const id =
+      p.id ||
+      p.placeId ||
+      `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
     if (seen.has(id)) continue;
     seen.add(id);
     deduped.push(p);
@@ -98,7 +106,9 @@ export async function getPlaceDetails(placeId) {
   });
 
   if (!response.ok) {
-    throw new Error(`Google Places API error: ${response.status} ${response.statusText}`);
+    throw new Error(
+      `Google Places API error: ${response.status} ${response.statusText}`
+    );
   }
 
   return response.json();
@@ -108,7 +118,8 @@ export async function getPlaceDetails(placeId) {
 export async function getCachedPlaceDetails(placeId) {
   await connectDB();
 
-  const extractPlace = (docOrObj) => (docOrObj?.place ? docOrObj.place : docOrObj);
+  const extractPlace = (docOrObj) =>
+    docOrObj?.place ? docOrObj.place : docOrObj;
 
   const fetchAndCache = async () => {
     const fresh = await getPlaceDetails(placeId);
@@ -149,18 +160,21 @@ export async function getCachedPlaceDetails(placeId) {
  * Given an array of search results (each with .id or .placeId),
  * returns an array of detailed "place" objects (plain JSON).
  */
-export async function getMultiplePlaceDetails(places, { concurrency = 6 } = {}) {
+export async function getMultiplePlaceDetails(
+  places,
+  { concurrency = 6 } = {}
+) {
   await connectDB();
 
-  const ids = (places || [])
-    .map((p) => p?.id || p?.placeId)
-    .filter(Boolean);
+  const ids = (places || []).map((p) => p?.id || p?.placeId).filter(Boolean);
 
   const out = [];
   // Simple concurrency limiter
   for (let i = 0; i < ids.length; i += concurrency) {
     const slice = ids.slice(i, i + concurrency);
-    const batch = await Promise.all(slice.map((id) => getCachedPlaceDetails(id).catch(() => null)));
+    const batch = await Promise.all(
+      slice.map((id) => getCachedPlaceDetails(id).catch(() => null))
+    );
     out.push(...batch.filter(Boolean));
   }
   return out;

@@ -62,7 +62,8 @@ const googlePriceToDollar = (v) => {
     if (s.includes('VERY') && s.includes('EXPENSIVE')) return '$$$$';
     if (s.includes('EXPENSIVE')) return '$$$';
     if (s.includes('MODERATE')) return '$$';
-    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE')) return '$';
+    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE'))
+      return '$';
     return null;
   }
   if (typeof v === 'number') {
@@ -116,15 +117,18 @@ export default function FoodFilterApp() {
   const { destination } = useParams();
 
   // city + slug
-  const raw = Array.isArray(destination) ? destination[0] : destination ?? '';
+  const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = useMemo(() => safeDecodeSlug(raw), [raw]);
-  const citySlug = useMemo(() => encodeURIComponent(cityDecoded), [cityDecoded]);
+  const citySlug = useMemo(
+    () => encodeURIComponent(cityDecoded),
+    [cityDecoded]
+  );
 
   // Filters (multi-select)
   const [filters, setFilters] = useState({
-    price: [],       // '$', '$$', '$$$', '$$$$'
-    distance: [],    // ['< 5mi', '< 10mi', ...]
-    rating: [],      // [5,4,3,2,1]
+    price: [], // '$', '$$', '$$$', '$$$$'
+    distance: [], // ['< 5mi', '< 10mi', ...]
+    rating: [], // [5,4,3,2,1]
     dietRestriction: '',
   });
   const [searchTerm, setSearchTerm] = useState('');
@@ -164,7 +168,9 @@ export default function FoodFilterApp() {
       );
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        throw new Error(j?.message || `Activities request failed (${res.status})`);
+        throw new Error(
+          j?.message || `Activities request failed (${res.status})`
+        );
       }
       const data = await res.json();
       const places = Array.isArray(data?.places) ? data.places : [];
@@ -176,7 +182,9 @@ export default function FoodFilterApp() {
       setLoading(true);
       setErr('');
 
-      const selectedLevels = filters.price.map((d) => PRICE_TO_LEVEL[d]).filter(Boolean);
+      const selectedLevels = filters.price
+        .map((d) => PRICE_TO_LEVEL[d])
+        .filter(Boolean);
 
       try {
         const batches = await Promise.all(
@@ -192,13 +200,16 @@ export default function FoodFilterApp() {
 
           for (const p of batch.places) {
             const id =
-              p.placeId || p.id ||
+              p.placeId ||
+              p.id ||
               `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
 
             const existing = byId.get(id);
 
             const photoRef = p?.photos?.[0]?.name || null;
-            const initialImage = photoRef ? buildPhotoUrl(cityDecoded, photoRef) : FALLBACK_IMG;
+            const initialImage = photoRef
+              ? buildPhotoUrl(cityDecoded, photoRef)
+              : FALLBACK_IMG;
 
             const next = {
               id,
@@ -206,12 +217,28 @@ export default function FoodFilterApp() {
               name: p.displayName?.text || p.name || 'Unknown',
               address: p.formattedAddress || p.vicinity || '',
               image: existing?.image || initialImage,
-              rating: typeof p.rating === 'number' ? p.rating : existing?.rating ?? null,
-              priceTag: googlePriceToDollar(p.priceLevel) ?? existing?.priceTag ?? derivedPriceTag,
+              rating:
+                typeof p.rating === 'number'
+                  ? p.rating
+                  : (existing?.rating ?? null),
+              priceTag:
+                googlePriceToDollar(p.priceLevel) ??
+                existing?.priceTag ??
+                derivedPriceTag,
               distanceMiles:
-                typeof p.distanceMeters === 'number' ? metersToMiles(p.distanceMeters) : existing?.distanceMiles ?? null,
-              lat: p.location?.latLng?.latitude ?? p.location?.latitude ?? existing?.lat ?? null,
-              lng: p.location?.latLng?.longitude ?? p.location?.longitude ?? existing?.lng ?? null,
+                typeof p.distanceMeters === 'number'
+                  ? metersToMiles(p.distanceMeters)
+                  : (existing?.distanceMiles ?? null),
+              lat:
+                p.location?.latLng?.latitude ??
+                p.location?.latitude ??
+                existing?.lat ??
+                null,
+              lng:
+                p.location?.latLng?.longitude ??
+                p.location?.longitude ??
+                existing?.lng ??
+                null,
               _noDetails: existing?._noDetails || false,
               _detailsError: existing?._detailsError || false,
               _noPhoto: existing?._noPhoto || false,
@@ -233,12 +260,15 @@ export default function FoodFilterApp() {
     }
 
     load();
-    return () => { abort = true; };
+    return () => {
+      abort = true;
+    };
   }, [cityDecoded, JSON.stringify(filters.price)]);
 
   // ---------- Hydrate images/price/rating WHEN NEEDED, not only when length changes ----------
   const eqItem = (a, b) =>
-    a && b &&
+    a &&
+    b &&
     a.id === b.id &&
     a.placeId === b.placeId &&
     a.image === b.image &&
@@ -254,9 +284,13 @@ export default function FoodFilterApp() {
     let abort = false;
 
     const needsHydration = items.some((it) => {
-      const imageMissing = (!it.image || it.image === FALLBACK_IMG) && !it._noPhoto;
+      const imageMissing =
+        (!it.image || it.image === FALLBACK_IMG) && !it._noPhoto;
       const metaMissing =
-        it.priceTag == null || typeof it.rating !== 'number' || !it.lat || !it.lng;
+        it.priceTag == null ||
+        typeof it.rating !== 'number' ||
+        !it.lat ||
+        !it.lng;
       return imageMissing || metaMissing;
     });
 
@@ -276,18 +310,31 @@ export default function FoodFilterApp() {
 
           const readFromPlace = (place) => {
             const photoRef = place?.photos?.[0]?.name || null;
-            const photoUrl = needImage && photoRef
-              ? buildPhotoUrl(cityDecoded, photoRef)
-              : it.image;
+            const photoUrl =
+              needImage && photoRef
+                ? buildPhotoUrl(cityDecoded, photoRef)
+                : it.image;
 
             return {
               ...it,
-              image: photoRef ? photoUrl : (it.image || FALLBACK_IMG),
-              _noPhoto: photoRef ? false : (it._noPhoto || true),
-              rating: typeof place?.rating === 'number' ? place.rating : it.rating ?? null,
-              priceTag: googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? null,
-              lat: place?.location?.latitude ?? place?.location?.lat ?? it.lat ?? null,
-              lng: place?.location?.longitude ?? place?.location?.lng ?? it.lng ?? null,
+              image: photoRef ? photoUrl : it.image || FALLBACK_IMG,
+              _noPhoto: photoRef ? false : it._noPhoto || true,
+              rating:
+                typeof place?.rating === 'number'
+                  ? place.rating
+                  : (it.rating ?? null),
+              priceTag:
+                googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? null,
+              lat:
+                place?.location?.latitude ??
+                place?.location?.lat ??
+                it.lat ??
+                null,
+              lng:
+                place?.location?.longitude ??
+                place?.location?.lng ??
+                it.lng ??
+                null,
             };
           };
 
@@ -298,8 +345,12 @@ export default function FoodFilterApp() {
           if (cached) return readFromPlace(cached);
 
           try {
-            const res = await fetch(`/api/maps/place/${encodeURIComponent(detailsId)}`, { cache: 'no-store' });
-            if (!res.ok) throw new Error(`Place details failed (${res.status})`);
+            const res = await fetch(
+              `/api/maps/place/${encodeURIComponent(detailsId)}`,
+              { cache: 'no-store' }
+            );
+            if (!res.ok)
+              throw new Error(`Place details failed (${res.status})`);
             const j = await res.json();
             const place = j?.place || j;
             writeCache(ck, place);
@@ -310,7 +361,6 @@ export default function FoodFilterApp() {
         })
       );
     }
-
 
     (async () => {
       const batches = chunk(items, 6);
@@ -334,11 +384,20 @@ export default function FoodFilterApp() {
       const coords = updated.filter((u) => u.lat && u.lng);
       if (coords.length) {
         const avg = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
-        const center = { lat: avg(coords.map((c) => c.lat)), lng: avg(coords.map((c) => c.lng)) };
+        const center = {
+          lat: avg(coords.map((c) => c.lat)),
+          lng: avg(coords.map((c) => c.lng)),
+        };
         updated = updated.map((u) =>
           typeof u.distanceMiles === 'number' || !u.lat || !u.lng
             ? u
-            : { ...u, distanceMiles: haversineMiles(center, { lat: u.lat, lng: u.lng }) }
+            : {
+                ...u,
+                distanceMiles: haversineMiles(center, {
+                  lat: u.lat,
+                  lng: u.lng,
+                }),
+              }
         );
       }
 
@@ -351,7 +410,9 @@ export default function FoodFilterApp() {
       hydratingRef.current = false;
     })();
 
-    return () => { abort = true; };
+    return () => {
+      abort = true;
+    };
   }, [items, cityDecoded]);
 
   /* ---------- Client filtering (search + price/rating/distance) ---------- */
@@ -367,12 +428,17 @@ export default function FoodFilterApp() {
     return nums.length ? Math.max(...nums) : null;
   }, [filters.distance]);
 
-  const selectedRatingBuckets = useMemo(() => new Set(filters.rating), [filters.rating]);
+  const selectedRatingBuckets = useMemo(
+    () => new Set(filters.rating),
+    [filters.rating]
+  );
   const priceSelected = useMemo(() => new Set(filters.price), [filters.price]);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
-      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = item.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
 
       // Price: must match one of the selected $ buckets (if any)
       const matchesPrice =
@@ -393,7 +459,13 @@ export default function FoodFilterApp() {
 
       return matchesSearch && matchesPrice && matchesRating && matchesDistance;
     });
-  }, [items, searchTerm, priceSelected, selectedRatingBuckets, maxDistanceSelectedMiles]);
+  }, [
+    items,
+    searchTerm,
+    priceSelected,
+    selectedRatingBuckets,
+    maxDistanceSelectedMiles,
+  ]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -406,7 +478,10 @@ export default function FoodFilterApp() {
                 <Filter className="w-4 h-4 text-blue-600" />
                 <h2 className="text-md font-semibold text-gray-900">Filters</h2>
               </div>
-              <button onClick={clearAllFilters} className="text-xs text-blue-600 hover:text-blue-700 font-medium">
+              <button
+                onClick={clearAllFilters}
+                className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+              >
                 Clear all
               </button>
             </div>
@@ -432,14 +507,19 @@ export default function FoodFilterApp() {
               </h3>
               <div className="space-y-2">
                 {['$', '$$', '$$$', '$$$$'].map((price) => (
-                  <label key={price} className="flex items-center space-x-3 cursor-pointer group">
+                  <label
+                    key={price}
+                    className="flex items-center space-x-3 cursor-pointer group"
+                  >
                     <input
                       type="checkbox"
                       checked={filters.price.includes(price)}
                       onChange={() => handleFilterChange('price', price)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700 group-hover:text-gray-900">{price}</span>
+                    <span className="text-sm text-gray-700 group-hover:text-gray-900">
+                      {price}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -453,14 +533,19 @@ export default function FoodFilterApp() {
               </h3>
               <div className="space-y-2">
                 {['< 5mi', '< 10mi', '< 15mi', '< 20mi'].map((distance) => (
-                  <label key={distance} className="flex items-center space-x-3 cursor-pointer group">
+                  <label
+                    key={distance}
+                    className="flex items-center space-x-3 cursor-pointer group"
+                  >
                     <input
                       type="checkbox"
                       checked={filters.distance.includes(distance)}
                       onChange={() => handleFilterChange('distance', distance)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700 group-hover:text-gray-900">{distance}</span>
+                    <span className="text-sm text-gray-700 group-hover:text-gray-900">
+                      {distance}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -474,7 +559,10 @@ export default function FoodFilterApp() {
               </h3>
               <div className="space-y-2">
                 {[5, 4, 3, 2, 1].map((rating) => (
-                  <label key={rating} className="flex items-center space-x-3 cursor-pointer group">
+                  <label
+                    key={rating}
+                    className="flex items-center space-x-3 cursor-pointer group"
+                  >
                     <input
                       type="checkbox"
                       checked={filters.rating.includes(rating)}
@@ -483,7 +571,10 @@ export default function FoodFilterApp() {
                     />
                     <div className="flex items-center space-x-1">
                       {[...Array(rating)].map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                        <Star
+                          key={i}
+                          className="w-3 h-3 fill-yellow-400 text-yellow-400"
+                        />
                       ))}
                     </div>
                   </label>
@@ -548,7 +639,9 @@ export default function FoodFilterApp() {
                     </div>
                     <div className="p-4">
                       <div className="flex items-start justify-between mb-2">
-                        <h3 className="font-semibold text-gray-900 flex-1">{item.name}</h3>
+                        <h3 className="font-semibold text-gray-900 flex-1">
+                          {item.name}
+                        </h3>
                         {item.priceTag && (
                           <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full ml-2">
                             {item.priceTag}
@@ -559,12 +652,17 @@ export default function FoodFilterApp() {
                         <div className="flex items-center space-x-1">
                           <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                           <span className="text-gray-700 font-medium">
-                            {typeof item.rating === 'number' ? item.rating.toFixed(1) : '—'}
+                            {typeof item.rating === 'number'
+                              ? item.rating.toFixed(1)
+                              : '—'}
                           </span>
                         </div>
                         <div className="flex items-center text-gray-600">
                           <MapPin className="w-3 h-3 mr-1" />
-                          <span className="text-xs truncate max-w-[180px]" title={item.address}>
+                          <span
+                            className="text-xs truncate max-w-[180px]"
+                            title={item.address}
+                          >
                             {item.address || '—'}
                           </span>
                         </div>

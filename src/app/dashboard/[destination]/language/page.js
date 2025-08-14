@@ -7,10 +7,13 @@ import { Montserrat } from 'next/font/google';
 const montserrat = Montserrat({ subsets: ['latin'], weight: ['400', '600'] });
 
 /* ---- helpers ---- */
-const dashKey = (city) => `dashboard:${encodeURIComponent(String(city).toLowerCase())}`;
+const dashKey = (city) =>
+  `dashboard:${encodeURIComponent(String(city).toLowerCase())}`;
 
 const toSlug = (s = '') =>
-  String(s).trim().toLowerCase()
+  String(s)
+    .trim()
+    .toLowerCase()
     .replace(/\((.*?)\)/g, '')
     .replace(/\s+/g, '-')
     .replace(/[^a-z-]/g, '');
@@ -24,14 +27,19 @@ const LANG_ALIASES = {
 };
 const canonLangNameOrSlug = (name = '') => {
   const raw = toSlug(name);
-  return LANG_ALIASES[raw] || (name || 'English');
+  return LANG_ALIASES[raw] || name || 'English';
 };
 
 export default function LanguagePage() {
   const router = useRouter();
   const { destination } = useParams(); // e.g. "San%20Diego"
   const city = useMemo(
-    () => (Array.isArray(destination) ? destination[0] : destination) ? decodeURIComponent(Array.isArray(destination) ? destination[0] : destination) : '',
+    () =>
+      (Array.isArray(destination) ? destination[0] : destination)
+        ? decodeURIComponent(
+            Array.isArray(destination) ? destination[0] : destination
+          )
+        : '',
     [destination]
   );
 
@@ -63,13 +71,17 @@ export default function LanguagePage() {
                 d.officialLanguage ||
                 d.spokenLanguage ||
                 null;
-            } catch { /* ignore parse errors */ }
+            } catch {
+              /* ignore parse errors */
+            }
           }
         }
 
         // Fallback to live dashboard API
         if (!languageName && city) {
-          const r = await fetch(`/api/dashboard/${encodeURIComponent(city)}`, { cache: 'no-store' });
+          const r = await fetch(`/api/dashboard/${encodeURIComponent(city)}`, {
+            cache: 'no-store',
+          });
           if (r.ok) {
             const j = await r.json();
             languageName =
@@ -89,7 +101,9 @@ export default function LanguagePage() {
     }
 
     resolveLanguage();
-    return () => { abort = true; };
+    return () => {
+      abort = true;
+    };
   }, [city]);
 
   /* Fetch phrases using resolved language key */
@@ -105,7 +119,10 @@ export default function LanguagePage() {
           return;
         }
 
-        const res = await fetch(`/api/language/${encodeURIComponent(langKey)}`, { cache: 'no-store' });
+        const res = await fetch(
+          `/api/language/${encodeURIComponent(langKey)}`,
+          { cache: 'no-store' }
+        );
         if (!res.ok) throw new Error(`Failed to fetch data (${res.status})`);
         const json = await res.json();
         if (!abort) setData(json);
@@ -116,7 +133,9 @@ export default function LanguagePage() {
       }
     })();
 
-    return () => { abort = true; };
+    return () => {
+      abort = true;
+    };
   }, [langKey]);
 
   const renderCategory = (title, arr) => {
@@ -126,7 +145,9 @@ export default function LanguagePage() {
       <div className="mb-4">
         <h3 className="font-semibold mb-1">{title}</h3>
         <ul className="list-disc list-inside text-sm text-gray-800">
-          {phrases.map((p, i) => <li key={i}>{p}</li>)}
+          {phrases.map((p, i) => (
+            <li key={i}>{p}</li>
+          ))}
         </ul>
       </div>
     );
@@ -148,20 +169,26 @@ export default function LanguagePage() {
           ) : error ? (
             <p className="text-sm text-red-500 text-center mt-20">{error}</p>
           ) : !data ? (
-            <p className="text-sm text-center mt-20">Select a language to view phrases.</p>
+            <p className="text-sm text-center mt-20">
+              Select a language to view phrases.
+            </p>
           ) : (
             <>
               <div className="mb-4">
-                <h2 className="text-sm font-bold mb-1">{languageName} Language Guide</h2>
-                <p className="text-xs text-gray-600 mb-2">Useful phrases for your trip.</p>
+                <h2 className="text-sm font-bold mb-1">
+                  {languageName} Language Guide
+                </h2>
+                <p className="text-xs text-gray-600 mb-2">
+                  Useful phrases for your trip.
+                </p>
               </div>
 
-              {renderCategory('Essentials',            phrases.essentials)}
-              {renderCategory('Customs & Etiquette',   phrases.customs)}
-              {renderCategory('Transportation',        phrases.transport)}
-              {renderCategory('Accommodation',         accommodations)}
-              {renderCategory('Dining',                phrases.dining)}
-              {renderCategory('Shopping',              phrases.shopping)}
+              {renderCategory('Essentials', phrases.essentials)}
+              {renderCategory('Customs & Etiquette', phrases.customs)}
+              {renderCategory('Transportation', phrases.transport)}
+              {renderCategory('Accommodation', accommodations)}
+              {renderCategory('Dining', phrases.dining)}
+              {renderCategory('Shopping', phrases.shopping)}
             </>
           )}
         </div>

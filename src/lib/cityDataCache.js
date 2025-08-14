@@ -25,8 +25,7 @@ export function writeDashboardToCache(city, data) {
       lsKey(city),
       JSON.stringify({ fetchedAt: now(), data })
     );
-  } catch {
-  }
+  } catch {}
 }
 
 export function isStale(entry, maxAgeMs = ONE_DAY_MS) {
@@ -34,12 +33,17 @@ export function isStale(entry, maxAgeMs = ONE_DAY_MS) {
   return now() - entry.fetchedAt > maxAgeMs;
 }
 
-export async function getDashboardWithCache(city, { revalidateMs = ONE_DAY_MS } = {}) {
+export async function getDashboardWithCache(
+  city,
+  { revalidateMs = ONE_DAY_MS } = {}
+) {
   const cached = readDashboardFromCache(city);
   if (cached && !isStale(cached, revalidateMs)) {
     return cached.data;
   }
-  const res = await fetch(`/api/dashboard/${encodeURIComponent(city)}`, { cache: 'no-store' });
+  const res = await fetch(`/api/dashboard/${encodeURIComponent(city)}`, {
+    cache: 'no-store',
+  });
   if (!res.ok) {
     if (cached?.data) return cached.data;
     const j = await res.json().catch(() => ({}));

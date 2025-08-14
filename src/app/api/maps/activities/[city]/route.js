@@ -6,26 +6,40 @@ import {
 
 const safeDecode = (s = '') => {
   try {
-    let prev = String(s), cur = decodeURIComponent(prev);
-    while (cur !== prev) { prev = cur; cur = decodeURIComponent(prev); }
+    let prev = String(s),
+      cur = decodeURIComponent(prev);
+    while (cur !== prev) {
+      prev = cur;
+      cur = decodeURIComponent(prev);
+    }
     return cur;
-  } catch { return String(s); }
+  } catch {
+    return String(s);
+  }
 };
 
 const toPriceEnum = (lvl) => {
   switch ((lvl || '').toLowerCase()) {
-    case 'free': return 'PRICE_LEVEL_FREE';
-    case 'inexpensive': return 'PRICE_LEVEL_INEXPENSIVE';
-    case 'moderate': return 'PRICE_LEVEL_MODERATE';
-    case 'expensive': return 'PRICE_LEVEL_EXPENSIVE';
-    case 'very expensive': return 'PRICE_LEVEL_VERY_EXPENSIVE';
-    default: return null;
+    case 'free':
+      return 'PRICE_LEVEL_FREE';
+    case 'inexpensive':
+      return 'PRICE_LEVEL_INEXPENSIVE';
+    case 'moderate':
+      return 'PRICE_LEVEL_MODERATE';
+    case 'expensive':
+      return 'PRICE_LEVEL_EXPENSIVE';
+    case 'very expensive':
+      return 'PRICE_LEVEL_VERY_EXPENSIVE';
+    default:
+      return null;
   }
 };
 
 export async function GET(request, ctx) {
   const rawParams =
-    typeof ctx?.params?.then === 'function' ? await ctx.params : (ctx?.params || {});
+    typeof ctx?.params?.then === 'function'
+      ? await ctx.params
+      : ctx?.params || {};
   const city = safeDecode(rawParams.city || '').trim();
 
   // ---------- PHOTO BRANCH ----------
@@ -41,7 +55,10 @@ export async function GET(request, ctx) {
       process.env.NEXT_PUBLIC_MAPS_API_KEY;
 
     if (!apiKey) {
-      return Response.json({ message: 'Maps API key not configured' }, { status: 500 });
+      return Response.json(
+        { message: 'Maps API key not configured' },
+        { status: 500 }
+      );
     }
 
     const url = `https://places.googleapis.com/v1/${name}/media?maxHeightPx=${maxHeightPx}`;
@@ -74,7 +91,9 @@ export async function GET(request, ctx) {
   // ---------- END PHOTO BRANCH ----------
 
   const priceHeader = request.headers.get('priceLevel') || '';
-  const activityTypeHeader = (request.headers.get('activityType') || 'restaurants').toLowerCase();
+  const activityTypeHeader = (
+    request.headers.get('activityType') || 'restaurants'
+  ).toLowerCase();
   const detailed = request.headers.get('detailed') === 'true';
 
   try {
@@ -88,15 +107,20 @@ export async function GET(request, ctx) {
       activityTypeHeader === 'attractions' ||
       activityTypeHeader === 'points of interest';
 
-    const isRestaurants = activityTypeHeader === 'restaurants' || activityTypeHeader === 'food';
-    const isHotels = activityTypeHeader === 'hotels' || activityTypeHeader === 'lodging';
+    const isRestaurants =
+      activityTypeHeader === 'restaurants' || activityTypeHeader === 'food';
+    const isHotels =
+      activityTypeHeader === 'hotels' || activityTypeHeader === 'lodging';
 
     // Build the text query
     const textQuery = isPlacesQuery
       ? `things to do in ${city}`
       : `${activityTypeHeader} in ${city}`;
 
-    const levels = priceHeader.split(',').map(s => s.trim()).filter(Boolean);
+    const levels = priceHeader
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     const priceEnums = levels.map(toPriceEnum).filter(Boolean);
 
     const basePayload = {
@@ -116,7 +140,10 @@ export async function GET(request, ctx) {
     const rawPlaces = Array.isArray(result?.places) ? result.places : [];
     const byKey = new Map();
     for (const p of rawPlaces) {
-      const key = p.placeId || p.id || `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
+      const key =
+        p.placeId ||
+        p.id ||
+        `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
       if (!byKey.has(key)) byKey.set(key, p);
     }
     const places = Array.from(byKey.values());
@@ -134,6 +161,9 @@ export async function GET(request, ctx) {
       },
     });
   } catch (err) {
-    return Response.json({ message: String(err?.message || err) }, { status: 500 });
+    return Response.json(
+      { message: String(err?.message || err) },
+      { status: 500 }
+    );
   }
 }
