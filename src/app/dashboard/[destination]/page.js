@@ -30,6 +30,9 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+// cached dashboard fetch
+import { getDashboardWithCache } from '@/lib/cityDataCache';
+
 export default function DashboardPage() {
   const router = useRouter();
   const { destination } = useParams();
@@ -42,10 +45,7 @@ export default function DashboardPage() {
   );
 
   // Canonical slug (for URLs only)
-  const citySlug = useMemo(
-    () => encodeURIComponent(decodedCity),
-    [decodedCity]
-  );
+  const citySlug = useMemo(() => encodeURIComponent(decodedCity), [decodedCity]);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
@@ -67,7 +67,7 @@ export default function DashboardPage() {
     if (!authLoading && !user) router.push('/');
   }, [user, authLoading, router]);
 
-  // fetch city
+  // USE CACHED DASHBOARD DATA
   useEffect(() => {
     let abort = false;
     async function loadCity() {
@@ -75,17 +75,9 @@ export default function DashboardPage() {
       setCityLoading(true);
       setCityError(null);
       try {
-        const res = await fetch(
-          `/api/dashboard?city=${encodeURIComponent(decodedCity)}`,
-          { cache: 'no-store' }
-        );
-        if (!res.ok) {
-          const j = await res.json().catch(() => ({}));
-          throw new Error(j?.error || `City request failed (${res.status})`);
-        }
-        const data = await res.json();
-        if (abort) return;
-        setCityData(data);
+        // single call with cache (24h default)
+        const data = await getDashboardWithCache(decodedCity);
+        if (!abort) setCityData(data);
       } catch (e) {
         if (!abort) setCityError(e.message || 'Failed to load city data');
       } finally {
@@ -98,7 +90,7 @@ export default function DashboardPage() {
     };
   }, [decodedCity]);
 
-  // fetch weather
+  // fetch current weather (keep separate)
   useEffect(() => {
     let abort = false;
     async function loadWeather() {
@@ -161,13 +153,8 @@ export default function DashboardPage() {
   });
 
   const WeatherIcon = () => {
-    const label = (
-      weather?.condition ||
-      weather?.description ||
-      ''
-    ).toLowerCase();
-    if (label.includes('rain') || label.includes('drizzle'))
-      return <CloudRain className="w-8 h-8" />;
+    const label = (weather?.condition || weather?.description || '').toLowerCase();
+    if (label.includes('rain') || label.includes('drizzle')) return <CloudRain className="w-8 h-8" />;
     if (label.includes('snow')) return <CloudSnow className="w-8 h-8" />;
     if (label.includes('wind')) return <Wind className="w-8 h-8" />;
     if (label.includes('cloud')) return <Cloud className="w-8 h-8" />;
@@ -192,7 +179,7 @@ export default function DashboardPage() {
     {
       title: 'Food & Dining',
       icon: <Utensils className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#C6F755] to-[#A8D946]',
+      color: 'bg-gradient-to-br from-[#C6F755] to-[#A8D946]', 
       size: 'col-span-1 row-span-3',
       route: `/dashboard/${citySlug}/explore/food`,
     },
@@ -204,6 +191,7 @@ export default function DashboardPage() {
       route: `/dashboard/${citySlug}/map`,
     },
   ];
+
 
   const additionalFeatures = [
     {
@@ -233,31 +221,35 @@ export default function DashboardPage() {
   ];
 
   const reviews = [
-    {
-      id: 1,
-      name: 'Sarah Mitchell',
-      rating: 5,
-      comment:
-        'Absolutely stunning destination! The beaches were pristine and the local culture was fascinating.',
-      date: '2 days ago',
-    },
-    {
-      id: 2,
-      name: 'Mike Chen',
-      rating: 4,
-      comment:
-        'Great food scene and amazing weather. Perfect for a weekend getaway!',
-      date: '1 week ago',
-    },
+    { id: 1, name: 'Sarah Mitchell', rating: 5, comment: 'Absolutely stunning destination! The beaches were pristine and the local culture was fascinating.', date: '2 days ago' },
+    { id: 2, name: 'Mike Chen', rating: 4, comment: 'Great food scene and amazing weather. Perfect for a weekend getaway!', date: '1 week ago' },
   ];
+
+  // Derived display pieces
+  const showCityError = !cityLoading && !!cityError;
+  const showWeatherError = !weatherLoading && !!weatherError;
+
+  const heroSummary =
+    (cityData && cityData.summary) ||
+    `Discover ${decodedCity}'s unique blend of neighborhoods, landmarks, and local flavor.`;
+
+  const heroSrc = cityData?.image || REMOTE_FALLBACK;
+
+  const weatherTemp =
+    typeof weather?.tempF === 'number'
+      ? `${Math.round(weather.tempF)}°F`
+      : typeof weather?.tempC === 'number'
+      ? `${Math.round(weather.tempC)}°C`
+      : '—';
 
   const handleGoToPlan = () => {
     const start = localStorage.getItem('travelogStartDate');
     const end = localStorage.getItem('travelogEndDate');
 
     if (start && end) {
+      // use the canonical slug to avoid double-encoding
       router.push(
-        `/dashboard/${encodeURIComponent(destination)}/plan?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
+        `/dashboard/${citySlug}/plan?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
       );
     } else {
       alert('Missing trip data!');
@@ -302,11 +294,7 @@ export default function DashboardPage() {
               {cityData?.country ? `, ${cityData.country}` : ''}
             </h1>
             <p className="text-white/90 text-sm leading-relaxed">
-              {cityLoading
-                ? 'Loading city overview…'
-                : showCityError
-                  ? 'No summary available.'
-                  : heroSummary}
+              {cityLoading ? 'Loading city overview…' : showCityError ? 'No summary available.' : heroSummary}
             </p>
           </div>
         </div>
@@ -318,23 +306,15 @@ export default function DashboardPage() {
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              {weatherLoading ? (
-                <Sun className="w-8 h-8 animate-pulse" />
-              ) : (
-                <WeatherIcon />
-              )}
+              {weatherLoading ? <Sun className="w-8 h-8 animate-pulse" /> : <WeatherIcon />}
               <div>
-                <p className="text-2xl font-bold">
-                  {weatherLoading ? '—' : weatherTemp}
-                </p>
+                <p className="text-2xl font-bold">{weatherLoading ? '—' : weatherTemp}</p>
                 <p className="text-white/80">
                   {weatherLoading
                     ? 'Fetching weather…'
                     : showWeatherError
-                      ? 'Weather unavailable'
-                      : weather?.description ||
-                        weather?.condition ||
-                        'Current conditions'}
+                    ? 'Weather unavailable'
+                    : weather?.description || weather?.condition || 'Current conditions'}
                 </p>
               </div>
             </div>
@@ -354,9 +334,7 @@ export default function DashboardPage() {
 
       {/* Quick Actions */}
       <div className="px-6 mb-8">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">
-          Explore {decodedCity}
-        </h2>
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Explore {decodedCity}</h2>
         <div className="grid grid-cols-2 gap-4 auto-rows-fr">
           {quickActions.map((action, idx) => (
             <button
@@ -413,23 +391,15 @@ export default function DashboardPage() {
         </div>
         <div className="space-y-4">
           {[...reviews].map((review) => (
-            <div
-              key={review.id}
-              className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
-            >
+            <div key={review.id} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
               <div className="flex items-start space-x-4">
                 <User className="w-6 h-6 text-blue-400 mt-1" />
                 <div className="flex-1">
                   <div className="flex justify-between mb-2">
-                    <h4 className="font-semibold text-gray-900">
-                      {review.name}
-                    </h4>
+                    <h4 className="font-semibold text-gray-900">{review.name}</h4>
                     <div className="flex space-x-1">
                       {[...Array(review.rating)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className="w-4 h-4 text-yellow-400 fill-current"
-                        />
+                        <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
                       ))}
                     </div>
                   </div>
@@ -474,10 +444,7 @@ export default function DashboardPage() {
       </AnimatePresence>
 
       {showEditProfile && (
-        <EditProfileOverlay
-          onClose={() => setShowEditProfile(false)}
-          user={user}
-        />
+        <EditProfileOverlay onClose={() => setShowEditProfile(false)} user={user} />
       )}
     </div>
   );

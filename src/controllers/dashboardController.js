@@ -5,24 +5,34 @@ import City from '@/models/City';
 import Country from '@/models/Country';
 
 async function getCityInfo(city) {
-  const data = await City.findOne({ city: city }).lean();
-  const weather = await getCurrentWeather(city);
-  data.weather = weather;
+  const data = await City.findOne({ city }).lean();
+  if (!data) {
+    throw new Error(`City not found: ${city}`);
+  }
 
+  try {
+    data.weather = await getCurrentWeather(city);
+  } catch {
+    data.weather = null;
+  }
+
+  const langs = Array.isArray(data.language) ? data.language : (data.language ? [data.language] : []);
   const phrases = [];
-
-  for (const language of data.language) {
-    const curr = await getPhrasesLanguageName(language);
-    phrases.push(curr);
+  for (const language of langs) {
+    try {
+      const curr = await getPhrasesLanguageName(language);
+      if (curr) phrases.push(curr);
+    } catch {
+    }
   }
   data.languagePhrases = phrases;
-  console.log(phrases);
+
   return data;
 }
 
 async function getCountryInfo(country) {
-  const data = await Country.findOne({ country: country }).lean();
-  return data;
+  const data = await Country.findOne({ country }).lean();
+  return data || {};
 }
 
 export async function getAllDestinationInfo(city) {
@@ -32,11 +42,10 @@ export async function getAllDestinationInfo(city) {
   const countryInfo = await getCountryInfo(cityInfo.country);
 
   const template = {
-    city: city,
+    city,
     date: new Date(),
   };
 
-  const result = { ...template, ...cityInfo, ...countryInfo };
 
-  return result;
+  return { ...template, ...cityInfo, ...countryInfo };
 }
