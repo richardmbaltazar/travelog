@@ -2,7 +2,7 @@ import {
   getPastTrips,
   putPastTrips,
   patchPastTrip,
-} from '@/controllers/pastTripsController';
+} from '@/controllers/tripsController';
 
 export async function GET(request) {
   const authHeader = request.headers.get('Authorization');

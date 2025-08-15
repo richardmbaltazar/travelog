@@ -1,4 +1,4 @@
-import { admin, verifyUser } from '@/lib/firebase-admin';
+import admin, { verifyUser } from '@/lib/firebase-admin';
 import { connectDB } from '@/lib/mongoose';
 import User from '@/models/User';
 
