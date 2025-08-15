@@ -59,7 +59,7 @@ export default function SearchPage() {
         <div className="w-full max-w-sm rounded-t-[2rem] bg-blue-400 text-white flex items-center justify-between px-4 py-4 relative mt-2">
           <div className="flex items-center gap-3">
             <Image
-              src="/Logo.png"
+              src="/logo.png"
               alt="Travelog Logo"
               width={48}
               height={48}
