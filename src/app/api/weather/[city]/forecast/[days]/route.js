@@ -30,7 +30,7 @@ export async function GET(request, { params }) {
   }
 
   return new Response(JSON.stringify(data), {
-    status: 500,
+    status: 200,
     headers: { 'Content-Type': 'application/json' },
   });
 }
