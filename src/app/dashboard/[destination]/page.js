@@ -16,12 +16,10 @@ import {
   CloudSnow,
   Wind,
   Calendar,
-  Car,
   Utensils,
   Camera,
   Map,
   Building2,
-  FileText,
   Languages,
   Star,
   User,
@@ -33,6 +31,37 @@ import { motion, AnimatePresence } from 'framer-motion';
 // cached dashboard fetch
 import { getDashboardWithCache } from '@/lib/cityDataCache';
 
+// --- Global loader helpers ---
+const brandBlue = '#4EB6E9';
+
+function showGlobalLoader() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('global-loading')) return;
+
+  const el = document.createElement('div');
+  el.id = 'global-loading';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.style.cssText = `
+    position: fixed; inset: 0; z-index: 2147483647;
+    background: rgba(255,255,255,0.9);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+  `;
+  const spinner = document.createElement('div');
+  spinner.style.cssText = `
+    width: 48px; height: 48px; border-radius: 9999px;
+    border: 4px solid ${brandBlue}33; border-top-color: ${brandBlue};
+    animation: global-spin 0.9s linear infinite;
+  `;
+  const style = document.createElement('style');
+  style.innerHTML = `@keyframes global-spin { to { transform: rotate(360deg); } }`;
+  el.appendChild(style);
+  el.appendChild(spinner);
+  document.body.appendChild(el);
+}
+
+// --- Component ---
 export default function DashboardPage() {
   const router = useRouter();
   const { destination } = useParams();
@@ -50,10 +79,11 @@ export default function DashboardPage() {
     [decodedCity]
   );
 
+  // sheet/menu state
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
 
-  // city & weather
+  // city & weather state
   const [cityData, setCityData] = useState(null);
   const [cityLoading, setCityLoading] = useState(true);
   const [cityError, setCityError] = useState(null);
@@ -66,11 +96,27 @@ export default function DashboardPage() {
   const REMOTE_FALLBACK =
     'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
 
+  // Auth gate
   useEffect(() => {
     if (!authLoading && !user) router.push('/');
   }, [user, authLoading, router]);
 
-  // USE CACHED DASHBOARD DATA
+  // Remove global loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
+  // Navigate with loader
+  const navigateWithLoader = (href) => {
+    showGlobalLoader();
+    requestAnimationFrame(() => router.push(href));
+  };
+
+  const truncate = (text, maxLength) =>
+    text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
+
+  // LOAD: City (cached)
   useEffect(() => {
     let abort = false;
     async function loadCity() {
@@ -78,7 +124,6 @@ export default function DashboardPage() {
       setCityLoading(true);
       setCityError(null);
       try {
-        // single call with cache (24h default)
         const data = await getDashboardWithCache(decodedCity);
         if (!abort) setCityData(data);
       } catch (e) {
@@ -93,7 +138,7 @@ export default function DashboardPage() {
     };
   }, [decodedCity]);
 
-  // fetch current weather (keep separate)
+  // LOAD: Weather (live)
   useEffect(() => {
     let abort = false;
     async function loadWeather() {
@@ -148,6 +193,7 @@ export default function DashboardPage() {
     };
   }, [decodedCity]);
 
+  // Derived
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',
@@ -169,61 +215,107 @@ export default function DashboardPage() {
     return <Sun className="w-8 h-8" />;
   };
 
+  const heroSummary =
+    (cityData && cityData.summary) ||
+    `Discover ${decodedCity}'s unique blend of neighborhoods, landmarks, and local flavor.`;
+  const heroSrc = cityData?.image || REMOTE_FALLBACK;
+
+  const weatherTemp =
+    typeof weather?.tempF === 'number'
+      ? `${Math.round(weather.tempF)}°F`
+      : typeof weather?.tempC === 'number'
+        ? `${Math.round(weather.tempC)}°C`
+        : '—';
+
+  // Pastel palette helpers
+  const pastel = {
+    orange: {
+      bg: 'bg-orange-50',
+      border: 'border-orange-200',
+      hoverBg: 'hover:bg-orange-100',
+      hoverBorder: 'hover:border-orange-300',
+      icon: 'text-orange-500',
+    },
+    blue: {
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      hoverBg: 'hover:bg-blue-100',
+      hoverBorder: 'hover:border-blue-300',
+      icon: 'text-blue-500',
+    },
+    green: {
+      bg: 'bg-green-50',
+      border: 'border-green-200',
+      hoverBg: 'hover:bg-green-100',
+      hoverBorder: 'hover:border-green-300',
+      icon: 'text-green-500',
+    },
+    purple: {
+      bg: 'bg-purple-50',
+      border: 'border-purple-200',
+      hoverBg: 'hover:bg-purple-100',
+      hoverBorder: 'hover:border-purple-300',
+      icon: 'text-purple-500',
+    },
+    sky: {
+      bg: 'bg-sky-50',
+      border: 'border-sky-200',
+      hoverBg: 'hover:bg-sky-100',
+      hoverBorder: 'hover:border-sky-300',
+      icon: 'text-sky-500',
+    },
+    lime: {
+      bg: 'bg-lime-50',
+      border: 'border-lime-200',
+      hoverBg: 'hover:bg-lime-100',
+      hoverBorder: 'hover:border-lime-300',
+      icon: 'text-lime-500',
+    },
+  };
+
   const quickActions = [
     {
       title: 'Things to Know',
-      icon: <BookOpen className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#E67E50] to-[#D86A47]',
+      icon: BookOpen,
+      colors: pastel.orange,
       size: 'col-span-1 row-span-2',
-      route: `/dashboard/${citySlug}/prep`,
+      href: `/dashboard/${citySlug}/prep`,
     },
     {
       title: 'Places to Visit',
-      icon: <Camera className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#6EC5F8] to-[#3CA1DA]',
+      icon: Camera,
+      colors: pastel.blue,
       size: 'col-span-1 row-span-3',
-      route: `/dashboard/${citySlug}/explore/places-to-visit`,
+      href: `/dashboard/${citySlug}/explore/places-to-visit`,
     },
     {
       title: 'Food & Dining',
-      icon: <Utensils className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#C6F755] to-[#A8D946]',
+      icon: Utensils,
+      colors: pastel.green,
       size: 'col-span-1 row-span-3',
-      route: `/dashboard/${citySlug}/explore/food`,
+      href: `/dashboard/${citySlug}/explore/food`,
     },
     {
-      title: 'Interactive Map',
-      icon: <Map className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#BC8CF2] to-[#A073E8]',
+      title: 'Transportation',
+      icon: Map,
+      colors: pastel.purple,
       size: 'col-span-1 row-span-2',
-      route: `/dashboard/${citySlug}/map`,
+      href: `/dashboard/${citySlug}/transportation`,
     },
   ];
 
   const additionalFeatures = [
     {
       title: 'Hotels & Stays',
-      icon: <Building2 className="w-5 h-5" />,
-      color: 'from-[#A2DBFA] to-[#6EC5F8]',
-      route: `/dashboard/${citySlug}/explore/hotels`,
-    },
-    {
-      title: 'Transportation',
-      icon: <Car className="w-5 h-5" />,
-      color: 'from-[#E67E50] to-[#D86A47]',
-      route: `/dashboard/${citySlug}/transportation`,
-    },
-    {
-      title: 'Prep Essentials',
-      icon: <FileText className="w-5 h-5" />,
-      color: 'from-[#BC8CF2] to-[#A073E8]',
-      route: `/dashboard/${citySlug}/prep`,
+      icon: Building2,
+      colors: pastel.sky,
+      href: `/dashboard/${citySlug}/explore/hotels`,
     },
     {
       title: 'Language Guide',
-      icon: <Languages className="w-5 h-5" />,
-      color: 'from-[#C6F755] to-[#A8D946]',
-      route: `/dashboard/${citySlug}/language`,
+      icon: Languages,
+      colors: pastel.lime,
+      href: `/dashboard/${citySlug}/language`,
     },
   ];
 
@@ -246,45 +338,28 @@ export default function DashboardPage() {
     },
   ];
 
-  // Derived display pieces
-  const showCityError = !cityLoading && !!cityError;
-  const showWeatherError = !weatherLoading && !!weatherError;
-
-  const heroSummary =
-    (cityData && cityData.summary) ||
-    `Discover ${decodedCity}'s unique blend of neighborhoods, landmarks, and local flavor.`;
-
-  const heroSrc = cityData?.image || REMOTE_FALLBACK;
-
-  const weatherTemp =
-    typeof weather?.tempF === 'number'
-      ? `${Math.round(weather.tempF)}°F`
-      : typeof weather?.tempC === 'number'
-        ? `${Math.round(weather.tempC)}°C`
-        : '—';
-
   const handleGoToPlan = () => {
     const start = localStorage.getItem('travelogStartDate');
     const end = localStorage.getItem('travelogEndDate');
 
     if (start && end) {
-      // use the canonical slug to avoid double-encoding
-      router.push(
-        `/dashboard/${citySlug}/plan?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
-      );
+      const href = `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
+        start
+      )}&end=${encodeURIComponent(end)}`;
+      navigateWithLoader(href);
     } else {
       alert('Missing trip data!');
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#fefaf6] via-[#A2DBFA]/10 to-[#BC8CF2]/5">
+    <div className="min-h-screen bg-white">
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200/50">
         <div className="flex justify-between items-center px-6 py-2">
           <button
             className="p-2 mt-2 mb-3 rounded-full hover:bg-gray-100"
-            onClick={() => router.push('/')}
+            onClick={() => navigateWithLoader('/')}
           >
             <ArrowLeft className="w-6 h-6 text-gray-700" />
           </button>
@@ -296,6 +371,7 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
       {/* Hero Section */}
       <div className="relative px-6 pt-8 pb-6">
         <div className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6">
@@ -306,7 +382,6 @@ export default function DashboardPage() {
             fill
             className="object-cover"
             priority
-            unoptimized={false}
           />
           <div className="absolute bottom-6 left-6 right-6 z-20 text-white">
             <h1 className="text-3xl font-bold mb-2">
@@ -316,16 +391,16 @@ export default function DashboardPage() {
             <p className="text-white/90 text-sm leading-relaxed">
               {cityLoading
                 ? 'Loading city overview…'
-                : showCityError
+                : cityError
                   ? 'No summary available.'
-                  : heroSummary}
+                  : truncate(heroSummary, 150)}
             </p>
           </div>
         </div>
 
-        {/* Weather */}
+        {/* Weather Card */}
         <button
-          onClick={() => router.push(`/dashboard/${citySlug}/weather`)}
+          onClick={() => navigateWithLoader(`/dashboard/${citySlug}/weather`)}
           className="w-full bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6 transition-all duration-200 transform hover:scale-105 text-left"
         >
           <div className="flex items-center justify-between">
@@ -342,7 +417,7 @@ export default function DashboardPage() {
                 <p className="text-white/80">
                   {weatherLoading
                     ? 'Fetching weather…'
-                    : showWeatherError
+                    : weatherError
                       ? 'Weather unavailable'
                       : weather?.description ||
                         weather?.condition ||
@@ -363,58 +438,71 @@ export default function DashboardPage() {
           </div>
         </button>
       </div>
-      {/* Quick Actions */}
+
+      {/* Quick Actions (Pastel) */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">
           Explore {decodedCity}
         </h2>
         <div className="grid grid-cols-2 gap-4 auto-rows-fr">
-          {quickActions.map((action, idx) => (
-            <button
-              key={idx}
-              onClick={() => router.push(action.route)}
-              className={`${action.color} ${action.size} rounded-2xl text-white p-6 shadow-lg flex flex-col justify-between transition-all duration-200 transform hover:scale-105 hover:shadow-xl`}
-            >
-              <div>{action.icon}</div>
-              <div>
-                <h3 className="font-semibold">{action.title}</h3>
-              </div>
-            </button>
-          ))}
+          {quickActions.map((action, idx) => {
+            const Icon = action.icon;
+            const c = action.colors;
+            return (
+              <button
+                key={idx}
+                onClick={() => navigateWithLoader(action.href)}
+                className={`${action.size} group rounded-2xl ${c.bg} border ${c.border} p-6 shadow-sm flex flex-col justify-between transition-all duration-200 transform-gpu hover:scale-105 hover:shadow-md ${c.hoverBg} ${c.hoverBorder}`}
+              >
+                <Icon className={`w-6 h-6 ${c.icon}`} />
+                <h3 className="font-semibold text-gray-800">{action.title}</h3>
+              </button>
+            );
+          })}
         </div>
       </div>
-      {/* Features */}
+
+      {/* Features (Pastel) */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Plan Your Trip</h2>
         <div className="grid grid-cols-2 gap-3">
-          {additionalFeatures.map((feature, idx) => (
-            <button
-              key={idx}
-              onClick={() => router.push(feature.route)}
-              className={`bg-gradient-to-r ${feature.color} text-white p-4 rounded-xl flex items-center space-x-3 transition-all duration-200 transform hover:scale-105`}
-            >
-              {feature.icon}
-              <span className="text-sm font-medium">{feature.title}</span>
-            </button>
-          ))}
+          {additionalFeatures.map((feature, idx) => {
+            const Icon = feature.icon;
+            const c = feature.colors;
+            return (
+              <button
+                key={idx}
+                onClick={() => feature.href && navigateWithLoader(feature.href)}
+                className={`group ${c.bg} border ${c.border} p-4 rounded-xl flex items-center space-x-3 transition-all duration-200 transform-gpu hover:scale-105 hover:shadow-md ${c.hoverBg} ${c.hoverBorder}`}
+              >
+                <Icon className={`w-5 h-5 ${c.icon}`} />
+                <span className="text-sm font-medium text-gray-800">
+                  {feature.title}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
+
       {/* CTA */}
       <div className="px-6 mb-8">
         <button
           onClick={handleGoToPlan}
-          className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
+          className="w-full bg-white border-2 border-[#4EB6E9] text-[#4EB6E9] py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
         >
           Create My Trip Plan
         </button>
       </div>
+
       {/* Reviews */}
       <div className="px-6 mb-8">
         <div className="flex justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
           <button
-            onClick={() => router.push(`/dashboard/${citySlug}/reviews`)}
-            className="text-[#3CA1DA] text-sm font-medium hover:underline"
+            onClick={() => navigateWithLoader(`/dashboard/${citySlug}/reviews`)}
+            className="text-sm font-medium hover:underline"
+            style={{ color: brandBlue }}
           >
             View All
           </button>
@@ -426,7 +514,7 @@ export default function DashboardPage() {
               className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
             >
               <div className="flex items-start space-x-4">
-                <User className="w-6 h-6 text-blue-400 mt-1" />
+                <User className="w-6 h-6 mt-1" style={{ color: brandBlue }} />
                 <div className="flex-1">
                   <div className="flex justify-between mb-2">
                     <h4 className="font-semibold text-gray-900">
@@ -449,6 +537,7 @@ export default function DashboardPage() {
           ))}
         </div>
       </div>
+
       {/* BurgerMenu and EditProfileOverlay*/}
       <AnimatePresence>
         {isMenuOpen && (

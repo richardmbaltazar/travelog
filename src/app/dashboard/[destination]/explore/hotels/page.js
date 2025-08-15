@@ -128,6 +128,12 @@ export default function HotelFilterApp() {
   });
   const [searchTerm, setSearchTerm] = useState('');
 
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   const handleFilterChange = (category, value) => {
     setFilters((prev) => ({
       ...prev,

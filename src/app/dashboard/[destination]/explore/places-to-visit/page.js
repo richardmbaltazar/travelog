@@ -80,7 +80,9 @@ const FALLBACK_IMG =
 
 const buildPhotoUrl = (city, photoName) =>
   photoName
-    ? `/api/maps/activities/${encodeURIComponent(city)}?name=${encodeURIComponent(photoName)}&maxHeightPx=800`
+    ? `/api/maps/activities/${encodeURIComponent(city)}?name=${encodeURIComponent(
+        photoName
+      )}&maxHeightPx=800`
     : FALLBACK_IMG;
 
 const metersToMiles = (m) => (typeof m === 'number' ? m / 1609.344 : null);
@@ -113,7 +115,6 @@ const bucketStars = (r) =>
 
 /* ---------- types to EXCLUDE from Places (food + hotels) ---------- */
 const EXCLUDE_TYPES = new Set([
-  // food / drink
   'restaurant',
   'food',
   'cafe',
@@ -121,7 +122,6 @@ const EXCLUDE_TYPES = new Set([
   'bakery',
   'meal_takeaway',
   'meal_delivery',
-  // lodging / hotels
   'lodging',
   'campground',
   'rv_park',
@@ -131,7 +131,7 @@ const hasExcludedType = (types) =>
   types.some((t) => EXCLUDE_TYPES.has(String(t).toLowerCase()));
 
 /* ---------- activity text for this page ---------- */
-const ACTIVITY_QUERY = 'things to do'; // <- better query than "places"
+const ACTIVITY_QUERY = 'things to do';
 
 export default function PlacesFilterApp() {
   const router = useRouter();
@@ -147,9 +147,9 @@ export default function PlacesFilterApp() {
 
   // Filters (multi-select)
   const [filters, setFilters] = useState({
-    price: [], // '$', '$$', '$$$', '$$$$'
-    distance: [], // ['< 5mi', '< 10mi', ...]
-    rating: [], // [5,4,3,2,1]
+    price: [],
+    distance: [],
+    rating: [],
   });
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -169,7 +169,13 @@ export default function PlacesFilterApp() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
-  // ---------- Fetch once (no server-side price filter for Places) ----------
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
+  // ---------- Fetch once ----------
   useEffect(() => {
     if (!cityDecoded) return;
     let abort = false;
@@ -230,7 +236,7 @@ export default function PlacesFilterApp() {
                 ? p.rating
                 : (existing?.rating ?? null),
             priceTag:
-              googlePriceToDollar(p.priceLevel) ?? existing?.priceTag ?? '$', // default to '$'
+              googlePriceToDollar(p.priceLevel) ?? existing?.priceTag ?? '$',
             distanceMiles:
               typeof p.distanceMeters === 'number'
                 ? metersToMiles(p.distanceMeters)
@@ -270,7 +276,7 @@ export default function PlacesFilterApp() {
     };
   }, [cityDecoded]);
 
-  // ---------- Hydrate images/price/rating and re-check types ----------
+  // ---------- Hydrate images/price/rating ----------
   const eqItem = (a, b) =>
     a &&
     b &&
@@ -359,7 +365,9 @@ export default function PlacesFilterApp() {
           try {
             const res = await fetch(
               `/api/maps/place/${encodeURIComponent(detailsId)}`,
-              { cache: 'no-store' }
+              {
+                cache: 'no-store',
+              }
             );
             if (!res.ok)
               throw new Error(`Place details failed (${res.status})`);
@@ -451,7 +459,6 @@ export default function PlacesFilterApp() {
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
 
-      // treat missing price as '$'/ must be free
       const tag = item.priceTag || '$';
       const matchesPrice = priceSelected.size === 0 || priceSelected.has(tag);
 

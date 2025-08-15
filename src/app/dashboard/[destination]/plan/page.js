@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Clock, Info, X } from 'lucide-react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { Calendar as BigCalendar, momentLocalizer } from 'react-big-calendar';
@@ -129,6 +129,12 @@ export default function PlanGeneratorPage() {
     start ? parseISO(start + 'T00:00:00') : new Date()
   );
 
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   const handleDropFromOutside = ({ start }) => {
     if (dragItem) {
       const [durationValue] = dragItem.duration.split(' ');
@@ -222,11 +228,39 @@ export default function PlanGeneratorPage() {
     const startDate = parseISO(startDateStr);
     const endDate = parseISO(endDateStr);
 
-    const options = { month: 'short', day: 'numeric' };
-    const startStr = startDate.toLocaleDateString('en-US', options);
-    const endStr = endDate.getDate(); // only day for end
+    const sameYear = startDate.getFullYear() === endDate.getFullYear();
+    const sameMonth = sameYear && startDate.getMonth() === endDate.getMonth();
 
-    return `${startStr} - ${endStr}`;
+    if (sameYear && sameMonth) {
+      // Jan 5–12, 2025
+      return `${startDate.toLocaleDateString('en-US', { month: 'short' })} ${startDate.getDate()}–${endDate.getDate()}, ${startDate.getFullYear()}`;
+    }
+
+    if (sameYear) {
+      // Jan 29 – Feb 3, 2025
+      const startStr = startDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
+      const endStr = endDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
+      return `${startStr} – ${endStr}, ${startDate.getFullYear()}`;
+    }
+
+    // Dec 30, 2025 – Jan 2, 2026
+    const startStr = startDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const endStr = endDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    return `${startStr} – ${endStr}`;
   }
 
   return (

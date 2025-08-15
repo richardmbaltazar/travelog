@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   X,
@@ -99,7 +100,6 @@ const gmapsLink = (name, address) =>
 const extractPlaces = (data) => {
   if (!data) return [];
 
-  // Common shapes
   const pools = [
     data.places,
     data.results,
@@ -128,7 +128,7 @@ const extractPlaces = (data) => {
 // De-dupe by id|name|address
 const uniqPlaces = (arr) => {
   const seen = new Set();
-  return arr.filter((p, i) => {
+  return arr.filter((p) => {
     const name = p?.displayName?.text || p?.displayName || p?.name || '';
     const address = p?.formattedAddress || p?.address || '';
     const key = (p?.id || p?.placeId || '') + '|' + name + '|' + address;
@@ -142,6 +142,13 @@ const uniqPlaces = (arr) => {
 export default function TransportationPage() {
   const { destination } = useParams();
   const router = useRouter();
+
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   const city = useMemo(
     () =>
       safeDecode(

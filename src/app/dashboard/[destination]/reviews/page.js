@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -100,6 +100,12 @@ export default function AllCommentsPage() {
   const [filterType, setFilterType] = useState('all');
   const [showAddComment, setShowAddComment] = useState(false);
   const [newComment, setNewComment] = useState('');
+
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
 
   const handleAddComment = () => {
     if (!newComment.trim()) return;
