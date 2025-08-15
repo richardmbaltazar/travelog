@@ -141,6 +141,12 @@ export default function FoodFilterApp() {
         : [...prev[category], value],
     }));
   };
+
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
   const clearAllFilters = () =>
     setFilters({ price: [], distance: [], rating: [], dietRestriction: '' });
 

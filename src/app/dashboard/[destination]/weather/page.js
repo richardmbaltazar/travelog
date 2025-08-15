@@ -24,6 +24,12 @@ const WeatherApp = ({ onClose }) => {
   const router = useRouter();
   const { destination } = useParams(); //use `destination` from URL params
 
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   //decode the destination name for display purposes
   const decodedDestination = decodeURIComponent(destination);
 

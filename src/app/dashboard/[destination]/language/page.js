@@ -48,6 +48,12 @@ export default function LanguagePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   /* Resolve language from dashboard cache or live endpoint */
   useEffect(() => {
     let abort = false;

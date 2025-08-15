@@ -58,6 +58,12 @@ export default function PrepPage() {
   const [flagImgError, setFlagImgError] = useState(false);
   const toggleCard = (idx) => setExpanded((s) => ({ ...s, [idx]: !s[idx] }));
 
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   // helpers
   const isURL = (str = '') => /^https?:\/\/\S+/i.test(str);
   const getDomain = (url = '') => {
@@ -131,8 +137,6 @@ export default function PrepPage() {
   };
 
   // ===== Flag helpers =====
-
-  // emoji 🇺🇸 -> "US"
   const iso2FromEmoji = (emoji = '') => {
     if (!emoji) return null;
     const cps = Array.from(emoji, (ch) => ch.codePointAt(0) || 0);
@@ -145,7 +149,6 @@ export default function PrepPage() {
     return /^[A-Z]{2}$/.test(code) ? code : null;
   };
 
-  // "US" -> 🇺🇸
   const emojiFromISO2 = (iso2 = '') => {
     const code = String(iso2).toUpperCase();
     if (!/^[A-Z]{2}$/.test(code)) return '';
@@ -155,7 +158,6 @@ export default function PrepPage() {
     );
   };
 
-  // Country-name → ISO2 (covers your city list)
   const ISO_FROM_NAME = new Map([
     ['thailand', 'TH'],
     ['united kingdom', 'GB'],
@@ -201,7 +203,6 @@ export default function PrepPage() {
     return ISO_FROM_NAME.get(key) || null;
   };
 
-  // FlagCDN URL from ISO2 or emoji
   const flagCdnUrl = ({ emoji, iso2 }) => {
     const code = (iso2 || iso2FromEmoji(emoji || '') || '').toLowerCase();
     return code ? `https://flagcdn.com/w40/${code}.png` : null;
