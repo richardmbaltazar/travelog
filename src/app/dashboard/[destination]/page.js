@@ -146,7 +146,6 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
-
       {/* Hero Section */}
       <div className="relative px-6 pt-8 pb-6">
         <div className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6">
@@ -196,7 +195,6 @@ export default function DashboardPage() {
           </div>
         </button>
       </div>
-
       {/* Quick Actions */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">
@@ -237,7 +235,6 @@ export default function DashboardPage() {
           })}
         </div>
       </div>
-
       {/* Features */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Plan Your Trip</h2>
@@ -274,7 +271,6 @@ export default function DashboardPage() {
           })}
         </div>
       </div>
-
       {/* CTA */}
       <div className="px-6 mb-8">
         <button
@@ -284,7 +280,6 @@ export default function DashboardPage() {
           Create My Trip Plan
         </button>
       </div>
-
       {/* Reviews */}
       <div className="px-6 mb-8">
         <div className="flex justify-between mb-4">
@@ -326,7 +321,6 @@ export default function DashboardPage() {
           ))}
         </div>
       </div>
-
       {/* BurgerMenu and EditProfileOverlay*/}
       <AnimatePresence>
         {isMenuOpen && (
@@ -359,7 +353,6 @@ export default function DashboardPage() {
           </>
         )}
       </AnimatePresence>
-
       {showEditProfile && (
         <EditProfileOverlay
           onClose={() => setShowEditProfile(false)}
