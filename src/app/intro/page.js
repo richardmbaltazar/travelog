@@ -100,7 +100,7 @@ export default function Home() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-3 mb-6">
             <Image
-              src="/Logo.png"
+              src="/logo.png"
               alt="Travelog Logo"
               width={60}
               height={60}

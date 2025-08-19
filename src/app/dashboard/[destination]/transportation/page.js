@@ -326,6 +326,7 @@ export default function TransportationPage() {
       </div>
 
       {/* Main */}
+      {/* Main */}
       <div className="max-w-4xl mx-auto px-6 py-8">
         {loading && (
           <div className="space-y-4">
@@ -405,6 +406,10 @@ export default function TransportationPage() {
                         <Clock className="w-4 h-4 text-gray-500 mt-0.5" />
                         <span className="text-gray-600">{station.hours}</span>
                       </div>
+                      <div className="flex items-start space-x-2 text-sm mb-4">
+                        <Clock className="w-4 h-4 text-gray-500 mt-0.5" />
+                        <span className="text-gray-600">{station.hours}</span>
+                      </div>
 
                       <div className="grid md:grid-cols-2 gap-6">
                         <div>
@@ -440,7 +445,35 @@ export default function TransportationPage() {
                           <Navigation className="w-4 h-4" />
                           <span className="font-medium">View Map</span>
                         </a>
+                      <div className="flex flex-wrap gap-3 mt-6">
+                        <a
+                          href={station.mapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                        >
+                          <Navigation className="w-4 h-4" />
+                          <span className="font-medium">View Map</span>
+                        </a>
 
+                        <a
+                          href={station.websiteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+                        >
+                          <Globe className="w-4 h-4" />
+                          <span className="font-medium">Website</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
                         <a
                           href={station.websiteUrl}
                           target="_blank"
@@ -472,12 +505,20 @@ export default function TransportationPage() {
               rel="noopener noreferrer"
               className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
             >
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`transit in ${city}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+            >
               <span className="font-medium">Get Directions</span>
               <ChevronRight className="w-4 h-4" />
+            </a>
             </a>
           </div>
         </div>
       </div>
     </div>
   );
+}
 }

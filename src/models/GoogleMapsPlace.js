@@ -44,7 +44,7 @@ const PhotoSchema = new mongoose.Schema(
 );
 
 const GoogleMapsPlaceSchema = new mongoose.Schema({
-  placeId: String,
+  placeId: { type: String, index: true, unique: true },
   place: {
     types: [String],
     formattedAddress: String,

@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useState, useRef } from 'react';
+
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Search, Filter, MapPin, Star, DollarSign, Plus } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -145,6 +147,9 @@ export default function FoodFilterApp() {
     price: [], // '$', '$$', '$$$', '$$$$'
     distance: [], // ['< 5mi', '< 10mi', ...]
     rating: [], // [5,4,3,2,1]
+    price: [], // '$', '$$', '$$$', '$$$$'
+    distance: [], // ['< 5mi', '< 10mi', ...]
+    rating: [], // [5,4,3,2,1]
     dietRestriction: '',
   });
   const [searchTerm, setSearchTerm] = useState('');
@@ -153,6 +158,7 @@ export default function FoodFilterApp() {
     setFilters((prev) => ({
       ...prev,
       [category]: prev[category].includes(value)
+        ? prev[category].filter((x) => x !== value)
         ? prev[category].filter((x) => x !== value)
         : [...prev[category], value],
     }));
@@ -465,7 +471,38 @@ export default function FoodFilterApp() {
       const matchesSearch = item.name
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const matchesSearch = item.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
 
+      // Price: must match one of the selected $ buckets (if any)
+      const matchesPrice =
+        priceSelected.size === 0 ||
+        (item.priceTag && priceSelected.has(item.priceTag));
+
+      // Rating bucket union
+      const bucket = bucketStars(item.rating);
+      const matchesRating =
+        selectedRatingBuckets.size === 0 ||
+        (bucket != null && selectedRatingBuckets.has(bucket));
+
+      // Distance: within largest selected threshold
+      const matchesDistance =
+        maxDistanceSelectedMiles == null ||
+        (typeof item.distanceMiles === 'number' &&
+          item.distanceMiles <= maxDistanceSelectedMiles);
+
+      return matchesSearch && matchesPrice && matchesRating && matchesDistance;
+    });
+  }, [
+    items,
+    searchTerm,
+    priceSelected,
+    selectedRatingBuckets,
+    maxDistanceSelectedMiles,
+  ]);
       // Price: must match one of the selected $ buckets (if any)
       const matchesPrice =
         priceSelected.size === 0 ||
@@ -497,6 +534,7 @@ export default function FoodFilterApp() {
     <div className="min-h-screen bg-gray-50">
       <div className="flex h-screen">
         {/* Sidebar */}
+        {/* Sidebar */}
         <div className="flex-[1] min-w-[180px] max-w-[300px] bg-white shadow-lg border-r border-gray-200 flex flex-col">
           <div className="p-6 border-b border-gray-100">
             <div className="flex items-center justify-between mb-4">
@@ -512,7 +550,9 @@ export default function FoodFilterApp() {
               </button>
             </div>
 
+
             <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
               <input
                 type="text"
@@ -526,12 +566,14 @@ export default function FoodFilterApp() {
 
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Price */}
+            {/* Price */}
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
                 <DollarSign className="w-4 h-4 mr-2 text-gray-600" />
                 Price Range
               </h3>
               <div className="space-y-2">
+                {['$', '$$', '$$$', '$$$$'].map((price) => (
                 {['$', '$$', '$$$', '$$$$'].map((price) => (
                   <label
                     key={price}
@@ -551,6 +593,7 @@ export default function FoodFilterApp() {
               </div>
             </div>
 
+            {/* Distance */}
             {/* Distance */}
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
@@ -577,6 +620,7 @@ export default function FoodFilterApp() {
               </div>
             </div>
 
+            {/* Rating */}
             {/* Rating */}
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
@@ -609,6 +653,7 @@ export default function FoodFilterApp() {
             </div>
 
             {/* Diet Restrictions (placeholder) */}
+            {/* Diet Restrictions (placeholder) */}
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-3">
                 Diet Restrictions
@@ -629,16 +674,20 @@ export default function FoodFilterApp() {
         </div>
 
         {/* Main */}
+        {/* Main */}
         <div className="flex-[3] flex flex-col">
           <div className="bg-white border-b border-gray-200 px-6 py-4 relative">
             <button
               onClick={() => router.push(`/dashboard/${citySlug}`)}
+              onClick={() => router.push(`/dashboard/${citySlug}`)}
               className="absolute left-6 top-1/2 -translate-y-1/2 text-lg font-bold"
+              aria-label="Back"
               aria-label="Back"
             >
               &lt;
             </button>
             <h1 className="text-xl font-semibold text-gray-900 text-center">
+              Restaurants {cityDecoded ? `in ${cityDecoded}` : ''}
               Restaurants {cityDecoded ? `in ${cityDecoded}` : ''}
             </h1>
           </div>
@@ -708,9 +757,18 @@ export default function FoodFilterApp() {
                 )}
               </div>
             )}
+                ))}
+                {!filteredItems.length && (
+                  <div className="col-span-full text-center text-gray-500">
+                    No restaurants matched your filters.
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
     </div>
   );
+}
 }

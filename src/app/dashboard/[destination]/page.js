@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { auth } from '@/lib/firebase';
@@ -15,13 +16,15 @@ import {
   CloudRain,
   CloudSnow,
   Wind,
+  Cloud,
+  CloudRain,
+  CloudSnow,
+  Wind,
   Calendar,
-  Car,
   Utensils,
   Camera,
   Map,
   Building2,
-  FileText,
   Languages,
   Star,
   User,
@@ -36,6 +39,21 @@ import { getDashboardWithCache } from '@/lib/cityDataCache';
 export default function DashboardPage() {
   const router = useRouter();
   const { destination } = useParams();
+  const [user, authLoading] = useAuthState(auth);
+
+  // Canonical decoded city (for display / fetching)
+  const decodedCity = useMemo(
+    () => decodeURIComponent(String(destination || '')).trim(),
+    [destination]
+  );
+
+  // Canonical slug (for URLs only)
+  const citySlug = useMemo(
+    () => encodeURIComponent(decodedCity),
+    [decodedCity]
+  );
+
+  // sheet/menu state
   const [user, authLoading] = useAuthState(auth);
 
   // Canonical decoded city (for display / fetching)
@@ -172,29 +190,29 @@ export default function DashboardPage() {
   const quickActions = [
     {
       title: 'Things to Know',
-      icon: <BookOpen className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#E67E50] to-[#D86A47]',
+      icon: BookOpen,
+      colors: pastel.orange,
       size: 'col-span-1 row-span-2',
       route: `/dashboard/${citySlug}/prep`,
     },
     {
       title: 'Places to Visit',
-      icon: <Camera className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#6EC5F8] to-[#3CA1DA]',
+      icon: Camera,
+      colors: pastel.blue,
       size: 'col-span-1 row-span-3',
       route: `/dashboard/${citySlug}/explore/places-to-visit`,
     },
     {
       title: 'Food & Dining',
-      icon: <Utensils className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#C6F755] to-[#A8D946]',
+      icon: Utensils,
+      colors: pastel.green,
       size: 'col-span-1 row-span-3',
       route: `/dashboard/${citySlug}/explore/food`,
     },
     {
-      title: 'Interactive Map',
-      icon: <Map className="w-6 h-6" />,
-      color: 'bg-gradient-to-br from-[#BC8CF2] to-[#A073E8]',
+      title: 'Transportation',
+      icon: Map,
+      colors: pastel.purple,
       size: 'col-span-1 row-span-2',
       route: `/dashboard/${citySlug}/map`,
     },
@@ -278,13 +296,13 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#fefaf6] via-[#A2DBFA]/10 to-[#BC8CF2]/5">
+    <div className="min-h-screen bg-white">
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200/50">
         <div className="flex justify-between items-center px-6 py-2">
           <button
             className="p-2 mt-2 mb-3 rounded-full hover:bg-gray-100"
-            onClick={() => router.push('/')}
+            onClick={() => navigateWithLoader('/')}
           >
             <ArrowLeft className="w-6 h-6 text-gray-700" />
           </button>
@@ -300,7 +318,10 @@ export default function DashboardPage() {
       <div className="relative px-6 pt-8 pb-6">
         <div className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10" />
           <Image
+            src={heroSrc}
+            alt={`${decodedCity} landscape`}
             src={heroSrc}
             alt={`${decodedCity} landscape`}
             fill
@@ -310,6 +331,8 @@ export default function DashboardPage() {
           />
           <div className="absolute bottom-6 left-6 right-6 z-20 text-white">
             <h1 className="text-3xl font-bold mb-2">
+              {decodedCity}
+              {cityData?.country ? `, ${cityData.country}` : ''}
               {decodedCity}
               {cityData?.country ? `, ${cityData.country}` : ''}
             </h1>
@@ -330,6 +353,11 @@ export default function DashboardPage() {
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
+              {weatherLoading ? (
+                <Sun className="w-8 h-8 animate-pulse" />
+              ) : (
+                <WeatherIcon />
+              )}
               {weatherLoading ? (
                 <Sun className="w-8 h-8 animate-pulse" />
               ) : (
@@ -358,6 +386,7 @@ export default function DashboardPage() {
               <div className="flex items-center">
                 <MapPin className="w-4 h-4 mr-2" />
                 <span className="text-sm">{decodedCity}</span>
+                <span className="text-sm">{decodedCity}</span>
               </div>
             </div>
           </div>
@@ -366,6 +395,7 @@ export default function DashboardPage() {
       {/* Quick Actions */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">
+          Explore {decodedCity}
           Explore {decodedCity}
         </h2>
         <div className="grid grid-cols-2 gap-4 auto-rows-fr">
@@ -403,7 +433,7 @@ export default function DashboardPage() {
       <div className="px-6 mb-8">
         <button
           onClick={handleGoToPlan}
-          className="w-full bg-gradient-to-r from-[#E67E50] to-[#D86A47] text-white py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
+          className="w-full bg-white border-2 border-[#4EB6E9] text-[#4EB6E9] py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
         >
           Create My Trip Plan
         </button>
@@ -421,12 +451,13 @@ export default function DashboardPage() {
         </div>
         <div className="space-y-4">
           {[...reviews].map((review) => (
+          {[...reviews].map((review) => (
             <div
               key={review.id}
               className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
             >
               <div className="flex items-start space-x-4">
-                <User className="w-6 h-6 text-blue-400 mt-1" />
+                <User className="w-6 h-6 mt-1" style={{ color: brandBlue }} />
                 <div className="flex-1">
                   <div className="flex justify-between mb-2">
                     <h4 className="font-semibold text-gray-900">

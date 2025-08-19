@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Filter, MapPin, Star, DollarSign } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -168,6 +170,7 @@ export default function PlacesFilterApp() {
     setFilters((prev) => ({
       ...prev,
       [category]: prev[category].includes(value)
+        ? prev[category].filter((x) => x !== value)
         ? prev[category].filter((x) => x !== value)
         : [...prev[category], value],
     }));
@@ -446,6 +449,13 @@ export default function PlacesFilterApp() {
       const matchesSearch = item.name
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      if (hasExcludedType(item.types)) return false;
+
+      const matchesSearch = item.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
 
       // Price: must match one of the selected $ buckets (if any)
        const tagForFilter = item.priceTag ?? '$';
@@ -478,6 +488,7 @@ export default function PlacesFilterApp() {
     <div className="min-h-screen bg-gray-50">
       <div className="flex h-screen">
         {/* Sidebar */}
+        {/* Sidebar */}
         <div className="flex-[1] min-w-[180px] max-w-[300px] bg-white shadow-lg border-r border-gray-200 flex flex-col">
           <div className="p-6 border-b border-gray-100">
             <div className="flex items-center justify-between mb-4">
@@ -493,10 +504,13 @@ export default function PlacesFilterApp() {
               </button>
             </div>
 
+
             <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
               <input
                 type="text"
+                placeholder="Search places..."
                 placeholder="Search places..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -507,12 +521,14 @@ export default function PlacesFilterApp() {
 
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Price */}
+            {/* Price */}
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
                 <DollarSign className="w-4 h-4 mr-2 text-gray-600" />
                 Price Range
               </h3>
               <div className="space-y-2">
+                {['$', '$$', '$$$', '$$$$'].map((price) => (
                 {['$', '$$', '$$$', '$$$$'].map((price) => (
                   <label
                     key={price}
@@ -532,6 +548,7 @@ export default function PlacesFilterApp() {
               </div>
             </div>
 
+            {/* Distance */}
             {/* Distance */}
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
@@ -558,6 +575,7 @@ export default function PlacesFilterApp() {
               </div>
             </div>
 
+            {/* Rating */}
             {/* Rating */}
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
@@ -592,16 +610,20 @@ export default function PlacesFilterApp() {
         </div>
 
         {/* Main */}
+        {/* Main */}
         <div className="flex-[3] flex flex-col">
           <div className="bg-white border-b border-gray-200 px-6 py-4 relative">
             <button
               onClick={() => router.push(`/dashboard/${citySlug}`)}
+              onClick={() => router.push(`/dashboard/${citySlug}`)}
               className="absolute left-6 top-1/2 -translate-y-1/2 text-lg font-bold"
+              aria-label="Back"
               aria-label="Back"
             >
               &lt;
             </button>
             <h1 className="text-xl font-semibold text-gray-900 text-center">
+              Places {cityDecoded ? `in ${cityDecoded}` : ''}
               Places {cityDecoded ? `in ${cityDecoded}` : ''}
             </h1>
           </div>
@@ -670,9 +692,18 @@ export default function PlacesFilterApp() {
                 )}
               </div>
             )}
+                ))}
+                {!filteredItems.length && (
+                  <div className="col-span-full text-center text-gray-500">
+                    No places matched your filters.
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
     </div>
   );
+}
 }

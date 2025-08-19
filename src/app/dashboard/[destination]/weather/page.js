@@ -122,7 +122,7 @@ const WeatherApp = ({ onClose }) => {
       <div className="relative w-full max-w-[500px] md:max-w-[600px] lg:max-w-[700px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] overflow-y-auto">
         {/* Close Button */}
         <button
-          onClick={() => router.push(`/dashboard/${destination}`)}
+          onClick={() => router.push(`/dashboard/${destination}`)} // Ensure dynamic routing with `destination`
           className="absolute top-1 right-2 z-10 p-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition-all duration-200"
         >
           <X className="w-4 h-4 text-gray-600" />
@@ -229,6 +229,7 @@ const WeatherApp = ({ onClose }) => {
           </h3>
           <div className="space-y-3">
             {forecast.slice(0, 7).map((day, index) => (
+            {forecast.slice(0, 7).map((day, index) => (
               <div
                 key={index}
                 className="flex items-center justify-between py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all duration-200"
@@ -246,6 +247,7 @@ const WeatherApp = ({ onClose }) => {
                     </div>
                     {Number(day?.day?.chance_of_rain || 0) > 30 && (
                       <div className="flex items-center mt-1">
+                        <Droplets className="w-3 h-3" />
                         <Droplets className="w-3 h-3" />
                         <span className="text-xs text-blue-600 font-medium">
                           {day.day.chance_of_rain}%
