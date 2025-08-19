@@ -3,6 +3,7 @@ import GoogleMapsPlace from '@/models/GoogleMapsPlace';
 import { connectDB } from '@/lib/mongoose';
 
 const GOOGLE_MAPS_API_KEY = process.env.MAPS_API_KEY;
+const expireTime = new Date('2025-08-20T18:59:36.503Z');
 
 export async function callSearchText(textQuery) {
   const encodedQuery = encodeURIComponent(textQuery);
@@ -35,7 +36,7 @@ export async function getPlaceDetails(placeId) {
     headers: {
       'Content-Type': 'application/json',
       'X-Goog-FieldMask':
-        'displayName,formattedAddress,editorialSummary,types,location,rating,userRatingCount,businessStatus,googleMapsUri,websiteUri,photos,regularOpeningHours,priceLevel',
+        'displayName,formattedAddress,editorialSummary,types,location,rating,userRatingCount,businessStatus,googleMapsUri,websiteUri,photos,regularOpeningHours,priceLevel,priceRange',
       'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
     },
   });
@@ -68,7 +69,11 @@ export async function getCachedPlaceDetails(placeId) {
 
   const lastMonth = new Date();
   lastMonth.setMonth(lastMonth.getMonth() - 1);
-  if (cacheResult.last_updated.getTime() < lastMonth.getTime()) {
+  if (
+    cacheResult.last_updated.getTime() < lastMonth.getTime() ||
+    cacheResult.last_updated.getTime() < expireTime.getTime()
+  ) {
+    console.log(`Cache miss on ${placeId}`);
     result = await getPlaceDetails(placeId);
     await GoogleMapsPlace.replaceOne(
       { placeId: placeId },
