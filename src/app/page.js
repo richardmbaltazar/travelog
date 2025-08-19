@@ -86,6 +86,9 @@ export default function Home() {
       router.push('/sign-in');
     }
   }, [user, loading, router]);
+  // To get the Firebase token, uncomment these lines:
+  // const idToken = auth.currentUser.getIdToken(/* forceRefresh */ true);
+  // console.log('TOKEN: ', idToken);
 
   // Remove loader if it survived to this page (for Global Loader) when user clicks the back button
   useEffect(() => {
