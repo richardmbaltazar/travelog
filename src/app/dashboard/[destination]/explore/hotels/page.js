@@ -24,12 +24,14 @@ const keyActivities = (city, priceLevel) =>
   `maps:activities:${city.toLowerCase()}:${priceLevel || 'all'}:hotels`;
 const keyPlace = (placeId) => `maps:place:${placeId}`;
 
-const readCache = (key) => {
+// read fresh by default; allowStale:true bypasses TTL for fallback
+const readCache = (key, { allowStale = false } = {}) => {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const obj = JSON.parse(raw);
-    if (!obj?.fetchedAt || Date.now() - obj.fetchedAt > ONE_DAY) return null;
+    if (!obj?.fetchedAt) return null;
+    if (!allowStale && Date.now() - obj.fetchedAt > ONE_DAY) return null;
     return obj.data;
   } catch {
     return null;
@@ -54,6 +56,8 @@ const LEVEL_TO_PRICE = {
   expensive: '$$$',
   'very expensive': '$$$$',
 };
+const ALL_LEVELS = ['inexpensive', 'moderate', 'expensive', 'very expensive'];
+
 // normalize Google price level (string/number) → '$'...'$$$$'
 const googlePriceToDollar = (v) => {
   if (!v && v !== 0) return null;
@@ -62,8 +66,7 @@ const googlePriceToDollar = (v) => {
     if (s.includes('VERY') && s.includes('EXPENSIVE')) return '$$$$';
     if (s.includes('EXPENSIVE')) return '$$$';
     if (s.includes('MODERATE')) return '$$';
-    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE'))
-      return '$';
+    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE')) return '$';
     return null;
   }
   if (typeof v === 'number') {
@@ -78,10 +81,17 @@ const googlePriceToDollar = (v) => {
 const FALLBACK_IMG =
   'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
 
-const buildPhotoUrl = (city, photoName) =>
-  photoName
-    ? `/api/maps/activities/${encodeURIComponent(city)}?name=${encodeURIComponent(photoName)}&maxHeightPx=800`
-    : FALLBACK_IMG;
+// Google Places photo (uses public browser key if present) → else OSM static map
+const buildPhotoUrl = (photoRef, lat, lng) => {
+  const KEY = process.env.NEXT_PUBLIC_MAPS_API_KEY; // safe if referrer/HTTP restrictions are set
+  if (photoRef && KEY) {
+    return `https://places.googleapis.com/v1/${photoRef}/media?maxHeightPx=800&key=${KEY}`;
+  }
+  if (typeof lat === 'number' && typeof lng === 'number') {
+    return `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=15&size=800x600&markers=${lat},${lng},lightblue1`;
+  }
+  return FALLBACK_IMG;
+};
 
 const metersToMiles = (m) => (typeof m === 'number' ? m / 1609.344 : null);
 const haversineMiles = (a, b) => {
@@ -99,12 +109,14 @@ const haversineMiles = (a, b) => {
   return metersToMiles(d);
 };
 
+// bucket rating (coerces to number); keep your 5/4/3/2/1 rule
 const bucketStars = (r) => {
-  if (typeof r !== 'number') return null;
-  if (r >= 5) return 5;
-  if (r >= 4) return 4;
-  if (r >= 3) return 3;
-  if (r >= 2) return 2;
+  const n = Number(r);
+  if (!Number.isFinite(n)) return null;
+  if (n >= 5) return 5;
+  if (n >= 4) return 4;
+  if (n >= 3) return 3;
+  if (n >= 2) return 2;
   return 1;
 };
 
@@ -115,18 +127,21 @@ export default function HotelFilterApp() {
   // city + slug
   const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = useMemo(() => safeDecodeSlug(raw), [raw]);
-  const citySlug = useMemo(
-    () => encodeURIComponent(cityDecoded),
-    [cityDecoded]
-  );
+  const citySlug = useMemo(() => encodeURIComponent(cityDecoded), [cityDecoded]);
 
   // Filters (multi-select)
   const [filters, setFilters] = useState({
-    price: [], // '$', '$$', '$$$', '$$$$'
-    distance: [], // ['< 5mi', '< 10mi', ...]
-    rating: [], // [5,4,3,2,1]
+    price: [],       // '$', '$$', '$$$', '$$$$'
+    distance: [],    // ['< 5mi', '< 10mi', ...]
+    rating: [],      // [5,4,3,2,1]
   });
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
 
   const handleFilterChange = (category, value) => {
     setFilters((prev) => ({
@@ -144,36 +159,43 @@ export default function HotelFilterApp() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
-  // ---------- Fetch & merge hotels for all selected price buckets ----------
+  // ---------- Fetch & merge hotels for selected (or ALL) price buckets ----------
   useEffect(() => {
     if (!cityDecoded) return;
     let abort = false;
 
     async function fetchForLevel(levelOrNull) {
       const key = keyActivities(cityDecoded, levelOrNull);
-      const cached = readCache(key);
-      if (cached) return { from: levelOrNull, places: cached.places || [] };
 
+      // 1) fresh cache
+      const cachedFresh = readCache(key);
+      if (cachedFresh) return { from: levelOrNull, places: cachedFresh.places || [] };
+
+      // 2) otherwise API
       const headers = { activityType: 'hotels' };
       if (levelOrNull) headers.priceLevel = levelOrNull;
 
-      const res = await fetch(
-        `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
-        {
-          cache: 'no-store',
-          headers,
-        }
-      );
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(
-          j?.message || `Activities request failed (${res.status})`
+      try {
+        const res = await fetch(
+          `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
+          { cache: 'no-store', headers }
         );
+        if (!res.ok) {
+          // 3) stale cache fallback
+          const stale = readCache(key, { allowStale: true });
+          if (stale) return { from: levelOrNull, places: stale.places || [] };
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j?.message || `Activities request failed (${res.status})`);
+        }
+        const data = await res.json();
+        const places = Array.isArray(data?.places) ? data.places : [];
+        writeCache(key, { places });
+        return { from: levelOrNull, places };
+      } catch (e) {
+        const stale = readCache(key, { allowStale: true });
+        if (stale) return { from: levelOrNull, places: stale.places || [] };
+        throw e;
       }
-      const data = await res.json();
-      const places = Array.isArray(data?.places) ? data.places : [];
-      writeCache(key, { places });
-      return { from: levelOrNull, places };
     }
 
     async function load() {
@@ -184,12 +206,12 @@ export default function HotelFilterApp() {
         .map((d) => PRICE_TO_LEVEL[d])
         .filter(Boolean);
 
+      // If no price filters selected, fetch union of ALL levels + generic
+      const levelsToFetch =
+        selectedLevels.length ? selectedLevels : [null, ...ALL_LEVELS];
+
       try {
-        const batches = await Promise.all(
-          (selectedLevels.length ? selectedLevels : [null]).map((lvl) =>
-            fetchForLevel(lvl)
-          )
-        );
+        const batches = await Promise.all(levelsToFetch.map((lvl) => fetchForLevel(lvl)));
 
         const byId = new Map();
         for (const batch of batches) {
@@ -204,10 +226,9 @@ export default function HotelFilterApp() {
 
             const existing = byId.get(id);
 
-            // try to use photo from search result so images show immediately
             const photoRef = p?.photos?.[0]?.name || null;
             const initialImage = photoRef
-              ? buildPhotoUrl(cityDecoded, photoRef)
+              ? buildPhotoUrl(photoRef, p?.location?.latLng?.latitude ?? p?.location?.latitude, p?.location?.latLng?.longitude ?? p?.location?.longitude)
               : FALLBACK_IMG;
 
             const next = {
@@ -216,10 +237,9 @@ export default function HotelFilterApp() {
               name: p.displayName?.text || p.name || 'Unknown',
               address: p.formattedAddress || p.vicinity || '',
               image: existing?.image || initialImage,
-              rating:
-                typeof p.rating === 'number'
-                  ? p.rating
-                  : (existing?.rating ?? null),
+              rating: Number.isFinite(Number(p.rating))
+                ? Number(p.rating)
+                : (Number.isFinite(Number(existing?.rating)) ? Number(existing?.rating) : null),
               priceTag:
                 googlePriceToDollar(p.priceLevel) ??
                 existing?.priceTag ??
@@ -305,55 +325,53 @@ export default function HotelFilterApp() {
       return Promise.all(
         batch.map(async (it) => {
           const detailsId = it.placeId || null;
-          const needImage = !it.image || it.image === FALLBACK_IMG;
 
           const readFromPlace = (place) => {
+            const lat = place?.location?.latitude ?? place?.location?.lat ?? it.lat ?? null;
+            const lng = place?.location?.longitude ?? place?.location?.lng ?? it.lng ?? null;
             const photoRef = place?.photos?.[0]?.name || null;
-            const photoUrl =
-              needImage && photoRef
-                ? buildPhotoUrl(cityDecoded, photoRef)
-                : it.image;
+
+            const ratingNum = place?.rating != null ? Number(place.rating) : NaN;
+
             return {
               ...it,
-              image: photoRef ? photoUrl : it.image || FALLBACK_IMG,
-              _noPhoto: photoRef ? false : it._noPhoto || true,
-              rating:
-                typeof place?.rating === 'number'
-                  ? place.rating
-                  : (it.rating ?? null),
-              priceTag:
-                googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? null,
-              lat:
-                place?.location?.latitude ??
-                place?.location?.lat ??
-                it.lat ??
-                null,
-              lng:
-                place?.location?.longitude ??
-                place?.location?.lng ??
-                it.lng ??
-                null,
+              image: buildPhotoUrl(photoRef, lat, lng),
+              _noPhoto: !photoRef && !lat && !lng ? true : false,
+              rating: Number.isFinite(ratingNum)
+                ? ratingNum
+                : (Number.isFinite(Number(it.rating)) ? Number(it.rating) : null),
+              priceTag: googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? null,
+              lat,
+              lng,
             };
           };
 
           if (!detailsId) return { ...it, _noDetails: true };
 
           const ck = keyPlace(detailsId);
-          const cached = readCache(ck);
-          if (cached) return readFromPlace(cached);
 
+          // 1) fresh cache
+          const cachedFresh = readCache(ck);
+          if (cachedFresh) return readFromPlace(cachedFresh);
+
+          // 2) fetch; fallback to stale
           try {
             const res = await fetch(
               `/api/maps/place/${encodeURIComponent(detailsId)}`,
               { cache: 'no-store' }
             );
-            if (!res.ok)
+            if (!res.ok) {
+              const stale = readCache(ck, { allowStale: true });
+              if (stale) return readFromPlace(stale);
               throw new Error(`Place details failed (${res.status})`);
+            }
             const j = await res.json();
             const place = j?.place || j;
             writeCache(ck, place);
             return readFromPlace(place);
           } catch {
+            const stale = readCache(ck, { allowStale: true });
+            if (stale) return readFromPlace(stale);
             return { ...it, _detailsError: true };
           }
         })
@@ -368,13 +386,14 @@ export default function HotelFilterApp() {
         if (abort) break;
         const hydrated = await hydrateBatch(part);
 
+        // merge only when changed
         for (let i = 0; i < part.length; i++) {
           const idx = updated.findIndex((x) => x.id === part[i].id);
           if (idx >= 0 && !eqItem(updated[idx], hydrated[i])) {
             updated[idx] = hydrated[i];
           }
         }
-        await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => setTimeout(r, 0)); // yield to UI
       }
 
       // compute distances once if missing
@@ -390,10 +409,7 @@ export default function HotelFilterApp() {
             ? u
             : {
                 ...u,
-                distanceMiles: haversineMiles(center, {
-                  lat: u.lat,
-                  lng: u.lng,
-                }),
+                distanceMiles: haversineMiles(center, { lat: u.lat, lng: u.lng }),
               }
         );
       }
@@ -403,6 +419,7 @@ export default function HotelFilterApp() {
         updated.some((u, i) => !eqItem(u, items[i]));
 
       if (!abort && changed) setItems(updated);
+
       hydratingRef.current = false;
     })();
 
@@ -435,15 +452,18 @@ export default function HotelFilterApp() {
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
 
+      // Price: must match one of the selected $ buckets (if any)
       const matchesPrice =
         priceSelected.size === 0 ||
         (item.priceTag && priceSelected.has(item.priceTag));
 
+      // Rating: KEEP your exact logic (bucket must be in the selected set)
       const bucket = bucketStars(item.rating);
       const matchesRating =
         selectedRatingBuckets.size === 0 ||
         (bucket != null && selectedRatingBuckets.has(bucket));
 
+      // Distance: within largest selected threshold
       const matchesDistance =
         maxDistanceSelectedMiles == null ||
         (typeof item.distanceMiles === 'number' &&
@@ -608,6 +628,10 @@ export default function HotelFilterApp() {
                         src={item.image}
                         alt={item.name}
                         loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_IMG;
+                        }}
                         className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                       />
                     </div>

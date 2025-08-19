@@ -24,12 +24,14 @@ const keyActivities = (city, priceLevel) =>
   `maps:activities:${city.toLowerCase()}:${priceLevel || 'all'}:restaurants`;
 const keyPlace = (placeId) => `maps:place:${placeId}`;
 
-const readCache = (key) => {
+// read fresh by default; allowStale:true bypasses TTL for fallback
+const readCache = (key, { allowStale = false } = {}) => {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const obj = JSON.parse(raw);
-    if (!obj?.fetchedAt || Date.now() - obj.fetchedAt > ONE_DAY) return null;
+    if (!obj?.fetchedAt) return null;
+    if (!allowStale && Date.now() - obj.fetchedAt > ONE_DAY) return null;
     return obj.data;
   } catch {
     return null;
@@ -54,6 +56,8 @@ const LEVEL_TO_PRICE = {
   expensive: '$$$',
   'very expensive': '$$$$',
 };
+const ALL_LEVELS = ['inexpensive', 'moderate', 'expensive', 'very expensive'];
+
 // normalize Google price level (string/number) → '$'...'$$$$'
 const googlePriceToDollar = (v) => {
   if (!v && v !== 0) return null;
@@ -62,8 +66,7 @@ const googlePriceToDollar = (v) => {
     if (s.includes('VERY') && s.includes('EXPENSIVE')) return '$$$$';
     if (s.includes('EXPENSIVE')) return '$$$';
     if (s.includes('MODERATE')) return '$$';
-    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE'))
-      return '$';
+    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE')) return '$';
     return null;
   }
   if (typeof v === 'number') {
@@ -78,13 +81,28 @@ const googlePriceToDollar = (v) => {
 const FALLBACK_IMG =
   'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
 
-// use proxy to fetch photos correctly (prevents 404s)
-const buildPhotoUrl = (city, photoName) =>
-  photoName
-    ? `/api/maps/activities/${encodeURIComponent(city)}?name=${encodeURIComponent(
-        photoName
-      )}&maxHeightPx=800`
+const PUBLIC_MAPS_KEY = process.env.NEXT_PUBLIC_MAPS_API_KEY;
+
+// OSM static map as a no-key fallback (so you always show *something*)
+const osmStatic = (lat, lng) =>
+  typeof lat === 'number' && typeof lng === 'number'
+    ? `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=15&size=800x600&markers=${lat},${lng},lightblue1`
     : FALLBACK_IMG;
+
+// Google Places photo media URL (needs a public key in the browser)
+const buildPhotoUrl = (photoRef, lat, lng) => {
+  const KEY = process.env.NEXT_PUBLIC_MAPS_API_KEY; // safe to expose w/ referrer restrictions
+  if (photoRef && KEY) {
+    return `https://places.googleapis.com/v1/${photoRef}/media?maxHeightPx=800&key=${KEY}`;
+  }
+  if (typeof lat === 'number' && typeof lng === 'number') {
+    const z = 15;
+    const size = '400x300';
+    return `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=${z}&size=${size}&markers=${lat},${lng}`;
+  }
+  return FALLBACK_IMG;
+};
+
 
 const metersToMiles = (m) => (typeof m === 'number' ? m / 1609.344 : null);
 const haversineMiles = (a, b) => {
@@ -104,11 +122,12 @@ const haversineMiles = (a, b) => {
 
 // bucket rating
 const bucketStars = (r) => {
-  if (typeof r !== 'number') return null;
-  if (r >= 5) return 5;
-  if (r >= 4) return 4;
-  if (r >= 3) return 3;
-  if (r >= 2) return 2;
+  const n = Number(r);
+  if (!Number.isFinite(n)) return null;
+  if (n >= 5) return 5;
+  if (n >= 4) return 4;
+  if (n >= 3) return 3;
+  if (n >= 2) return 2;
   return 1;
 };
 
@@ -119,10 +138,7 @@ export default function FoodFilterApp() {
   // city + slug
   const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = useMemo(() => safeDecodeSlug(raw), [raw]);
-  const citySlug = useMemo(
-    () => encodeURIComponent(cityDecoded),
-    [cityDecoded]
-  );
+  const citySlug = useMemo(() => encodeURIComponent(cityDecoded), [cityDecoded]);
 
   // Filters (multi-select)
   const [filters, setFilters] = useState({
@@ -141,6 +157,12 @@ export default function FoodFilterApp() {
         : [...prev[category], value],
     }));
   };
+
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
   const clearAllFilters = () =>
     setFilters({ price: [], distance: [], rating: [], dietRestriction: '' });
 
@@ -149,33 +171,45 @@ export default function FoodFilterApp() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
-  // ---------- Fetch & merge activities for all selected price buckets ----------
+  // ---------- Fetch & merge activities for selected (or ALL) price buckets ----------
   useEffect(() => {
     if (!cityDecoded) return;
     let abort = false;
 
     async function fetchForLevel(levelOrNull) {
       const key = keyActivities(cityDecoded, levelOrNull);
-      const cached = readCache(key);
-      if (cached) return { from: levelOrNull, places: cached.places || [] };
 
+      // 1) Use fresh cache if available
+      const cachedFresh = readCache(key);
+      if (cachedFresh) return { from: levelOrNull, places: cachedFresh.places || [] };
+
+      // 2) Otherwise, hit API
       const headers = { activityType: 'restaurants' };
       if (levelOrNull) headers.priceLevel = levelOrNull;
 
-      const res = await fetch(
-        `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
-        { cache: 'no-store', headers }
-      );
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(
-          j?.message || `Activities request failed (${res.status})`
+      try {
+        const res = await fetch(
+          `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
+          { cache: 'no-store', headers }
         );
+        if (!res.ok) {
+          // 3) Fallback to stale cache if API isn't OK
+          const cachedStale = readCache(key, { allowStale: true });
+          if (cachedStale) return { from: levelOrNull, places: cachedStale.places || [] };
+
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j?.message || `Activities request failed (${res.status})`);
+        }
+        const data = await res.json();
+        const places = Array.isArray(data?.places) ? data.places : [];
+        writeCache(key, { places });
+        return { from: levelOrNull, places };
+      } catch (e) {
+        // 4) Network/other error -> stale fallback
+        const cachedStale = readCache(key, { allowStale: true });
+        if (cachedStale) return { from: levelOrNull, places: cachedStale.places || [] };
+        throw e;
       }
-      const data = await res.json();
-      const places = Array.isArray(data?.places) ? data.places : [];
-      writeCache(key, { places });
-      return { from: levelOrNull, places };
     }
 
     async function load() {
@@ -186,12 +220,12 @@ export default function FoodFilterApp() {
         .map((d) => PRICE_TO_LEVEL[d])
         .filter(Boolean);
 
+      // If no price filters selected, fetch union of ALL levels *plus* a generic query
+      const levelsToFetch =
+        selectedLevels.length ? selectedLevels : [null, ...ALL_LEVELS];
+
       try {
-        const batches = await Promise.all(
-          (selectedLevels.length ? selectedLevels : [null]).map((lvl) =>
-            fetchForLevel(lvl)
-          )
-        );
+        const batches = await Promise.all(levelsToFetch.map((lvl) => fetchForLevel(lvl)));
 
         const byId = new Map();
         for (const batch of batches) {
@@ -206,17 +240,13 @@ export default function FoodFilterApp() {
 
             const existing = byId.get(id);
 
-            const photoRef = p?.photos?.[0]?.name || null;
-            const initialImage = photoRef
-              ? buildPhotoUrl(cityDecoded, photoRef)
-              : FALLBACK_IMG;
-
+            // searchText payload rarely has photos; details hydration will fill it
             const next = {
               id,
               placeId: p.placeId || p.id || null,
               name: p.displayName?.text || p.name || 'Unknown',
               address: p.formattedAddress || p.vicinity || '',
-              image: existing?.image || initialImage,
+              image: existing?.image || FALLBACK_IMG,
               rating:
                 typeof p.rating === 'number'
                   ? p.rating
@@ -265,7 +295,7 @@ export default function FoodFilterApp() {
     };
   }, [cityDecoded, JSON.stringify(filters.price)]);
 
-  // ---------- Hydrate images/price/rating WHEN NEEDED, not only when length changes ----------
+  // ---------- Hydrate images/price/rating WHEN NEEDED ----------
   const eqItem = (a, b) =>
     a &&
     b &&
@@ -306,56 +336,52 @@ export default function FoodFilterApp() {
       return Promise.all(
         batch.map(async (it) => {
           const detailsId = it.placeId || null;
-          const needImage = !it.image || it.image === FALLBACK_IMG;
 
           const readFromPlace = (place) => {
+            const lat = place?.location?.latitude ?? place?.location?.lat ?? it.lat ?? null;
+            const lng = place?.location?.longitude ?? place?.location?.lng ?? it.lng ?? null;
             const photoRef = place?.photos?.[0]?.name || null;
-            const photoUrl =
-              needImage && photoRef
-                ? buildPhotoUrl(cityDecoded, photoRef)
-                : it.image;
+
+            const ratingNum = place?.rating != null ? Number(place.rating) : NaN;
 
             return {
               ...it,
-              image: photoRef ? photoUrl : it.image || FALLBACK_IMG,
-              _noPhoto: photoRef ? false : it._noPhoto || true,
-              rating:
-                typeof place?.rating === 'number'
-                  ? place.rating
-                  : (it.rating ?? null),
-              priceTag:
-                googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? null,
-              lat:
-                place?.location?.latitude ??
-                place?.location?.lat ??
-                it.lat ??
-                null,
-              lng:
-                place?.location?.longitude ??
-                place?.location?.lng ??
-                it.lng ??
-                null,
+              image: buildPhotoUrl(photoRef, lat, lng),
+              _noPhoto: !photoRef && !lat && !lng ? true : false,
+              rating: Number.isFinite(ratingNum)
+                ? ratingNum
+                : (Number.isFinite(Number(it.rating)) ? Number(it.rating) : null),
+              priceTag: googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? null,
+              lat,
+              lng,
             };
           };
 
           if (!detailsId) return { ...it, _noDetails: true };
-
           const ck = keyPlace(detailsId);
-          const cached = readCache(ck);
-          if (cached) return readFromPlace(cached);
 
+          // 1) Try fresh cache
+          const cachedFresh = readCache(ck);
+          if (cachedFresh) return readFromPlace(cachedFresh);
+
+          // 2) Fetch; on failure, stale fallback
           try {
             const res = await fetch(
               `/api/maps/place/${encodeURIComponent(detailsId)}`,
               { cache: 'no-store' }
             );
-            if (!res.ok)
+            if (!res.ok) {
+              const cachedStale = readCache(ck, { allowStale: true });
+              if (cachedStale) return readFromPlace(cachedStale);
               throw new Error(`Place details failed (${res.status})`);
+            }
             const j = await res.json();
             const place = j?.place || j;
             writeCache(ck, place);
             return readFromPlace(place);
           } catch {
+            const cachedStale = readCache(ck, { allowStale: true });
+            if (cachedStale) return readFromPlace(cachedStale);
             return { ...it, _detailsError: true };
           }
         })
@@ -634,6 +660,11 @@ export default function FoodFilterApp() {
                         src={item.image}
                         alt={item.name}
                         loading="lazy"
+                        onError={(e) => {
+                          // graceful fallback if photo URL fails
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_IMG;
+                        }}
                         className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                       />
                     </div>

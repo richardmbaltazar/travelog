@@ -21,7 +21,7 @@ import {
   Globe,
 } from 'lucide-react';
 
-import { getDashboardWithCache } from '@/lib/cityDataCache';
+import { getPrepWithCache } from '@/lib/cityDataCache';
 
 export default function PrepPage() {
   const { destination } = useParams();
@@ -211,7 +211,7 @@ export default function PrepPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await getDashboardWithCache(cityDecoded);
+        const data = await getPrepWithCache(cityDecoded);
         if (cancelled) return;
 
         // ---- Documents (support both shapes) ----
