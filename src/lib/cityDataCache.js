@@ -110,9 +110,7 @@ function lookupLocalLanguage(slug) {
   try {
     const s = String(slug || '').toLowerCase();
     const rec = Array.isArray(languageDataset)
-      ? languageDataset.find(
-          (r) => String(r?.slug || '').toLowerCase() === s
-        )
+      ? languageDataset.find((r) => String(r?.slug || '').toLowerCase() === s)
       : null;
     return rec ? { phrases: rec } : null;
   } catch {
@@ -143,7 +141,11 @@ export async function getLanguageWithCache(
     if (res.ok) {
       const json = await res.json().catch(() => ({}));
       const phrases = json?.phrases;
-      if (phrases && typeof phrases === 'object' && Object.keys(phrases).length > 0) {
+      if (
+        phrases &&
+        typeof phrases === 'object' &&
+        Object.keys(phrases).length > 0
+      ) {
         data = json;
       }
     }
@@ -391,10 +393,10 @@ export async function getActivitiesWithCache(
   if (priceLevel) headers.priceLevel = priceLevel;
   if (detailed) headers.detailed = 'true';
 
-  const res = await fetch(
-    `/api/maps/activities/${encodeURIComponent(city)}`,
-    { cache: 'no-store', headers }
-  );
+  const res = await fetch(`/api/maps/activities/${encodeURIComponent(city)}`, {
+    cache: 'no-store',
+    headers,
+  });
 
   if (!res.ok) {
     const cached = readLS(key)?.data;
@@ -441,7 +443,11 @@ export async function getPlaceDetailsWithCache(
   return place;
 }
 
-export function clearActivitiesCache(city, priceLevel = null, type = 'restaurants') {
+export function clearActivitiesCache(
+  city,
+  priceLevel = null,
+  type = 'restaurants'
+) {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(actsKey(city, priceLevel, type));
 }
