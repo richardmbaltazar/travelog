@@ -26,6 +26,8 @@ async function getCountryInfo(country) {
 }
 
 export async function getAllDestinationInfo(city) {
+  await connectDB();
+  const cityInfo = await getCityInfo(city);
   const countryInfo = await getCountryInfo(cityInfo.country);
 
   const template = {
