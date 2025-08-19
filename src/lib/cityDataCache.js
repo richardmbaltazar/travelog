@@ -334,7 +334,7 @@ export async function getPrepWithCache(
 }
 
 /* =========================================================
- * MAPS: Activities & Place Details cache (Food page)
+ * MAPS: Activities & Place Details cache (Food/Hotels/Places page)
  * ======================================================= */
 
 // Keep keys compatible with your current page logic
