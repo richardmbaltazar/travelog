@@ -190,32 +190,142 @@ function _readLS(key) {
     return null;
   }
 }
-
 function _writeLS(key, data) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(key, JSON.stringify({ fetchedAt: now(), data }));
   } catch {}
 }
-
 function _clearLS(key) {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(key);
 }
 
-// Accept useful JSON even if status isn't 200
+// decode repeatedly (handles %2520-style)
+function _deepDecode(s = '') {
+  try {
+    let prev = String(s);
+    let cur = decodeURIComponent(prev);
+    while (cur !== prev) {
+      prev = cur;
+      cur = decodeURIComponent(prev);
+    }
+    return cur;
+  } catch {
+    return String(s);
+  }
+}
+
+/** Accept useful JSON even if status isn't 200 */
 async function fetchJsonAllowing500(url) {
   const res = await fetch(url, { cache: 'no-store' });
   let json = null;
   try {
     json = await res.json();
   } catch {}
+  // if the route returned valid payload despite a 500, use it
   if (json && (json.current || json.forecast)) return json;
   if (!res.ok) {
     const msg = (json && (json.message || json.error)) || `HTTP ${res.status}`;
     throw new Error(msg);
   }
   return json;
+}
+
+/** Client-side Open-Meteo fallback */
+async function clientForecastFallback(city, days) {
+  const name = _deepDecode(city);
+  const nDays = Math.max(1, Math.min(parseInt(days, 10) || 7, 14));
+
+  try {
+    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+      name
+    )}&count=1`;
+    const geo = await (await fetch(geoUrl)).json();
+    if (!geo?.results?.length) throw new Error('city not found');
+
+    const { latitude, longitude, timezone } = geo.results[0];
+
+    const fcUrl =
+      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_mean,weathercode` +
+      `&forecast_days=${nDays}&timezone=${encodeURIComponent(timezone)}`;
+    const daily = await (await fetch(fcUrl)).json();
+
+    const toF = (c) => Math.round((c * 9) / 5 + 32);
+
+    const codeToText = (code) => {
+      const m = {
+        0: 'Sunny',
+        1: 'Mainly Clear',
+        2: 'Partly Cloudy',
+        3: 'Cloudy',
+        45: 'Fog',
+        48: 'Fog',
+        51: 'Drizzle',
+        53: 'Drizzle',
+        55: 'Drizzle',
+        56: 'Freezing Drizzle',
+        57: 'Freezing Drizzle',
+        61: 'Rain',
+        63: 'Rain',
+        65: 'Heavy Rain',
+        66: 'Freezing Rain',
+        67: 'Freezing Rain',
+        71: 'Snow',
+        73: 'Snow',
+        75: 'Heavy Snow',
+        77: 'Snow Grains',
+        80: 'Rain Showers',
+        81: 'Rain Showers',
+        82: 'Heavy Showers',
+        85: 'Snow Showers',
+        86: 'Snow Showers',
+        95: 'Thunderstorm',
+        96: 'Thunderstorm',
+        99: 'Thunderstorm',
+      };
+      return m[code] || 'Partly Cloudy';
+    };
+
+    const codeToIcon = (code) => {
+      if (code === 0) return 'sunny';
+      if (code === 1 || code === 2) return 'partly-cloudy';
+      if (code === 3 || code === 45 || code === 48) return 'cloudy';
+      if (
+        (code >= 51 && code <= 57) ||
+        (code >= 61 && code <= 67) ||
+        (code >= 80 && code <= 82) ||
+        code === 95 ||
+        code === 96 ||
+        code === 99
+      )
+        return 'rain';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+        return 'snow';
+      return 'partly-cloudy';
+    };
+
+    const forecastday = daily.daily.time.map((date, i) => {
+      const wcode = daily.daily.weathercode[i];
+      return {
+        date,
+        day: {
+          maxtemp_f: toF(daily.daily.temperature_2m_max[i]),
+          mintemp_f: toF(daily.daily.temperature_2m_min[i]),
+          chance_of_rain: daily.daily.precipitation_probability_mean?.[i] ?? 0,
+          condition: {
+            text: codeToText(wcode),
+            icon: codeToIcon(wcode),
+          },
+        },
+      };
+    });
+
+    return { forecast: { forecastday } };
+  } catch {
+    return null;
+  }
 }
 
 export async function getCurrentWeatherWithCache(
@@ -228,16 +338,19 @@ export async function getCurrentWeatherWithCache(
     return cached.data;
   }
 
+  const decoded = _deepDecode(city);
+  const encodedOnce = encodeURIComponent(decoded);
+
   try {
     const data = await fetchJsonAllowing500(
-      `/api/weather/${encodeURIComponent(city)}/current`
+      `/api/weather/${encodedOnce}/current`
     );
     if (data?.current) {
       _writeLS(key, data);
       return data;
     }
     if (cached?.data) return cached.data;
-    throw new Error(`Failed to fetch current weather for ${city}`);
+    throw new Error(`Failed to fetch current weather for ${decoded}`);
   } catch (e) {
     if (cached?.data) return cached.data;
     throw e;
@@ -255,17 +368,32 @@ export async function getForecastWeatherWithCache(
     return cached.data;
   }
 
+  const decoded = _deepDecode(city);
+  const encodedOnce = encodeURIComponent(decoded);
+
   try {
     const data = await fetchJsonAllowing500(
-      `/api/weather/${encodeURIComponent(city)}/forecast/${days}`
+      `/api/weather/${encodedOnce}/forecast/${days}`
     );
     if (Array.isArray(data?.forecast?.forecastday)) {
       _writeLS(key, data);
       return data;
     }
+
+    const alt = await clientForecastFallback(decoded, days);
+    if (alt?.forecast?.forecastday) {
+      _writeLS(key, alt);
+      return alt;
+    }
+
     if (cached?.data) return cached.data;
-    throw new Error(`Failed to fetch forecast for ${city}`);
+    throw new Error(`Failed to fetch forecast for ${decoded}`);
   } catch (e) {
+    const alt = await clientForecastFallback(decoded, days);
+    if (alt?.forecast?.forecastday) {
+      _writeLS(key, alt);
+      return alt;
+    }
     if (cached?.data) return cached.data;
     throw e;
   }

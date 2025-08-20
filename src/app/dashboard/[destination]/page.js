@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { auth } from '@/lib/firebase';
@@ -16,10 +15,6 @@ import {
   CloudRain,
   CloudSnow,
   Wind,
-  Cloud,
-  CloudRain,
-  CloudSnow,
-  Wind,
   Calendar,
   Utensils,
   Camera,
@@ -30,16 +25,54 @@ import {
   User,
   BookOpen,
   Menu,
+  Car,
+  FileText,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // cached dashboard fetch
 import { getDashboardWithCache } from '@/lib/cityDataCache';
 
+/* ---------- added constants ---------- */
+const pastel = {
+  orange: 'bg-gradient-to-r from-[#FFB26B] to-[#FF8A5B]',
+  blue: 'bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA]',
+  green: 'bg-gradient-to-r from-[#A8E6CF] to-[#56C596]',
+  purple: 'bg-gradient-to-r from-[#BC8CF2] to-[#A073E8]',
+};
+
+const brandBlue = '#3CA1DA';
+/* ------------------------------------ */
+
 export default function DashboardPage() {
   const router = useRouter();
   const { destination } = useParams();
   const [user, authLoading] = useAuthState(auth);
+
+  // simple loader-aware nav helper (added)
+  const navigateWithLoader = (href) => {
+    try {
+      // (optional) show a tiny loader badge
+      const id = 'global-loading';
+      if (!document.getElementById(id)) {
+        const el = document.createElement('div');
+        el.id = id;
+        el.style.position = 'fixed';
+        el.style.top = '12px';
+        el.style.right = '12px';
+        el.style.padding = '6px 10px';
+        el.style.background = '#fff';
+        el.style.border = '1px solid #e5e7eb';
+        el.style.borderRadius = '9999px';
+        el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.08)';
+        el.style.font = '12px system-ui, sans-serif';
+        el.style.zIndex = '9999';
+        el.textContent = 'Loading…';
+        document.body.appendChild(el);
+      }
+    } catch {}
+    router.push(href);
+  };
 
   // Canonical decoded city (for display / fetching)
   const decodedCity = useMemo(
@@ -54,20 +87,6 @@ export default function DashboardPage() {
   );
 
   // sheet/menu state
-  const [user, authLoading] = useAuthState(auth);
-
-  // Canonical decoded city (for display / fetching)
-  const decodedCity = useMemo(
-    () => decodeURIComponent(String(destination || '')).trim(),
-    [destination]
-  );
-
-  // Canonical slug (for URLs only)
-  const citySlug = useMemo(
-    () => encodeURIComponent(decodedCity),
-    [decodedCity]
-  );
-
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
 
@@ -96,7 +115,6 @@ export default function DashboardPage() {
       setCityLoading(true);
       setCityError(null);
       try {
-        // single call with cache (24h default)
         const data = await getDashboardWithCache(decodedCity);
         if (!abort) setCityData(data);
       } catch (e) {
@@ -286,9 +304,10 @@ export default function DashboardPage() {
     const end = localStorage.getItem('travelogEndDate');
 
     if (start && end) {
-      // use the canonical slug to avoid double-encoding
       router.push(
-        `/dashboard/${citySlug}/plan?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
+        `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
+          start
+        )}&end=${encodeURIComponent(end)}`
       );
     } else {
       alert('Missing trip data!');
@@ -314,14 +333,12 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
       {/* Hero Section */}
       <div className="relative px-6 pt-8 pb-6">
         <div className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10" />
           <Image
-            src={heroSrc}
-            alt={`${decodedCity} landscape`}
             src={heroSrc}
             alt={`${decodedCity} landscape`}
             fill
@@ -331,8 +348,6 @@ export default function DashboardPage() {
           />
           <div className="absolute bottom-6 left-6 right-6 z-20 text-white">
             <h1 className="text-3xl font-bold mb-2">
-              {decodedCity}
-              {cityData?.country ? `, ${cityData.country}` : ''}
               {decodedCity}
               {cityData?.country ? `, ${cityData.country}` : ''}
             </h1>
@@ -353,11 +368,6 @@ export default function DashboardPage() {
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              {weatherLoading ? (
-                <Sun className="w-8 h-8 animate-pulse" />
-              ) : (
-                <WeatherIcon />
-              )}
               {weatherLoading ? (
                 <Sun className="w-8 h-8 animate-pulse" />
               ) : (
@@ -386,16 +396,15 @@ export default function DashboardPage() {
               <div className="flex items-center">
                 <MapPin className="w-4 h-4 mr-2" />
                 <span className="text-sm">{decodedCity}</span>
-                <span className="text-sm">{decodedCity}</span>
               </div>
             </div>
           </div>
         </button>
       </div>
+
       {/* Quick Actions */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">
-          Explore {decodedCity}
           Explore {decodedCity}
         </h2>
         <div className="grid grid-cols-2 gap-4 auto-rows-fr">
@@ -403,9 +412,12 @@ export default function DashboardPage() {
             <button
               key={idx}
               onClick={() => router.push(action.route)}
-              className={`${action.color} ${action.size} rounded-2xl text-white p-6 shadow-lg flex flex-col justify-between transition-all duration-200 transform hover:scale-105 hover:shadow-xl`}
+              className={`${action.colors} ${action.size} rounded-2xl text-white p-6 shadow-lg flex flex-col justify-between transition-all duration-200 transform hover:scale-105 hover:shadow-xl`}
             >
-              <div>{action.icon}</div>
+              <div>
+                {/* render icon component type */}
+                {React.createElement(action.icon, { className: 'w-6 h-6' })}
+              </div>
               <div>
                 <h3 className="font-semibold">{action.title}</h3>
               </div>
@@ -413,6 +425,7 @@ export default function DashboardPage() {
           ))}
         </div>
       </div>
+
       {/* Features */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Plan Your Trip</h2>
@@ -429,6 +442,7 @@ export default function DashboardPage() {
           ))}
         </div>
       </div>
+
       {/* CTA */}
       <div className="px-6 mb-8">
         <button
@@ -438,6 +452,7 @@ export default function DashboardPage() {
           Create My Trip Plan
         </button>
       </div>
+
       {/* Reviews */}
       <div className="px-6 mb-8">
         <div className="flex justify-between mb-4">
@@ -450,7 +465,6 @@ export default function DashboardPage() {
           </button>
         </div>
         <div className="space-y-4">
-          {[...reviews].map((review) => (
           {[...reviews].map((review) => (
             <div
               key={review.id}
@@ -480,6 +494,7 @@ export default function DashboardPage() {
           ))}
         </div>
       </div>
+
       {/* BurgerMenu and EditProfileOverlay*/}
       <AnimatePresence>
         {isMenuOpen && (

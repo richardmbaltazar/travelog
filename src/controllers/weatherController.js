@@ -79,7 +79,7 @@ export async function getWeatherForecast(city, days) {
       return m[code] || 'Partly Cloudy';
     };
 
-    // map to your icon set
+    // map to icon set
     const codeToIcon = (code) => {
       if (code === 0) return 'sunny';
       if (code === 1 || code === 2) return 'partly-cloudy';

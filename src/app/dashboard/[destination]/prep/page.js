@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
 import {
   FileText,
   CreditCard,
@@ -21,35 +19,12 @@ import {
   ArrowLeft,
   RefreshCw,
   Globe,
-  RefreshCw,
-  Globe,
 } from 'lucide-react';
 
 import { getPrepWithCache } from '@/lib/cityDataCache';
 
 export default function PrepPage() {
   const { destination } = useParams();
-  const router = useRouter();
-
-  // decode any %2520-style double encodes
-  const safeDecodeSlug = (s = '') => {
-    try {
-      let prev = String(s);
-      let cur = decodeURIComponent(prev);
-      while (cur !== prev) {
-        prev = cur;
-        cur = decodeURIComponent(prev);
-      }
-      return cur;
-    } catch {
-      return String(s);
-    }
-  };
-
-  const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
-  const cityDecoded = safeDecodeSlug(raw);
-  const citySlug = encodeURIComponent(cityDecoded);
-
   const router = useRouter();
 
   // decode any %2520-style double encodes
@@ -156,8 +131,6 @@ export default function PrepPage() {
   };
 
   // ===== Flag helpers =====
-
-  // emoji 🇺🇸 -> "US"
   const iso2FromEmoji = (emoji = '') => {
     if (!emoji) return null;
     const cps = Array.from(emoji, (ch) => ch.codePointAt(0) || 0);
@@ -170,7 +143,6 @@ export default function PrepPage() {
     return /^[A-Z]{2}$/.test(code) ? code : null;
   };
 
-  // "US" -> 🇺🇸
   const emojiFromISO2 = (iso2 = '') => {
     const code = String(iso2).toUpperCase();
     if (!/^[A-Z]{2}$/.test(code)) return '';
@@ -180,7 +152,6 @@ export default function PrepPage() {
     );
   };
 
-  // Country-name → ISO2 (covers your city list)
   const ISO_FROM_NAME = new Map([
     ['thailand', 'TH'],
     ['united kingdom', 'GB'],
@@ -226,7 +197,6 @@ export default function PrepPage() {
     return ISO_FROM_NAME.get(key) || null;
   };
 
-  // FlagCDN URL from ISO2 or emoji
   const flagCdnUrl = ({ emoji, iso2 }) => {
     const code = (iso2 || iso2FromEmoji(emoji || '') || '').toLowerCase();
     return code ? `https://flagcdn.com/w40/${code}.png` : null;
@@ -356,8 +326,8 @@ export default function PrepPage() {
           city: data.city || cityDecoded,
           currency: currencyCode,
           currencySymbol,
-          flag: flagEmoji, // keep emoji fallback
-          countryCode: iso2, // normalized ISO2 if known
+          flag: flagEmoji,
+          countryCode: iso2,
         });
 
         setCurrencyInfo({
@@ -392,6 +362,7 @@ export default function PrepPage() {
         return 'text-gray-600 bg-gray-50';
     }
   };
+
   const getStatusIcon = (status) => {
     switch (status) {
       case 'required':
@@ -405,8 +376,6 @@ export default function PrepPage() {
 
   const formatCurrency = (value, currency) =>
     new Intl.NumberFormat('en-US', {
-  const formatCurrency = (value, currency) =>
-    new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency,
       minimumFractionDigits: currency === 'JPY' ? 0 : 2,
@@ -414,13 +383,10 @@ export default function PrepPage() {
 
   if (!destinationData) return <div>Loading...</div>;
 
-  if (!destinationData) return <div>Loading...</div>;
-
   return (
     <div className="w-full min-h-screen bg-[#fefaf6] px-4 py-6">
       <div className="w-full max-w-screen-sm mx-auto bg-white px-4 py-5 sm:px-6 rounded-2xl shadow-lg border border-gray-100">
         <button
-          onClick={() => router.push(`/dashboard/${citySlug}`)}
           onClick={() => router.push(`/dashboard/${citySlug}`)}
           className="flex items-center text-sm text-blue-600 hover:underline mb-4"
         >
@@ -430,22 +396,6 @@ export default function PrepPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
           <div className="flex items-center space-x-3">
-            {(() => {
-              const url = flagCdnUrl({
-                emoji: destinationData.flag,
-                iso2: destinationData.countryCode,
-              });
-              return url && !flagImgError ? (
-                <img
-                  src={url}
-                  alt={`${destinationData.country} flag`}
-                  className="h-6 w-8 rounded-sm ring-1 ring-gray-200 object-cover"
-                  onError={() => setFlagImgError(true)}
-                />
-              ) : (
-                <div className="text-3xl">{destinationData.flag}</div>
-              );
-            })()}
             {(() => {
               const url = flagCdnUrl({
                 emoji: destinationData.flag,
@@ -511,7 +461,6 @@ export default function PrepPage() {
               <div
                 key={i}
                 className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow"
-                className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow"
               >
                 <div className="flex space-x-3 items-start">
                   <div className="text-gray-600 mt-1">{doc.icon}</div>
@@ -535,87 +484,9 @@ export default function PrepPage() {
                           </h4>
                         )}
                         <span
-                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}
-                        >
-                          {getStatusIcon(doc.status)}
-                          <span className="ml-1 capitalize">
-                            {doc.status.replace('_', ' ')}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {doc.url ? (
-                      <a
-                        href={doc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-blue-600 hover:underline mb-2 inline-block break-all"
-                        title={doc.url}
-                      >
-                        {getDomain(doc.url)}
-                      </a>
-                    ) : null}
-
-                    {doc.validityNeeded ? (
-                      <p className="text-sm text-gray-600 mb-2">
-                        <strong>Validity:</strong>{' '}
-                        {stripBold(doc.validityNeeded)}
-                      </p>
-                    ) : null}
-
-                    {Array.isArray(doc.lines) && doc.lines.length > 0 ? (
-                      <>
-                        <ul className="mt-1 space-y-1">
-                          {(expanded[i]
-                            ? doc.lines
-                            : doc.lines.slice(0, 3)
-                          ).map((line, j) => (
-                            <li key={j} className="text-sm text-gray-700 flex">
-                              <span className="mt-1 mr-2 inline-block h-1.5 w-1.5 rounded-full bg-gray-400" />
-                              <span className="leading-5">
-                                {autoLinkAndStrip(line)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                        {doc.lines.length > 3 && (
-                          <button
-                            onClick={() => toggleCard(i)}
-                            className="mt-2 text-xs font-medium text-blue-600 hover:underline"
-                          >
-                            {expanded[i]
-                              ? 'Show less'
-                              : `Show ${doc.lines.length - 3} more`}
-                          </button>
-                        )}
-                      </>
-                    ) : doc.notes ? (
-                      <p className="text-sm text-gray-500">
-                        {stripBold(doc.notes)}
-                      </p>
-                    ) : null}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-3 mb-1">
-                      <div className="flex items-center gap-2 min-w-0">
-                        {doc.url ? (
-                          <>
-                            <img
-                              src={faviconFor(doc.url)}
-                              alt=""
-                              className="h-4 w-4 rounded-sm ring-1 ring-gray-200"
-                            />
-                            <span className="text-sm font-semibold text-gray-900 truncate">
-                              {stripBold(doc.type)}
-                            </span>
-                          </>
-                        ) : (
-                          <h4 className="text-sm font-semibold text-gray-900">
-                            {stripBold(doc.type)}
-                          </h4>
-                        )}
-                        <span
-                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}
+                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
+                            doc.status
+                          )}`}
                         >
                           {getStatusIcon(doc.status)}
                           <span className="ml-1 capitalize">
@@ -686,14 +557,11 @@ export default function PrepPage() {
               <h3 className="text-lg font-semibold text-gray-900">
                 1 USD = {destinationData.currencySymbol}
                 {currencyInfo?.exchangeRate?.toFixed(2)}
-                1 USD = {destinationData.currencySymbol}
-                {currencyInfo?.exchangeRate?.toFixed(2)}
               </h3>
               <div className="text-sm text-gray-600 flex items-center">
                 <RefreshCw className="w-4 h-4 mr-1" /> {lastUpdated}
               </div>
             </div>
-
 
             <div>
               <button
@@ -714,7 +582,6 @@ export default function PrepPage() {
                   <span className="text-blue-600 font-semibold">
                     {formatCurrency(
                       (Number(amount) || 0) * (currencyInfo?.exchangeRate || 1),
-                      (Number(amount) || 0) * (currencyInfo?.exchangeRate || 1),
                       destinationData.currency
                     )}
                   </span>
@@ -727,21 +594,6 @@ export default function PrepPage() {
                 Payment Methods
               </h4>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {currencyInfo &&
-                  Object.entries(currencyInfo.paymentMethods).map(
-                    ([method, { accepted, icon }]) => (
-                      <div
-                        key={method}
-                        className="border border-gray-200 rounded-lg p-4 text-center"
-                      >
-                        <div className="flex justify-center mb-2 text-gray-700">
-                          {icon}
-                        </div>
-                        <div className="font-medium capitalize">{method}</div>
-                        <div className="text-sm text-gray-500">{accepted}</div>
-                      </div>
-                    )
-                  )}
                 {currencyInfo &&
                   Object.entries(currencyInfo.paymentMethods).map(
                     ([method, { accepted, icon }]) => (

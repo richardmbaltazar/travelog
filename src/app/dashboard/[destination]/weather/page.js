@@ -1,12 +1,12 @@
-// src/app/dashboard/[destination]/weather/page.js
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   Cloud,
   CloudRain,
-  Sun,
   CloudSnow,
+  CloudFog,
+  Sun,
   Wind,
   Droplets,
   Eye,
@@ -21,13 +21,13 @@ import {
   getForecastWeatherWithCache,
 } from '@/lib/cityDataCache';
 
-const WeatherApp = ({ onClose }) => {
+const WeatherApp = () => {
   const [currentWeather, setCurrentWeather] = useState(null);
   const [forecast, setForecast] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const router = useRouter();
-  const { destination } = useParams(); // use `destination` from URL params
+  const { destination } = useParams();
 
   // Remove loader if it survived to this page
   useEffect(() => {
@@ -37,7 +37,10 @@ const WeatherApp = ({ onClose }) => {
 
   // decode the destination name for display purposes
   const decodedDestination = useMemo(
-    () => decodeURIComponent(Array.isArray(destination) ? destination[0] : destination || ''),
+    () =>
+      decodeURIComponent(
+        Array.isArray(destination) ? destination[0] : destination || ''
+      ),
     [destination]
   );
 
@@ -56,22 +59,22 @@ const WeatherApp = ({ onClose }) => {
         // normalize a couple fields (without changing your render structure)
         const normalizedCurrent = {
           ...weatherData.current,
-          // your UI references visibility_miles, WeatherAPI uses vis_miles
           visibility_miles: weatherData.current?.vis_miles ?? null,
-          conditionText:
-            String(weatherData.current?.condition?.text || '').toLowerCase(),
+          // lower-cased condition for icon matching
+          conditionText: String(
+            weatherData.current?.condition?.text || ''
+          ).toLowerCase(),
         };
 
         setCurrentWeather(normalizedCurrent);
 
         // forecast (accept body even if HTTP 500)
         const forecastData = await getForecastWeatherWithCache(dest, 7);
-
         const days = Array.isArray(forecastData?.forecast?.forecastday)
           ? forecastData.forecast.forecastday.slice(0, 7)
           : [];
-
         setForecast(days);
+
         setLoading(false);
       } catch (err) {
         setError(err?.message || 'Failed to fetch weather');
@@ -82,25 +85,44 @@ const WeatherApp = ({ onClose }) => {
     fetchWeather();
   }, [destination]);
 
-  if (loading) {
-    return <p>Loading...</p>;
-  }
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p className="text-red-500">{error}</p>;
 
-  if (error) {
-    return <p className="text-red-500">{error}</p>;
-  }
+  /**
+   * Return the right icon based on either:
+   *  - a descriptive text (e.g., "Fog", "Light rain", "Partly Cloudy")
+   *  - OR the controller’s icon hint string ('sunny'|'partly-cloudy'|'cloudy'|'rain'|'snow')
+   */
+  const getWeatherIcon = (textOrHint = '', size = 'w-6 h-6') => {
+    const s = String(textOrHint).toLowerCase().trim();
+    const cls = size;
 
-  // Use condition *text* for icons (your previous code used the icon URL)
-  const getWeatherIcon = (conditionText = '', size = 'w-6 h-6') => {
-    const c = String(conditionText).toLowerCase();
-    const iconClass = `${size}`;
+    // 1) Respect the controller's canonical hints first
+    if (s === 'snow') return <CloudSnow className={`${cls} text-blue-300`} />;
+    if (s === 'rain') return <CloudRain className={`${cls} text-blue-600`} />;
+    if (s === 'cloudy' || s === 'partly-cloudy')
+      return <Cloud className={`${cls} text-gray-500`} />;
+    if (s === 'sunny') return <Sun className={`${cls} text-amber-500`} />;
 
-    if (c.includes('snow')) return <CloudSnow className={`${iconClass} text-blue-300`} />;
-    if (c.includes('rain') || c.includes('drizzle') || c.includes('shower'))
-      return <CloudRain className={`${iconClass} text-blue-600`} />;
-    if (c.includes('cloud')) return <Cloud className={`${iconClass} text-gray-500`} />;
-    if (c.includes('sunny') || c.includes('clear')) return <Sun className={`${iconClass} text-amber-500`} />;
-    return <Sun className={`${iconClass} text-amber-500`} />;
+    // 2) Fall back to keyword detection from descriptive texts
+    if (/(snow|blizzard|flurries|sleet)/i.test(s)) {
+      return <CloudSnow className={`${cls} text-blue-300`} />;
+    }
+    if (/(rain|drizzle|shower|thunder|storm)/i.test(s)) {
+      return <CloudRain className={`${cls} text-blue-600`} />;
+    }
+    if (/(fog|mist|haze|smoke)/i.test(s)) {
+      return <CloudFog className={`${cls} text-gray-400`} />;
+    }
+    if (/(overcast|cloud)/i.test(s)) {
+      return <Cloud className={`${cls} text-gray-500`} />;
+    }
+    if (/(sunny|clear)/i.test(s)) {
+      return <Sun className={`${cls} text-amber-500`} />;
+    }
+
+    // 3) Unknown → neutral cloud (safer than "sunny")
+    return <Cloud className={`${cls} text-gray-500`} />;
   };
 
   const formatDate = (dateString) => {
@@ -122,7 +144,9 @@ const WeatherApp = ({ onClose }) => {
       <div className="relative w-full max-w-[500px] md:max-w-[600px] lg:max-w-[700px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] overflow-y-auto">
         {/* Close Button */}
         <button
-          onClick={() => router.push(`/dashboard/${destination}`)} // Ensure dynamic routing with `destination`
+          onClick={() =>
+            router.push(`/dashboard/${encodeURIComponent(decodedDestination)}`)
+          }
           className="absolute top-1 right-2 z-10 p-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition-all duration-200"
         >
           <X className="w-4 h-4 text-gray-600" />
@@ -225,17 +249,19 @@ const WeatherApp = ({ onClose }) => {
         {/* Forecast Section */}
         <div className="p-6">
           <h3 className="text-sm font-semibold text-gray-900 mb-4 uppercase tracking-wide">
-            3-Day Forecast
+            7-Day Forecast
           </h3>
           <div className="space-y-3">
-            {forecast.slice(0, 7).map((day, index) => (
             {forecast.slice(0, 7).map((day, index) => (
               <div
                 key={index}
                 className="flex items-center justify-between py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all duration-200"
               >
                 <div className="flex items-center space-x-4 flex-1">
-                  {getWeatherIcon(day?.day?.condition?.text, 'w-6 h-6')}
+                  {getWeatherIcon(
+                    day?.day?.condition?.icon || day?.day?.condition?.text,
+                    'w-6 h-6'
+                  )}
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-gray-900 min-w-[70px]">
