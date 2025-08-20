@@ -3,10 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Montserrat } from 'next/font/google';
-import {
-  getDashboardWithCache,
-  getLanguageWithCache,
-} from '@/lib/cityDataCache';
+import { getDashboardWithCache } from '@/lib/cityDataCache';
 
 const montserrat = Montserrat({ subsets: ['latin'], weight: ['400', '600'] });
 
@@ -239,19 +236,26 @@ export default function LanguagePage() {
         let got = null;
         let lastErr = null;
 
-        for (const s of candidates) {
-          try {
-            const json = await getLanguageWithCache(s, {
-              revalidateMs: 24 * 60 * 60 * 1000,
+        try {
+          const dash = await getDashboardWithCache(city);
+          const pool = Array.isArray(dash?.languagePhrases)
+            ? dash.languagePhrases
+            : [];
+          for (const s of candidates) {
+            const hit = pool.find((r) => {
+              const rs = String(r?.slug || '').toLowerCase();
+              if (rs && rs === s) return true;
+              const name = r?.language || r?.name || r?.label || '';
+              return normalizeToDBSlug(name) === s;
             });
-            if (json?.phrases && Object.keys(json.phrases).length) {
-              got = json;
+            if (hit) {
+              got = { phrases: hit };
               break;
             }
-          } catch (e) {
-            lastErr = e;
-            // continue to next candidate
           }
+        } catch (e) {
+          lastErr = e;
+          // continue to next candidate
         }
 
         if (!got) {
@@ -269,7 +273,7 @@ export default function LanguagePage() {
     return () => {
       abort = true;
     };
-  }, [slug]);
+  }, [slug, city]);
 
   const renderCategory = (title, arr) => {
     const phrases = Array.isArray(arr) ? arr : [];
