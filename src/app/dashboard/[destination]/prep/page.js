@@ -21,7 +21,7 @@ import {
   Globe,
 } from 'lucide-react';
 
-import { getDashboardWithCache } from '@/lib/cityDataCache';
+import { getPrepWithCache } from '@/lib/cityDataCache';
 
 export default function PrepPage() {
   const { destination } = useParams();
@@ -57,12 +57,6 @@ export default function PrepPage() {
   const [expanded, setExpanded] = useState({});
   const [flagImgError, setFlagImgError] = useState(false);
   const toggleCard = (idx) => setExpanded((s) => ({ ...s, [idx]: !s[idx] }));
-
-  // Remove loader if it survived to this page
-  useEffect(() => {
-    const el = document.getElementById('global-loading');
-    if (el) el.remove();
-  }, []);
 
   // helpers
   const isURL = (str = '') => /^https?:\/\/\S+/i.test(str);
@@ -212,7 +206,7 @@ export default function PrepPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await getDashboardWithCache(cityDecoded);
+        const data = await getPrepWithCache(cityDecoded);
         if (cancelled) return;
 
         // ---- Documents (support both shapes) ----
@@ -332,8 +326,8 @@ export default function PrepPage() {
           city: data.city || cityDecoded,
           currency: currencyCode,
           currencySymbol,
-          flag: flagEmoji, // keep emoji fallback
-          countryCode: iso2, // normalized ISO2 if known
+          flag: flagEmoji,
+          countryCode: iso2,
         });
 
         setCurrencyInfo({
@@ -368,6 +362,7 @@ export default function PrepPage() {
         return 'text-gray-600 bg-gray-50';
     }
   };
+
   const getStatusIcon = (status) => {
     switch (status) {
       case 'required':
@@ -489,7 +484,9 @@ export default function PrepPage() {
                           </h4>
                         )}
                         <span
-                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}
+                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
+                            doc.status
+                          )}`}
                         >
                           {getStatusIcon(doc.status)}
                           <span className="ml-1 capitalize">
