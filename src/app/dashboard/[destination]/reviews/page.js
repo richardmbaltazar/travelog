@@ -76,7 +76,7 @@ export default function AllCommentsPage() {
   function toUiComment(c) {
     const iso = c?.postTime || c?.editTime || new Date().toISOString();
     return {
-      id: (c?._id || c?.id) ? String(c._id || c.id) : undefined,
+      id: c?._id || c?.id ? String(c._id || c.id) : undefined,
       author: {
         // Backend returns ObjectId in `user`; we just show a placeholder name
         name: 'Traveler',
@@ -220,7 +220,11 @@ export default function AllCommentsPage() {
   };
 
   // Minimal edit support using prompt; keeps existing button and layout
-  const handleEdit = async (commentId, currentContent, currentStars = DEFAULT_STARS) => {
+  const handleEdit = async (
+    commentId,
+    currentContent,
+    currentStars = DEFAULT_STARS
+  ) => {
     const next = prompt('Edit your comment:', currentContent);
     if (next == null || next.trim() === '' || next === currentContent) return;
 

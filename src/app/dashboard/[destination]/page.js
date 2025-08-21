@@ -294,7 +294,7 @@ export default function DashboardPage() {
         const mapped = j.comments.map((c) => {
           const iso = c?.postTime || c?.editTime || new Date().toISOString();
           return {
-            id: (c?._id || c?.id) ? String(c._id || c.id) : undefined,
+            id: c?._id || c?.id ? String(c._id || c.id) : undefined,
             name: 'Traveler', // backend stores ObjectId in `user`
             rating: typeof c?.stars === 'number' ? c.stars : 5,
             comment: c?.content || '',
@@ -497,7 +497,7 @@ export default function DashboardPage() {
         </div>
         <div className="space-y-4">
           {[...reviews]
-            .sort((a, b) => (b.rating - a.rating) || (b.ts - a.ts))
+            .sort((a, b) => b.rating - a.rating || b.ts - a.ts)
             .slice(0, 2)
             .map((review) => (
               <div
@@ -520,7 +520,9 @@ export default function DashboardPage() {
                         ))}
                       </div>
                     </div>
-                    <p className="text-gray-600 text-sm mb-2">{review.comment}</p>
+                    <p className="text-gray-600 text-sm mb-2">
+                      {review.comment}
+                    </p>
                     <p className="text-gray-400 text-xs">{review.date}</p>
                   </div>
                 </div>

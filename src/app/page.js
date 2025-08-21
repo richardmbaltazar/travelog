@@ -123,7 +123,9 @@ export default function Home() {
         const thisYear = (trips || []).filter((t) => {
           const s = t?.startDate ? new Date(t.startDate) : null;
           const e = t?.endDate ? new Date(t.endDate) : null;
-          return (s && s.getFullYear() === year) || (e && e.getFullYear() === year);
+          return (
+            (s && s.getFullYear() === year) || (e && e.getFullYear() === year)
+          );
         }).length;
 
         if (!cancelled) setStats({ total, countries, thisYear });
@@ -132,7 +134,9 @@ export default function Home() {
         try {
           const toFix = (trips || []).filter((t) => {
             const owner = t?.userId ? String(t.userId) : null;
-            const arr = Array.isArray(t?.travelerIds) ? t.travelerIds.map(String) : [];
+            const arr = Array.isArray(t?.travelerIds)
+              ? t.travelerIds.map(String)
+              : [];
             return owner && !arr.includes(owner);
           });
 
@@ -140,7 +144,9 @@ export default function Home() {
             await Promise.all(
               toFix.map((t) => {
                 const owner = String(t.userId);
-                const arr = Array.isArray(t.travelerIds) ? t.travelerIds.map(String) : [];
+                const arr = Array.isArray(t.travelerIds)
+                  ? t.travelerIds.map(String)
+                  : [];
                 const next = Array.from(new Set([owner, ...arr]));
                 return fetch('/api/trips', {
                   method: 'PATCH',
@@ -149,7 +155,9 @@ export default function Home() {
                     'Content-Type': 'application/json',
                   },
                   body: JSON.stringify({ tripId: t._id, travelerIds: next }),
-                }).catch((e) => console.warn('backfill travelerIds failed:', e));
+                }).catch((e) =>
+                  console.warn('backfill travelerIds failed:', e)
+                );
               })
             );
           }
@@ -164,12 +172,18 @@ export default function Home() {
           const start = t?.startDate ? new Date(t.startDate) : null;
           const end = t?.endDate ? new Date(t.endDate) : null;
           const days =
-            start && end ? Math.max(1, Math.round((end - start) / 86400000) + 1) : null;
+            start && end
+              ? Math.max(1, Math.round((end - start) / 86400000) + 1)
+              : null;
 
           // Show correct traveler count immediately (owner + existing travelerIds)
           const ownerId = t?.userId ? String(t.userId) : null;
-          const rawIds = Array.isArray(t?.travelerIds) ? t.travelerIds.map(String) : [];
-          const merged = ownerId ? Array.from(new Set([ownerId, ...rawIds])) : rawIds;
+          const rawIds = Array.isArray(t?.travelerIds)
+            ? t.travelerIds.map(String)
+            : [];
+          const merged = ownerId
+            ? Array.from(new Set([ownerId, ...rawIds]))
+            : rawIds;
           const travelerCount = Math.max(1, merged.length); // guard to at least 1
 
           return {
@@ -180,7 +194,10 @@ export default function Home() {
             // Travelers = number of unique IDs including creator
             travelers: travelerCount,
             date: start
-              ? start.toLocaleString(undefined, { month: 'long', year: 'numeric' })
+              ? start.toLocaleString(undefined, {
+                  month: 'long',
+                  year: 'numeric',
+                })
               : '',
           };
         });
@@ -259,7 +276,9 @@ export default function Home() {
               Countries
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900 mx-0.5">{stats.countries}</p>
+          <p className="text-2xl font-bold text-gray-900 mx-0.5">
+            {stats.countries}
+          </p>
         </div>
 
         {/* This Year */}
@@ -270,7 +289,9 @@ export default function Home() {
               This Year
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900 mx-0.5">{stats.thisYear}</p>
+          <p className="text-2xl font-bold text-gray-900 mx-0.5">
+            {stats.thisYear}
+          </p>
         </div>
       </div>
 
