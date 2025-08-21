@@ -39,7 +39,7 @@ export async function POST(request, { params }) {
   // Get the city from the request parameters
   // and the content, stars, postTime, and editTime from the request body
   const { city } = await params;
-  const authHeader = req.headers.get('authorization') || '';
+  const authHeader = request.headers.get('authorization') || '';
   // Validate the city parameter
   if (!city) {
     return new Response(JSON.stringify({ message: 'City is required' }), {
@@ -68,8 +68,7 @@ export async function POST(request, { params }) {
     typeof content !== 'string' ||
     typeof stars !== 'number' ||
     stars < 1 ||
-    stars > 5 ||
-    typeof uid !== 'string'
+    stars > 5
   ) {
     return new Response(
       JSON.stringify({ message: 'Invalid content, uid, or stars' }),
@@ -113,7 +112,7 @@ export async function POST(request, { params }) {
 export async function DELETE(request, { params }) {
   const { city } = await params;
   const { commentId } = await request.json();
-  const authHeader = req.headers.get('authorization') || '';
+  const authHeader = request.headers.get('authorization') || '';
 
   // Validate the city and commentId parameters
   if (!city || !commentId) {
@@ -170,7 +169,7 @@ export async function PATCH(request, { params }) {
   const { city } = await params;
 
   // Authorization header
-  const authHeader = req.headers.get('authorization') || '';
+  const authHeader = request.headers.get('authorization') || '';
   // Validate the city parameter
   if (!city) {
     return new Response(JSON.stringify({ message: 'City is required' }), {
