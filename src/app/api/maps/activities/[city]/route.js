@@ -3,50 +3,64 @@ import {
   getMultiplePlaceDetails,
 } from '@/controllers/mapsController';
 
-// price levels: free, inexpensive, moderate, expensive, very expensive
+// price levels: PRICE_LEVEL_FREE, PRICE_LEVEL_INEXPENSIVE, PRICE_LEVEL_MODERATE, PRICE_LEVEL_EXPENSIVE, PRICE_LEVEL_VERY_EXPENSIVE
 
 export async function GET(request, { params }) {
   const { city } = await params;
 
-  const priceHeader = request.headers.get('priceLevel');
-  const activityTypeHeader = request.headers.get('activityType');
-  const detailed = request.headers.get('detailed');
+  if (!city) {
+    return new Response(JSON.stringify([]), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
-  let activity = 'Activities to do';
-  let price = '';
+  const authHeader = request.headers.get('Authentication') || '';
+  const priceHeader = request.headers.get('priceLevel') || '';
+  // activities: restaurants, food, hotels, lodging, places, things to do, tourist attractions, attractions, points of interest
+  const activityTypeHeader = request.headers.get('activityType') || '';
 
-  if (priceHeader) price = `with price ${priceHeader}`;
+  let activity = 'things to do';
+  let priceLevels = [];
+  if (priceHeader)
+    priceLevels = priceHeader
+      .split(',')
+      .map((price) => price.trim())
+      .filter(Boolean);
   if (activityTypeHeader) activity = `${activityTypeHeader}`;
 
+  const requestPayload = {
+    textQuery: `${activity} in ${city}`,
+    priceLevels,
+    pageSize: 20,
+  };
+
   try {
-    const result = await callSearchText(
-      JSON.stringify({ textQuery: `${activity} in ${city} ${price}` })
-    );
+    const searchResult = await callSearchText(authHeader, requestPayload);
 
-    const places = result?.places || [];
+    const places = searchResult?.places || [];
+    const detailedPlaces = await getMultiplePlaceDetails(places);
 
-    if (detailed === 'true') {
-      const detailedPlaces = await getMultiplePlaceDetails(places);
+    if (!places || !detailedPlaces)
+      throw new Error('Failed to retrieve places');
 
-      return new Response(JSON.stringify({ places: detailedPlaces }), {
+    return new Response(
+      JSON.stringify({
+        places: detailedPlaces,
+        nextPageToken: searchResult?.nextPageToken,
+      }),
+      {
         status: 200,
         headers: {
           'Content-Type': 'application/json',
         },
-      });
-    }
-
-    return new Response(JSON.stringify({ places: places }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+      }
+    );
   } catch (err) {
     return new Response(
       JSON.stringify({ message: err.message || 'Server error' }),
       {
-        status: 500,
+        status: err.status || 500,
         headers: { 'Content-Type': 'application/json' },
       }
     );
