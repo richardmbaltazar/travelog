@@ -1,29 +1,50 @@
 import fetch from 'node-fetch';
 import GoogleMapsPlace from '@/models/GoogleMapsPlace';
 import { connectDB } from '@/lib/mongoose';
+import { verifyUser } from '@/lib/firebase-admin';
+import { MapsPageToken } from '@/lib/TTLcache';
+import { HTTPError } from '@/lib/errors';
 
 const GOOGLE_MAPS_API_KEY = process.env.MAPS_API_KEY;
 const expireTime = new Date('2025-08-20T18:59:36.503Z');
 
-export async function callSearchText(textQuery) {
-  const encodedQuery = encodeURIComponent(textQuery);
+export async function callSearchText(
+  authHeader,
+  requestPayload,
+  { nextPage = true } = {}
+) {
+  const uid = await verifyUser(authHeader);
+  const encodedQuery = encodeURIComponent(requestPayload);
   const url = `https://places.googleapis.com/v1/places:searchText?key=${GOOGLE_MAPS_API_KEY}`;
+
+  if (nextPage) {
+    requestPayload.pageToken = await MapsPageToken.get(uid);
+    if (requestPayload.pageToken == 'None') {
+      MapsPageToken.set(uid, undefined, 0);
+      return [];
+    }
+  }
 
   const response = await fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'X-Goog-FieldMask':
-        'places.displayName,places.formattedAddress,places.id,places.attributions',
+        'places.displayName,places.formattedAddress,places.id,places.attributions,nextPageToken',
     },
-    body: JSON.stringify({ textQuery }),
+    body: JSON.stringify(requestPayload),
   });
 
   if (!response.ok) {
-    throw new Error(`Google Places API error: ${response.statusText}`);
+    throw new HTTPError(
+      `Google Places API error: ${response.statusText} - ${response.body}`,
+      response.status || 500
+    );
   }
-
   const data = await response.json();
+  if (data.nextPageToken === undefined) data.nextPageToken = 'None';
+  MapsPageToken.set(uid, data.nextPageToken, 7200000, 2000);
+  console.log('uid: ', uid, 'token: ', await MapsPageToken.get(uid));
   return data;
 }
 
@@ -42,7 +63,10 @@ export async function getPlaceDetails(placeId) {
   });
 
   if (!response.ok) {
-    throw new Error(`Google Places API error: ${response.statusText}`);
+    throw new HTTPError(
+      `Google Places API error: ${response.statusText}`,
+      response.status || 500
+    );
   }
 
   const data = await response.json();
@@ -90,7 +114,6 @@ export async function getMultiplePlaceDetails(places) {
   const result = [];
   for (const place of places) {
     const curr = await getCachedPlaceDetails(place.id);
-
     result.push(curr);
   }
   return result;
