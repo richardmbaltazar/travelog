@@ -9,6 +9,7 @@ import {
   useSignInWithGoogle,
 } from 'react-firebase-hooks/auth';
 import Image from 'next/image';
+import { getIdToken } from '@/utils/getIdToken';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,6 +40,12 @@ export default function LoginPage() {
       if (userCred) {
         setStatusMessage('Login successful!');
         setStatusType('success');
+        await fetch(`/api/user/`, {
+          method: 'POST',
+          headers: {
+            Authorization: `${await getIdToken()}`,
+          },
+        });
         setTimeout(() => {
           router.push('/');
         }, 1000);
@@ -66,6 +73,12 @@ export default function LoginPage() {
       if (userCred) {
         setStatusMessage('Login successful!');
         setStatusType('success');
+        await fetch(`/api/user/`, {
+          method: 'POST',
+          headers: {
+            Authorization: `${await getIdToken()}`,
+          },
+        });
         setTimeout(() => {
           router.push('/');
         }, 1000);
