@@ -122,3 +122,18 @@ export async function putPlanner(authHeader, tripId, placeId) {
   await trip.save();
   return trip;
 }
+
+export async function deleteTrip(authHeader, tripId) {
+  await connectDB();
+  const uid = await verifyUser(authHeader);
+  const user = await User.findOne({ uid: uid });
+
+  if (!user) throw new HTTPError('User not found', 404);
+  const trip = await Trip.findById(tripId);
+  if (!trip) throw new HTTPError('Trip not found', 404);
+  if (trip.userId != user.id)
+    throw new HTTPError('This trip does not belong to the user', 401);
+
+  const result = await Trip.findByIdAndDelete(tripId);
+  return result;
+}

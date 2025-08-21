@@ -1,4 +1,9 @@
-import { getTrips, postTrips, patchTrip } from '@/controllers/tripsController';
+import {
+  getTrips,
+  postTrips,
+  patchTrip,
+  deleteTrip,
+} from '@/controllers/tripsController';
 
 export async function GET(request) {
   const authHeader = request.headers.get('Authorization') || '';
@@ -66,6 +71,22 @@ export async function PATCH(request) {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
+  } catch (err) {
+    return new Response(
+      JSON.stringify({ message: err.message || 'Server error' }),
+      {
+        status: err.status || 500,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+  }
+}
+
+export async function DELETE(request) {
+  const authHeader = request.headers.get('Authorization') || '';
+  const { tripId } = await request.json();
+  try {
+    const trip = await deleteTrip(authHeader, tripId);
   } catch (err) {
     return new Response(
       JSON.stringify({ message: err.message || 'Server error' }),
