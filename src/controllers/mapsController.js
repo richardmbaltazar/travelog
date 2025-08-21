@@ -118,3 +118,21 @@ export async function getMultiplePlaceDetails(places) {
   }
   return result;
 }
+
+export async function checkPlaceExists(placeId) {
+  await connectDB();
+  const cacheResult = await GoogleMapsPlace.findOne({ placeId: placeId });
+  if (cacheResult) {
+    return true;
+  }
+  const url = `https://places.googleapis.com/v1/places/${placeId}`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-FieldMask': 'id',
+      'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
+    },
+  });
+  return response.ok;
+}

@@ -19,7 +19,11 @@ const CitySchema = new mongoose.Schema({
     {
       content: String,
       stars: Number,
-      user: String,
+      user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+      },
       postTime: Date,
       editTime: Date,
     },

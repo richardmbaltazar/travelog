@@ -1,15 +1,18 @@
 import mongoose from 'mongoose';
 
-const ActivitySchema = new mongoose.Schema({
-  placeId: {
-    // google maps placeid
-    type: String,
-    required: true,
+const ActivitySchema = new mongoose.Schema(
+  {
+    placeId: {
+      // google maps placeid
+      type: String,
+      required: true,
+    },
+    startTime: Date,
+    endTime: Date,
+    inPlanner: Boolean,
   },
-  startTime: Date,
-  endTime: Date,
-  inPlanner: Boolean,
-});
+  { _id: false }
+);
 
 // Trip schema
 const TripSchema = new mongoose.Schema({
@@ -25,7 +28,12 @@ const TripSchema = new mongoose.Schema({
   },
   startDate: Date,
   endDate: Date,
-  notes: String,
+  travelerIds: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+  ],
   createdAt: {
     type: Date,
     default: Date.now,
