@@ -96,6 +96,12 @@ export default function Home() {
     if (el) el.remove();
   }, []);
 
+  // Remove loader if it survived to this page (for Global Loader) when user clicks the back button
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   const handleCreateNew = () => {
     router.push('/search');
   };
