@@ -15,7 +15,7 @@ export async function GET(request, { params }) {
     });
   }
 
-  const authHeader = request.headers.get('Authentication') || '';
+  const authHeader = request.headers.get('authorization') || '';
   const priceHeader = request.headers.get('priceLevel') || '';
   // activities: restaurants, food, hotels, lodging, places, things to do, tourist attractions, attractions, points of interest
   const activityTypeHeader = request.headers.get('activityType') || '';
