@@ -1,17 +1,19 @@
+// src/app/dashboard/[destination]/plan/page.js
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Clock, Info, X } from 'lucide-react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
-import { Calendar as BigCalendar, momentLocalizer } from 'react-big-calendar';
-import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
-import moment from 'moment';
+import dynamic from 'next/dynamic';
 import { parseISO } from 'date-fns';
-import 'react-big-calendar/lib/css/react-big-calendar.css';
-import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 
-const localizer = momentLocalizer(moment);
-const DnDCalendar = withDragAndDrop(BigCalendar);
+// Load the calendar only on the client (avoid SSR/minifier issues)
+const DnDCalendar = dynamic(
+  () => import('@/components/calendar/DnDCalendar.client'),
+  {
+    ssr: false,
+  }
+);
 
 const activities = [
   {
@@ -80,7 +82,7 @@ const activities = [
   },
 ];
 
-function CustomToolbar({ label, onNavigate, date }) {
+function CustomToolbar({ onNavigate, date }) {
   const monthLabel = new Date(date).toLocaleString('default', {
     month: 'long',
   });
@@ -88,12 +90,9 @@ function CustomToolbar({ label, onNavigate, date }) {
 
   return (
     <div className="flex flex-col items-center justify-center gap-1 text-gray-800 text-sm mb-4">
-      {/* Month Row */}
       <div className="flex items-center gap-2">
         <span className="text-base font-bold">{monthLabel}</span>
       </div>
-
-      {/* Day Row */}
       <div className="flex items-center gap-4 text-gray-600">
         <button
           onClick={() => onNavigate('PREV')}
@@ -129,7 +128,6 @@ export default function PlanGeneratorPage() {
     start ? parseISO(start + 'T00:00:00') : new Date()
   );
 
-  // Remove loader if it survived to this page
   useEffect(() => {
     const el = document.getElementById('global-loading');
     if (el) el.remove();
@@ -177,12 +175,12 @@ export default function PlanGeneratorPage() {
       nature: '#FEF9C3', // yellow-100
     };
 
-    const backgroundColor = tailwindColors[event.activity?.type] || '#E5E7EB'; // fallback gray-200
+    const backgroundColor = tailwindColors[event.activity?.type] || '#E5E7EB';
 
     return {
       style: {
         backgroundColor,
-        color: '#1F2937', // text-gray-800
+        color: '#1F2937',
         borderRadius: '0.75rem',
         padding: '0.5rem',
         fontSize: '0.75rem',
@@ -198,7 +196,6 @@ export default function PlanGeneratorPage() {
   const EventWithDelete = ({ event }) => {
     return (
       <div className="relative h-full w-full px-2 py-1">
-        {/* Close Button in Top Right */}
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -208,14 +205,13 @@ export default function PlanGeneratorPage() {
         >
           ×
         </button>
-
-        {/* Event Title */}
         <span className="text-sm font-medium text-gray-800">{event.title}</span>
       </div>
     );
   };
 
   const handleDone = () => {
+    // Persist or send to API if needed
     console.log('Scheduled Events:', events);
   };
 
@@ -225,6 +221,7 @@ export default function PlanGeneratorPage() {
   };
 
   function formatTripDuration(startDateStr, endDateStr) {
+    if (!startDateStr || !endDateStr) return 'Pick your dates';
     const startDate = parseISO(startDateStr);
     const endDate = parseISO(endDateStr);
 
@@ -232,12 +229,10 @@ export default function PlanGeneratorPage() {
     const sameMonth = sameYear && startDate.getMonth() === endDate.getMonth();
 
     if (sameYear && sameMonth) {
-      // Jan 5–12, 2025
       return `${startDate.toLocaleDateString('en-US', { month: 'short' })} ${startDate.getDate()}–${endDate.getDate()}, ${startDate.getFullYear()}`;
     }
 
     if (sameYear) {
-      // Jan 29 – Feb 3, 2025
       const startStr = startDate.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -249,7 +244,6 @@ export default function PlanGeneratorPage() {
       return `${startStr} – ${endStr}, ${startDate.getFullYear()}`;
     }
 
-    // Dec 30, 2025 – Jan 2, 2026
     const startStr = startDate.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
@@ -313,7 +307,6 @@ export default function PlanGeneratorPage() {
         <DnDCalendar
           selectable
           resizable
-          localizer={localizer}
           events={events}
           view={view}
           onView={setView}

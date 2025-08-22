@@ -34,13 +34,15 @@ export default function LoginPage() {
     setStatusType('');
     try {
       const userCred = await signInUserWithEmailAndPassword(email, password);
+      const idToken = await getIdToken();
+
       if (userCred) {
         setStatusMessage('Login successful!');
         setStatusType('success');
         await fetch(`/api/user/`, {
           method: 'POST',
           headers: {
-            Authorization: `${await getIdToken()}`,
+            Authorization: `Bearer ${idToken}`,
           },
         });
         setTimeout(() => router.push('/'), 600);
@@ -63,13 +65,14 @@ export default function LoginPage() {
     setStatusType('');
     try {
       const userCred = await signInWithGoogle();
+      const idToken = await getIdToken();
       if (userCred) {
         setStatusMessage('Login successful!');
         setStatusType('success');
         await fetch(`/api/user/`, {
           method: 'POST',
           headers: {
-            Authorization: `${await getIdToken()}`,
+            Authorization: `Bearer ${idToken}`,
           },
         });
         setTimeout(() => router.push('/'), 600);

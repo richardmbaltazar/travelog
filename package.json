@@ -6,14 +6,22 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3000",
     "lint": "next lint",
     "eslint": "eslint --config config/eslint.config.mjs .",
-    "sync-users": "node src/data/syncFirebase.js",
     "format": "prettier --config config/.prettierrc --write .",
     "format:check": "prettier --config config/.prettierrc --check .",
+    "sync-users": "node src/data/syncFirebase.js",
     "testdb": "node scripts/testDB.js",
-    "test-trip": "node testTrip.js"
+    "test-trip": "node testTrip.js",
+    "emulators": "firebase emulators:start --only auth",
+    "seed:auth": "node ./scripts/seed-auth-emulator.js",
+    "e2e": "firebase emulators:exec --only auth --project travelog-529e5 \"E2E_EMAIL='test@login.dev' E2E_PASSWORD='Password123' yarn seed:auth && playwright test\"",
+    "e2e:headed": "firebase emulators:exec --only auth --project travelog-529e5 \"E2E_EMAIL='test@login.dev' E2E_PASSWORD='Password123' yarn seed:auth && playwright test --headed\"",
+    "e2e:run": "yarn seed:auth && playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:report": "playwright show-report",
+    "pw:install": "playwright install --with-deps"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.34.0",
@@ -39,10 +47,13 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.55.0",
     "@tailwindcss/postcss": "^4",
+    "cross-env": "^10.0.0",
     "dotenv": "^17.2.1",
     "eslint": "^9.31.0",
     "eslint-config-next": "15.3.5",
+    "firebase-tools": "^14.14.0",
     "prettier": "^3.6.2",
     "tailwindcss": "^4"
   },
