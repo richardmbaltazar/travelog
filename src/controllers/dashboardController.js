@@ -4,7 +4,9 @@ import { getCurrentWeather } from './weatherController';
 import City from '@/models/City';
 import Country from '@/models/Country';
 import Trip from '@/models/Trip';
-// import * as ics from 'ics';
+import * as ics from 'ics';
+import * as fs from 'fs';
+import path from 'path';
 
 async function getCityInfo(city) {
   const data = await City.findOne({ city: city }).lean();
@@ -43,8 +45,7 @@ export async function getAllDestinationInfo(city) {
 
 function getICSConfig(
   startTime,
-  durationHours,
-  durationMinutes,
+  endTime,
   title,
   description,
   location,
@@ -53,13 +54,15 @@ function getICSConfig(
 ) {
   return {
     start: startTime,
-    duration: { hours: durationHours, minutes: durationMinutes },
+    end: endTime,
     title: title,
     description: description,
     location: location,
     geo: { lat: geoLat, lon: geoLon },
     status: 'CONFIRMED',
     busyStatus: 'BUSY',
+    startInputType: 'utc',
+    endInputType: 'utc',
   };
 }
 
@@ -67,37 +70,56 @@ export async function generateTripPlan(city) {
   await connectDB();
   const cityInfo = await getCityInfo(city);
   const countryInfo = await getCountryInfo(cityInfo.country);
-  const tripInfo = await Trip.findOne({ destination: cityInfo['_id'] }).lean(); // Example trip ID
-  console.log(tripInfo);
+  const tripInfo = await Trip.find({ destination: cityInfo['_id'] }).lean(); // Example trip ID
+  let trips = [];
+  for (let i = 0; i < tripInfo.length; i++) {
+    const tripInfoTemp = tripInfo[i];
+    const plans = tripInfoTemp['planner'] || [];
+    for (let j = 0; j < plans.length; j++) {
+      const plan = plans[j];
+      const startDate = plan.startTime ? new Date(plan.startTime) : new Date();
+      const endDate = plan.endTime ? new Date(plan.endTime) : new Date();
+      const tripStart = [
+        startDate.getUTCFullYear(),
+        startDate.getUTCMonth() + 1,
+        startDate.getUTCDate(),
+        startDate.getUTCHours(),
+        startDate.getUTCMinutes(),
+      ];
+      const tripEnd = [
+        endDate.getUTCFullYear(),
+        endDate.getUTCMonth() + 1,
+        endDate.getUTCDate(),
+        endDate.getUTCHours(),
+        endDate.getUTCMinutes(),
+      ];
+      const tripTitle = `placeIdTitle`; // Placeholder for placeId title
+      const geoLat = 0; // Placeholder for latitude
+      const geoLon = 0; // Placeholder for longitude
+      const tripDescription = tripInfoTemp.notes || ``;
+      const tripLocation = `${city}, ${countryInfo.country}`;
+      const trip = await getICSConfig(
+        tripStart,
+        tripEnd,
+        tripTitle,
+        tripDescription,
+        tripLocation,
+        geoLat,
+        geoLon
+      );
+      trips.push(trip);
+    }
+  }
+  const { error, value } = await ics.createEvents(trips);
+  const icsDir = path.resolve(process.cwd(), './src/controllers/tempICSs');
 
-  const tripTitle = `Trip to ${city}`;
-  const tripDescription =
-    tripInfo.notes || `A trip to explore ${city} and its attractions.`;
-  const tripLocation = `${city}, ${countryInfo.country}`;
-  const geoLat = cityInfo.latitude;
-  const geoLon = cityInfo.longitude;
+  if (error) {
+    console.error(error);
+    throw new Error('Failed to create ICS event: ' + error);
+  }
+  fs.writeFileSync(icsDir + `/${city}.ics`, value);
 
-  // Example start time and duration
-  const startTime = [2025, 5, 1, 10, 0]; // Year, Month, Day, Hour, Minute
-  const durationHours = 2;
-  const durationMinutes = 30;
-
-  const eventConfig = getICSConfig(
-    startTime,
-    durationHours,
-    durationMinutes,
-    tripTitle,
-    tripDescription,
-    tripLocation,
-    geoLat,
-    geoLon
-  );
-
-  // const { error, value } = await ics.createEvent(eventConfig);
-
-  // if (error) {
-  //   throw new Error('Failed to create ICS event: ' + error);
-  // }
-
-  return eventConfig;
+  return {
+    icsFilePath: icsDir,
+  };
 }
