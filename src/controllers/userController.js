@@ -1,6 +1,6 @@
-import admin, { verifyUser } from '@/lib/firebase-admin';
-import { connectDB } from '@/lib/mongoose';
-import User from '@/models/User';
+import admin, { verifyUser } from "@/lib/firebase-admin";
+import { connectDB } from "@/lib/mongoose";
+import User from "@/models/User";
 
 export async function getUserInfo(authHeader) {
   const uid = await verifyUser(authHeader);
@@ -8,7 +8,7 @@ export async function getUserInfo(authHeader) {
   await connectDB();
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new Error('User not found!');
+  if (!user) throw new Error("User not found!");
 
   return user;
 }
@@ -20,7 +20,7 @@ export async function updateUserInfo(authHeader, body) {
   await connectDB();
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new Error('Failed to find user!');
+  if (!user) throw new Error("Failed to find user!");
 
   if (email) user.email = email;
   if (name) user.name = name;
@@ -41,7 +41,7 @@ export async function syncUserInfo(authHeader) {
 
   const fbUser = await admin.auth().getUser(uid);
 
-  if (!fbUser) throw new Error('Could not find user on firebase');
+  if (!fbUser) throw new Error("Could not find user on firebase");
 
   const user = new User({
     uid: fbUser.uid,

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   Search,
@@ -14,20 +14,20 @@ import {
   Clock,
   TrendingUp,
   Star,
-} from 'lucide-react';
-import { useRouter, useParams } from 'next/navigation';
+} from "lucide-react";
+import { useRouter, useParams } from "next/navigation";
 
 const mockComments = [
   {
     id: 1,
     author: {
-      name: 'Sarah Johnson',
-      avatar: '/google-logo.png',
+      name: "Sarah Johnson",
+      avatar: "/google-logo.png",
       verified: true,
     },
     content:
-      'This destination looks absolutely amazing! I visited here last summer and the experience was unforgettable.',
-    timestamp: '2 hours ago',
+      "This destination looks absolutely amazing! I visited here last summer and the experience was unforgettable.",
+    timestamp: "2 hours ago",
     likes: 24,
     replies: 3,
     liked: false,
@@ -36,13 +36,13 @@ const mockComments = [
   {
     id: 2,
     author: {
-      name: 'Mike Chen',
-      avatar: '/google-logo.png',
+      name: "Mike Chen",
+      avatar: "/google-logo.png",
       verified: false,
     },
     content:
       "Thanks for sharing this! I've been looking for authentic travel experiences.",
-    timestamp: '4 hours ago',
+    timestamp: "4 hours ago",
     likes: 12,
     replies: 1,
     liked: true,
@@ -51,12 +51,12 @@ const mockComments = [
   {
     id: 3,
     author: {
-      name: 'Emily Davis',
-      avatar: '/google-logo.png',
+      name: "Emily Davis",
+      avatar: "/google-logo.png",
       verified: true,
     },
-    content: 'Can’t wait to go here next year!',
-    timestamp: '5 hours ago',
+    content: "Can’t wait to go here next year!",
+    timestamp: "5 hours ago",
     likes: 7,
     replies: 0,
     liked: false,
@@ -65,12 +65,12 @@ const mockComments = [
   {
     id: 4,
     author: {
-      name: 'David Smith',
-      avatar: '/google-logo.png',
+      name: "David Smith",
+      avatar: "/google-logo.png",
       verified: false,
     },
-    content: 'Looks crowded though, anyone been during off season?',
-    timestamp: '6 hours ago',
+    content: "Looks crowded though, anyone been during off season?",
+    timestamp: "6 hours ago",
     likes: 10,
     replies: 2,
     liked: false,
@@ -79,12 +79,12 @@ const mockComments = [
   {
     id: 5,
     author: {
-      name: 'Linda Perez',
-      avatar: '/google-logo.png',
+      name: "Linda Perez",
+      avatar: "/google-logo.png",
       verified: false,
     },
-    content: 'Great memories here with family!',
-    timestamp: '8 hours ago',
+    content: "Great memories here with family!",
+    timestamp: "8 hours ago",
     likes: 15,
     replies: 4,
     liked: true,
@@ -96,14 +96,14 @@ export default function AllCommentsPage() {
   const router = useRouter();
   const { destination } = useParams();
   const [comments, setComments] = useState(mockComments.slice(0, 3));
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState('all');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState("all");
   const [showAddComment, setShowAddComment] = useState(false);
-  const [newComment, setNewComment] = useState('');
+  const [newComment, setNewComment] = useState("");
 
   // Remove loader if it survived to this page
   useEffect(() => {
-    const el = document.getElementById('global-loading');
+    const el = document.getElementById("global-loading");
     if (el) el.remove();
   }, []);
 
@@ -114,12 +114,12 @@ export default function AllCommentsPage() {
     const comment = {
       id: newId,
       author: {
-        name: 'You',
-        avatar: '/google-logo.png',
+        name: "You",
+        avatar: "/google-logo.png",
         verified: false,
       },
       content: newComment.trim(),
-      timestamp: 'Just now',
+      timestamp: "Just now",
       likes: 0,
       replies: 0,
       liked: false,
@@ -127,7 +127,7 @@ export default function AllCommentsPage() {
     };
 
     setComments([comment, ...comments]);
-    setNewComment('');
+    setNewComment("");
     setShowAddComment(false);
   };
 
@@ -140,8 +140,8 @@ export default function AllCommentsPage() {
               liked: !comment.liked,
               likes: comment.liked ? comment.likes - 1 : comment.likes + 1,
             }
-          : comment
-      )
+          : comment,
+      ),
     );
   };
 
@@ -160,13 +160,13 @@ export default function AllCommentsPage() {
       comment.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
       comment.author.name.toLowerCase().includes(searchQuery.toLowerCase());
 
-    if (filterType === 'liked') return matchesSearch && comment.liked;
+    if (filterType === "liked") return matchesSearch && comment.liked;
     return matchesSearch;
   });
 
   const sortedComments = [...filteredComments].sort((a, b) => {
-    if (filterType === 'recent') return b.id - a.id;
-    if (filterType === 'popular') return b.likes - a.likes;
+    if (filterType === "recent") return b.id - a.id;
+    if (filterType === "popular") return b.likes - a.likes;
     return 0;
   });
 
@@ -209,10 +209,10 @@ export default function AllCommentsPage() {
 
           <div className="flex gap-2 overflow-x-auto pb-2">
             {[
-              { key: 'all', label: 'All', icon: MessageCircle },
-              { key: 'recent', label: 'Recent', icon: Clock },
-              { key: 'popular', label: 'Popular', icon: TrendingUp },
-              { key: 'liked', label: 'Liked', icon: Heart },
+              { key: "all", label: "All", icon: MessageCircle },
+              { key: "recent", label: "Recent", icon: Clock },
+              { key: "popular", label: "Popular", icon: TrendingUp },
+              { key: "liked", label: "Liked", icon: Heart },
             ].map((filter) => {
               const Icon = filter.icon;
               return (
@@ -221,8 +221,8 @@ export default function AllCommentsPage() {
                   onClick={() => setFilterType(filter.key)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${
                     filterType === filter.key
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-white text-gray-600 border border-gray-200'
+                      ? "bg-blue-500 text-white"
+                      : "bg-white text-gray-600 border border-gray-200"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -239,7 +239,7 @@ export default function AllCommentsPage() {
           <div
             key={comment.id}
             className={`bg-white rounded-2xl shadow-sm border p-4 ${
-              comment.pinned ? 'border-blue-300 bg-blue-50' : 'border-gray-200'
+              comment.pinned ? "border-blue-300 bg-blue-50" : "border-gray-200"
             }`}
           >
             <div className="flex items-start gap-3">
@@ -270,11 +270,11 @@ export default function AllCommentsPage() {
                     <button
                       onClick={() => handleLike(comment.id)}
                       className={`flex items-center gap-1 text-sm ${
-                        comment.liked ? 'text-red-600' : 'text-gray-500'
+                        comment.liked ? "text-red-600" : "text-gray-500"
                       }`}
                     >
                       <Heart
-                        className={`w-4 h-4 ${comment.liked ? 'fill-red-500' : ''}`}
+                        className={`w-4 h-4 ${comment.liked ? "fill-red-500" : ""}`}
                       />
                       {comment.likes}
                     </button>
@@ -393,8 +393,8 @@ export default function AllCommentsPage() {
                   disabled={!newComment.trim()}
                   className={`flex-1 py-3 px-4 font-medium rounded-xl transition-all duration-200 ${
                     newComment.trim()
-                      ? 'bg-blue-500 hover:bg-blue-600 text-white shadow-lg hover:shadow-xl'
-                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      ? "bg-blue-500 hover:bg-blue-600 text-white shadow-lg hover:shadow-xl"
+                      : "bg-gray-100 text-gray-400 cursor-not-allowed"
                   }`}
                 >
                   Post Comment

@@ -1,33 +1,33 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { Montserrat } from 'next/font/google';
+import { useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { Montserrat } from "next/font/google";
 
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['400', '600'] });
+const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "600"] });
 
 /* ---- helpers ---- */
 const dashKey = (city) =>
   `dashboard:${encodeURIComponent(String(city).toLowerCase())}`;
 
-const toSlug = (s = '') =>
+const toSlug = (s = "") =>
   String(s)
     .trim()
     .toLowerCase()
-    .replace(/\((.*?)\)/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z-]/g, '');
+    .replace(/\((.*?)\)/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z-]/g, "");
 
 const LANG_ALIASES = {
-  'mandarin-chinese': 'mandarin',
-  'cantonese-chinese': 'cantonese',
-  'taiwanese-mandarin': 'mandarin',
-  'english-us': 'english',
-  'english-uk': 'english',
+  "mandarin-chinese": "mandarin",
+  "cantonese-chinese": "cantonese",
+  "taiwanese-mandarin": "mandarin",
+  "english-us": "english",
+  "english-uk": "english",
 };
-const canonLangNameOrSlug = (name = '') => {
+const canonLangNameOrSlug = (name = "") => {
   const raw = toSlug(name);
-  return LANG_ALIASES[raw] || name || 'English';
+  return LANG_ALIASES[raw] || name || "English";
 };
 
 export default function LanguagePage() {
@@ -37,20 +37,20 @@ export default function LanguagePage() {
     () =>
       (Array.isArray(destination) ? destination[0] : destination)
         ? decodeURIComponent(
-            Array.isArray(destination) ? destination[0] : destination
+            Array.isArray(destination) ? destination[0] : destination,
           )
-        : '',
-    [destination]
+        : "",
+    [destination],
   );
 
-  const [langKey, setLangKey] = useState(''); // can be "Thai" or "th"
+  const [langKey, setLangKey] = useState(""); // can be "Thai" or "th"
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   // Remove loader if it survived to this page
   useEffect(() => {
-    const el = document.getElementById('global-loading');
+    const el = document.getElementById("global-loading");
     if (el) el.remove();
   }, []);
 
@@ -60,12 +60,12 @@ export default function LanguagePage() {
 
     async function resolveLanguage() {
       try {
-        setError('');
+        setError("");
 
         let languageName = null;
 
         // Try local dashboard cache first
-        if (typeof window !== 'undefined' && city) {
+        if (typeof window !== "undefined" && city) {
           const raw = localStorage.getItem(dashKey(city));
           if (raw) {
             try {
@@ -86,7 +86,7 @@ export default function LanguagePage() {
         // Fallback to live dashboard API
         if (!languageName && city) {
           const r = await fetch(`/api/dashboard/${encodeURIComponent(city)}`, {
-            cache: 'no-store',
+            cache: "no-store",
           });
           if (r.ok) {
             const j = await r.json();
@@ -99,10 +99,10 @@ export default function LanguagePage() {
           }
         }
 
-        const finalKey = canonLangNameOrSlug(languageName || 'English');
+        const finalKey = canonLangNameOrSlug(languageName || "English");
         if (!abort) setLangKey(finalKey);
       } catch (e) {
-        if (!abort) setLangKey('English');
+        if (!abort) setLangKey("English");
       }
     }
 
@@ -119,7 +119,7 @@ export default function LanguagePage() {
     (async () => {
       try {
         setLoading(true);
-        setError('');
+        setError("");
         if (!langKey) {
           setData(null);
           return;
@@ -127,13 +127,13 @@ export default function LanguagePage() {
 
         const res = await fetch(
           `/api/language/${encodeURIComponent(langKey)}`,
-          { cache: 'no-store' }
+          { cache: "no-store" },
         );
         if (!res.ok) throw new Error(`Failed to fetch data (${res.status})`);
         const json = await res.json();
         if (!abort) setData(json);
       } catch (err) {
-        if (!abort) setError(err?.message || 'Failed to fetch data');
+        if (!abort) setError(err?.message || "Failed to fetch data");
       } finally {
         if (!abort) setLoading(false);
       }
@@ -161,7 +161,7 @@ export default function LanguagePage() {
 
   const phrases = data?.phrases ?? {};
   const accommodations = phrases.accommodations || phrases.accommodation;
-  const languageName = data?.language || langKey || 'Language';
+  const languageName = data?.language || langKey || "Language";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/50">
@@ -189,12 +189,12 @@ export default function LanguagePage() {
                 </p>
               </div>
 
-              {renderCategory('Essentials', phrases.essentials)}
-              {renderCategory('Customs & Etiquette', phrases.customs)}
-              {renderCategory('Transportation', phrases.transport)}
-              {renderCategory('Accommodation', accommodations)}
-              {renderCategory('Dining', phrases.dining)}
-              {renderCategory('Shopping', phrases.shopping)}
+              {renderCategory("Essentials", phrases.essentials)}
+              {renderCategory("Customs & Etiquette", phrases.customs)}
+              {renderCategory("Transportation", phrases.transport)}
+              {renderCategory("Accommodation", accommodations)}
+              {renderCategory("Dining", phrases.dining)}
+              {renderCategory("Shopping", phrases.shopping)}
             </>
           )}
         </div>

@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   useCreateUserWithEmailAndPassword,
   useSendEmailVerification,
   useSignInWithGoogle,
-} from 'react-firebase-hooks/auth';
-import { auth } from '@/lib/firebase';
-import { useAuthState } from 'react-firebase-hooks/auth';
+} from "react-firebase-hooks/auth";
+import { auth } from "@/lib/firebase";
+import { useAuthState } from "react-firebase-hooks/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -18,43 +18,43 @@ export default function RegisterPage() {
   const [signInWithGoogle] = useSignInWithGoogle(auth);
 
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [statusMessage, setStatusMessage] = useState('');
-  const [statusType, setStatusType] = useState(''); // "success" | "error" | ""
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState(""); // "success" | "error" | ""
   const [user, loadings] = useAuthState(auth);
 
   useEffect(() => {
-    if (!loadings && user) router.push('/');
+    if (!loadings && user) router.push("/");
   }, [user, loadings, router]);
 
   const handleRegister = async (e) => {
     e.preventDefault();
 
     if (password.length < 6) {
-      setStatusMessage('Password must be at least 6 characters.');
-      setStatusType('error');
+      setStatusMessage("Password must be at least 6 characters.");
+      setStatusType("error");
       return;
     }
 
     setLoading(true);
-    setStatusMessage('Creating account...');
-    setStatusType('');
+    setStatusMessage("Creating account...");
+    setStatusType("");
 
     try {
       const userCred = await createUser(email, password);
       if (userCred) {
         await sendEmailVerification();
-        setStatusMessage('Account created! Please verify your email.');
-        setStatusType('success');
+        setStatusMessage("Account created! Please verify your email.");
+        setStatusType("success");
       } else {
-        setStatusMessage('Failed to create account.');
-        setStatusType('error');
+        setStatusMessage("Failed to create account.");
+        setStatusType("error");
       }
     } catch (err) {
       console.error(err);
-      setStatusMessage('An error occurred during registration.');
-      setStatusType('error');
+      setStatusMessage("An error occurred during registration.");
+      setStatusType("error");
     } finally {
       setLoading(false);
     }
@@ -62,18 +62,18 @@ export default function RegisterPage() {
 
   const handleGoogleSignUp = async () => {
     setLoading(true);
-    setStatusMessage('');
-    setStatusType('');
+    setStatusMessage("");
+    setStatusType("");
     try {
       const userCred = await signInWithGoogle();
       if (!userCred) {
-        setStatusMessage('Google sign up failed.');
-        setStatusType('error');
+        setStatusMessage("Google sign up failed.");
+        setStatusType("error");
       }
     } catch (err) {
       console.error(err);
-      setStatusMessage('Google sign up failed.');
-      setStatusType('error');
+      setStatusMessage("Google sign up failed.");
+      setStatusType("error");
     } finally {
       setLoading(false);
     }
@@ -152,10 +152,10 @@ export default function RegisterPage() {
               type="submit"
               disabled={loading}
               className={`w-full h-12 rounded-lg bg-blue-500 text-white font-semibold text-[15px] transition-all hover:bg-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${
-                loading ? 'animate-pulse opacity-90' : 'active:translate-y-px'
+                loading ? "animate-pulse opacity-90" : "active:translate-y-px"
               }`}
             >
-              {loading ? 'Creating Account…' : 'Register'}
+              {loading ? "Creating Account…" : "Register"}
             </button>
 
             {/* Divider */}
@@ -186,11 +186,11 @@ export default function RegisterPage() {
             {statusMessage && (
               <p
                 className={`text-center text-sm ${
-                  statusType === 'success'
-                    ? 'text-emerald-600'
-                    : statusType === 'error'
-                      ? 'text-red-600'
-                      : 'text-gray-600'
+                  statusType === "success"
+                    ? "text-emerald-600"
+                    : statusType === "error"
+                      ? "text-red-600"
+                      : "text-gray-600"
                 }`}
               >
                 {statusMessage}
@@ -203,7 +203,7 @@ export default function RegisterPage() {
                 Already have an account?
                 <button
                   type="button"
-                  onClick={() => router.push('/sign-in')}
+                  onClick={() => router.push("/sign-in")}
                   className="ml-1 font-medium text-black hover:text-gray-800 underline-offset-2 hover:underline"
                 >
                   Log in

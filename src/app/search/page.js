@@ -1,29 +1,29 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { usePlaneTransition } from '@/components/layout/PlaneTransition';
-import { FaPlane, FaArrowLeft } from 'react-icons/fa';
-import { HiChevronRight } from 'react-icons/hi';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import BurgerMenu from '@/components/layout/burgerMenu';
-import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
-import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth } from '@/lib/firebase';
-import { Menu } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useState } from "react";
+import { usePlaneTransition } from "@/components/layout/PlaneTransition";
+import { FaPlane, FaArrowLeft } from "react-icons/fa";
+import { HiChevronRight } from "react-icons/hi";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import BurgerMenu from "@/components/layout/burgerMenu";
+import EditProfileOverlay from "@/components/layout/EditProfileOverlay";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth } from "@/lib/firebase";
+import { Menu } from "lucide-react";
+import { motion } from "framer-motion";
 
-const brandBlue = '#4EB6E9';
+const brandBlue = "#4EB6E9";
 
 // Mount a loader outside React so it persists across route change/transition
 function showGlobalLoader() {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById('global-loading')) return;
+  if (typeof document === "undefined") return;
+  if (document.getElementById("global-loading")) return;
 
-  const el = document.createElement('div');
-  el.id = 'global-loading';
-  el.setAttribute('role', 'status');
-  el.setAttribute('aria-live', 'polite');
+  const el = document.createElement("div");
+  el.id = "global-loading";
+  el.setAttribute("role", "status");
+  el.setAttribute("aria-live", "polite");
   el.style.cssText = `
     position: fixed; inset: 0; z-index: 2147483647;
     background: rgba(255,255,255,0.9);
@@ -31,14 +31,14 @@ function showGlobalLoader() {
     display: flex; align-items: center; justify-content: center;
   `;
 
-  const spinner = document.createElement('div');
+  const spinner = document.createElement("div");
   spinner.style.cssText = `
     width: 48px; height: 48px; border-radius: 9999px;
     border: 4px solid ${brandBlue}33; border-top-color: ${brandBlue};
     animation: global-spin 0.9s linear infinite;
   `;
 
-  const style = document.createElement('style');
+  const style = document.createElement("style");
   style.innerHTML = `
     @keyframes global-spin { to { transform: rotate(360deg); } }
   `;
@@ -49,10 +49,10 @@ function showGlobalLoader() {
 }
 
 export default function SearchPage() {
-  const [from, setFrom] = useState('New York');
-  const [to, setTo] = useState('California');
-  const [startDate, setStartDate] = useState('2025-01-05');
-  const [endDate, setEndDate] = useState('2025-01-16');
+  const [from, setFrom] = useState("New York");
+  const [to, setTo] = useState("California");
+  const [startDate, setStartDate] = useState("2025-01-05");
+  const [endDate, setEndDate] = useState("2025-01-16");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [user] = useAuthState(auth);
@@ -62,8 +62,8 @@ export default function SearchPage() {
 
   const handleSearch = () => {
     const destinationEncoded = encodeURIComponent(to.trim());
-    localStorage.setItem('travelogStartDate', startDate);
-    localStorage.setItem('travelogEndDate', endDate);
+    localStorage.setItem("travelogStartDate", startDate);
+    localStorage.setItem("travelogEndDate", endDate);
 
     // Paint global loader first, then start the plane transition on next frame
     showGlobalLoader();
@@ -76,13 +76,13 @@ export default function SearchPage() {
     <div className="relative min-h-screen bg-[#fefaf6] font-sans overflow-hidden">
       {/* === Top Bar === */}
       <div className="flex justify-between items-center px-4 pt-6">
-        <button onClick={() => router.push('/')} className="text-xl text-black">
+        <button onClick={() => router.push("/")} className="text-xl text-black">
           <FaArrowLeft />
         </button>
         <button
           onClick={() => setIsMenuOpen(true)}
           className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
-          style={{ backgroundColor: brandBlue, color: 'white' }}
+          style={{ backgroundColor: brandBlue, color: "white" }}
         >
           <Menu className="w-6 h-6" />
         </button>
@@ -92,7 +92,7 @@ export default function SearchPage() {
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
         className="flex flex-col items-center justify-start px-4 py-6"
       >
         {/* Header */}
@@ -186,9 +186,9 @@ export default function SearchPage() {
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="w-full px-3 py-2 text-sm rounded-md border"
-                style={{ borderColor: '#e5e7eb' }}
+                style={{ borderColor: "#e5e7eb" }}
                 onFocus={(e) => (e.currentTarget.style.borderColor = brandBlue)}
-                onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "#e5e7eb")}
               />
               <HiChevronRight className="text-gray-400 w-6 h-6" />
               <input
@@ -196,9 +196,9 @@ export default function SearchPage() {
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="w-full px-3 py-2 text-sm rounded-md border"
-                style={{ borderColor: '#e5e7eb' }}
+                style={{ borderColor: "#e5e7eb" }}
                 onFocus={(e) => (e.currentTarget.style.borderColor = brandBlue)}
-                onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "#e5e7eb")}
               />
             </div>
           </div>

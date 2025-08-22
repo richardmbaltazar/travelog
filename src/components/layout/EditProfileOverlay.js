@@ -1,22 +1,22 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Image from 'next/image';
-import { Camera, ChevronLeft, Lock, ChevronDown } from 'lucide-react';
+import { useState } from "react";
+import Image from "next/image";
+import { Camera, ChevronLeft, Lock, ChevronDown } from "lucide-react";
 
 export default function EditProfileOverlay({ onClose, user }) {
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    username: '',
-    email: user?.email || '',
-    phoneCountry: '+1',
-    phoneNumber: '',
-    birth: '',
-    gender: '',
+    firstName: "",
+    lastName: "",
+    username: "",
+    email: user?.email || "",
+    phoneCountry: "+1",
+    phoneNumber: "",
+    birth: "",
+    gender: "",
   });
 
-  const [profileImage, setProfileImage] = useState('/google-logo.png');
+  const [profileImage, setProfileImage] = useState("/google-logo.png");
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -34,12 +34,12 @@ export default function EditProfileOverlay({ onClose, user }) {
       //   setProfileImage(e.target.result);
       // };
       // reader.readAsDataURL(file);
-      console.log('Image uploaded:', file);
+      console.log("Image uploaded:", file);
     }
   };
 
   const handleSave = () => {
-    console.log('Profile saved:', formData);
+    console.log("Profile saved:", formData);
     onClose();
   };
 
@@ -47,7 +47,7 @@ export default function EditProfileOverlay({ onClose, user }) {
     <div
       className="fixed inset-0 z-50 overflow-y-auto"
       style={{
-        background: 'linear-gradient(135deg, #E57373 0%, #BA68C8 100%)',
+        background: "linear-gradient(135deg, #E57373 0%, #BA68C8 100%)",
       }}
     >
       <div className="relative pt-12 pb-8">
@@ -95,18 +95,18 @@ export default function EditProfileOverlay({ onClose, user }) {
           }}
           className="space-y-6"
         >
-          {['firstName', 'lastName', 'username', 'email'].map((field) => (
+          {["firstName", "lastName", "username", "email"].map((field) => (
             <div key={field}>
               <label className="block text-gray-600 text-sm mb-2">
                 {field.charAt(0).toUpperCase() + field.slice(1)}
               </label>
               <input
-                type={field === 'email' ? 'email' : 'text'}
+                type={field === "email" ? "email" : "text"}
                 name={field}
                 value={formData[field]}
                 onChange={handleInputChange}
                 className="w-full px-4 py-4 border border-gray-300 rounded-xl text-gray-900 text-base focus:border-blue-500 focus:outline-none transition-colors"
-                readOnly={field === 'email'}
+                readOnly={field === "email"}
               />
             </div>
           ))}
@@ -123,7 +123,7 @@ export default function EditProfileOverlay({ onClose, user }) {
                   onChange={handleInputChange}
                   className="appearance-none px-4 py-4 pr-10 border border-gray-300 rounded-xl text-gray-900 text-base focus:border-blue-500 focus:outline-none transition-colors bg-white"
                 >
-                  {['+1', '+44', '+91', '+234'].map((code) => (
+                  {["+1", "+44", "+91", "+234"].map((code) => (
                     <option key={code} value={code}>
                       {code}
                     </option>
@@ -151,18 +151,18 @@ export default function EditProfileOverlay({ onClose, user }) {
               >
                 <option value="">Birth</option>
                 {[
-                  'January',
-                  'February',
-                  'March',
-                  'April',
-                  'May',
-                  'June',
-                  'July',
-                  'August',
-                  'September',
-                  'October',
-                  'November',
-                  'December',
+                  "January",
+                  "February",
+                  "March",
+                  "April",
+                  "May",
+                  "June",
+                  "July",
+                  "August",
+                  "September",
+                  "October",
+                  "November",
+                  "December",
                 ].map((month) => (
                   <option key={month} value={month.toLowerCase()}>
                     {month}
@@ -182,8 +182,8 @@ export default function EditProfileOverlay({ onClose, user }) {
                 className="w-full appearance-none px-4 py-4 pr-10 border border-gray-300 rounded-xl text-gray-400 text-base focus:border-blue-500 focus:outline-none transition-colors bg-white"
               >
                 <option value="">Gender</option>
-                {['Male', 'Female', 'Other', 'Prefer not to say'].map((g) => (
-                  <option key={g} value={g.toLowerCase().replace(/ /g, '-')}>
+                {["Male", "Female", "Other", "Prefer not to say"].map((g) => (
+                  <option key={g} value={g.toLowerCase().replace(/ /g, "-")}>
                     {g}
                   </option>
                 ))}

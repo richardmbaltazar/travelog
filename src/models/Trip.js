@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const ActivitySchema = new mongoose.Schema(
   {
@@ -11,27 +11,27 @@ const ActivitySchema = new mongoose.Schema(
     endTime: Date,
     inPlanner: Boolean,
   },
-  { _id: false }
+  { _id: false },
 );
 
 // Trip schema
 const TripSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
   },
   title: String, // e.g. "UCSD Roadtrip 2025"
   planner: [ActivitySchema],
   destination: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'City',
+    ref: "City",
   },
   startDate: Date,
   endDate: Date,
   travelerIds: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
     },
   ],
   createdAt: {
@@ -40,4 +40,4 @@ const TripSchema = new mongoose.Schema({
   },
 });
 
-export default mongoose.models.Trip || mongoose.model('Trip', TripSchema);
+export default mongoose.models.Trip || mongoose.model("Trip", TripSchema);

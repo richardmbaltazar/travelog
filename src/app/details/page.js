@@ -1,30 +1,30 @@
-'use client';
-import React from 'react';
-import { Montserrat } from 'next/font/google';
-import { useRouter } from 'next/navigation';
+"use client";
+import React from "react";
+import { Montserrat } from "next/font/google";
+import { useRouter } from "next/navigation";
 
 const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['400', '600'],
+  subsets: ["latin"],
+  weight: ["400", "600"],
 });
 
 const dummyData = {
   place: {
-    displayName: { text: 'Test Place' },
-    formattedAddress: '123 Test Street, Test City, TS 12345',
+    displayName: { text: "Test Place" },
+    formattedAddress: "123 Test Street, Test City, TS 12345",
     rating: 4.5,
-    priceLevel: '$$',
+    priceLevel: "$$",
     photos: [
       {
-        photoUri: 'https://via.placeholder.com/300x150',
-        name: 'Dummy Photo',
+        photoUri: "https://via.placeholder.com/300x150",
+        name: "Dummy Photo",
       },
     ],
     regularOpeningHours: {
-      weekdayDescriptions: ['Mon-Fri: 10am - 10pm', 'Sat-Sun: 9am - 11pm'],
+      weekdayDescriptions: ["Mon-Fri: 10am - 10pm", "Sat-Sun: 9am - 11pm"],
     },
     editorialSummary: {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+      text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
     },
   },
 };
@@ -47,7 +47,7 @@ export default function DetailCard({ data = dummyData, onClose = () => {} }) {
   } = data.place;
 
   const getStars = (rating) =>
-    '★'.repeat(Math.round(rating || 0)).padEnd(5, '☆');
+    "★".repeat(Math.round(rating || 0)).padEnd(5, "☆");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/50">
@@ -68,7 +68,7 @@ export default function DetailCard({ data = dummyData, onClose = () => {} }) {
                 ←
               </button>
               <h2 className="text-sm font-semibold">
-                {displayName?.text || 'Details'}
+                {displayName?.text || "Details"}
               </h2>
               <button className="text-xs bg-blue-200 text-blue-800 px-2 py-1 rounded-full">
                 Save
@@ -84,7 +84,7 @@ export default function DetailCard({ data = dummyData, onClose = () => {} }) {
                   className="w-full h-full object-cover rounded"
                 />
               ) : (
-                'No Photo Available'
+                "No Photo Available"
               )}
             </div>
 
@@ -95,7 +95,7 @@ export default function DetailCard({ data = dummyData, onClose = () => {} }) {
 
             {/* Description */}
             <div className="text-xs text-gray-700 mb-4">
-              {editorialSummary?.text || 'No summary available'}
+              {editorialSummary?.text || "No summary available"}
             </div>
           </div>
 
@@ -103,10 +103,10 @@ export default function DetailCard({ data = dummyData, onClose = () => {} }) {
           <div className="text-xs flex flex-col gap-1 pt-2 border-t border-gray-200 mt-2">
             <div className="flex justify-between">
               <span>
-                Rating:{' '}
+                Rating:{" "}
                 <span className="text-yellow-500">{getStars(rating)}</span>
               </span>
-              <span>Price: {priceLevel || 'N/A'}</span>
+              <span>Price: {priceLevel || "N/A"}</span>
             </div>
             <div>
               <p className="font-semibold">Open Hours:</p>
@@ -117,7 +117,7 @@ export default function DetailCard({ data = dummyData, onClose = () => {} }) {
                   ))}
                 </ul>
               ) : (
-                'No time details available'
+                "No time details available"
               )}
             </div>
           </div>

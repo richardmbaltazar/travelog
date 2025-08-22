@@ -4,13 +4,13 @@
  */
 
 // Import necessary modules and models
-import { connectDB } from '@/lib/mongoose';
-import Trip from '@/models/Trip';
-import User from '@/models/User';
-import { verifyUser } from '@/lib/firebase-admin';
-import { ObjectId } from 'mongodb';
-import { HTTPError } from '@/lib/errors';
-import { checkPlaceExists } from './mapsController';
+import { connectDB } from "@/lib/mongoose";
+import Trip from "@/models/Trip";
+import User from "@/models/User";
+import { verifyUser } from "@/lib/firebase-admin";
+import { ObjectId } from "mongodb";
+import { HTTPError } from "@/lib/errors";
+import { checkPlaceExists } from "./mapsController";
 
 export async function getTrips(authHeader) {
   await connectDB();
@@ -20,7 +20,7 @@ export async function getTrips(authHeader) {
   const user = await User.findOne({ uid: uid });
 
   // If the user is not found, return a 404 response
-  if (!user) throw new HTTPError('User not found', 404);
+  if (!user) throw new HTTPError("User not found", 404);
 
   filter = { userId: user.id };
   const trips = await Trip.find(filter);
@@ -34,14 +34,14 @@ export async function postTrips(
   startDate,
   endDate,
   planner,
-  travelerIds
+  travelerIds,
 ) {
   // Connect to the database and create a new trip with the given fields
   await connectDB();
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new HTTPError('User not found', 404);
+  if (!user) throw new HTTPError("User not found", 404);
 
   const trip = new Trip({
     userId: ObjectId.createFromHexString(user.id),
@@ -68,22 +68,22 @@ export async function patchTrip(
   startDate,
   endDate,
   planner,
-  travelerIds
+  travelerIds,
 ) {
   // Connect to the database and find the trip by its ID
   await connectDB();
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new HTTPError('User not found', 404);
+  if (!user) throw new HTTPError("User not found", 404);
 
   const trip = await Trip.findById(tripId);
 
   // If the trip is not found, return a 404 response
-  if (!trip) throw new HTTPError('Trip not found', 404);
+  if (!trip) throw new HTTPError("Trip not found", 404);
 
   if (trip.userId != user.id)
-    throw new HTTPError('This trip does not belong to this user!', 401);
+    throw new HTTPError("This trip does not belong to this user!", 401);
 
   // Update the trip fields if they are provided
   if (title) trip.title = title;
@@ -105,14 +105,14 @@ export async function putPlanner(authHeader, tripId, placeId) {
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new HTTPError('User not found', 404);
+  if (!user) throw new HTTPError("User not found", 404);
   const trip = await Trip.findById(tripId);
-  if (!trip) throw new HTTPError('Trip not found', 404);
+  if (!trip) throw new HTTPError("Trip not found", 404);
   if (trip.userId != user.id)
-    throw new HTTPError('This trip does not belong to the user', 401);
+    throw new HTTPError("This trip does not belong to the user", 401);
 
   const validPlace = await checkPlaceExists(placeId);
-  if (!validPlace) throw new HTTPError('Invalid placeId', 401);
+  if (!validPlace) throw new HTTPError("Invalid placeId", 401);
 
   const newPlace = {
     placeId,
@@ -128,11 +128,11 @@ export async function deleteTrip(authHeader, tripId) {
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new HTTPError('User not found', 404);
+  if (!user) throw new HTTPError("User not found", 404);
   const trip = await Trip.findById(tripId);
-  if (!trip) throw new HTTPError('Trip not found', 404);
+  if (!trip) throw new HTTPError("Trip not found", 404);
   if (trip.userId != user.id)
-    throw new HTTPError('This trip does not belong to the user', 401);
+    throw new HTTPError("This trip does not belong to the user", 401);
 
   const result = await Trip.findByIdAndDelete(tripId);
   return result;

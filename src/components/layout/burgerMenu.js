@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
-import { useAuthState, useSignOut } from 'react-firebase-hooks/auth';
+import { useRouter } from "next/navigation";
+import { auth } from "@/lib/firebase";
+import { useAuthState, useSignOut } from "react-firebase-hooks/auth";
 import {
   FaEdit,
   FaHome,
   FaSearch,
   FaInfoCircle,
   FaSignOutAlt,
-} from 'react-icons/fa';
-import { HiChevronRight } from 'react-icons/hi';
-import Image from 'next/image';
+} from "react-icons/fa";
+import { HiChevronRight } from "react-icons/hi";
+import Image from "next/image";
 
 export default function BurgerMenu({ onClose, onEditProfile }) {
   const [user, loading] = useAuthState(auth);
@@ -59,7 +59,7 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
 
           <div className="flex flex-col justify-center">
             <p className="text-base font-semibold truncate">
-              {user.displayName || 'Username'}
+              {user.displayName || "Username"}
             </p>
             <p className="text-sm text-gray-500 truncate max-w-[160px]">
               {user.email}
@@ -84,19 +84,19 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
           <MenuItem
             icon={<FaHome />}
             label="Home"
-            onClick={() => router.push('/')}
+            onClick={() => router.push("/")}
             onClose={onClose}
           />
           <MenuItem
             icon={<FaSearch />}
             label="Search"
-            onClick={() => router.push('/search')}
+            onClick={() => router.push("/search")}
             onClose={onClose}
           />
           <MenuItem
             icon={<FaInfoCircle />}
             label="About"
-            onClick={() => router.push('/about')}
+            onClick={() => router.push("/about")}
             onClose={onClose}
           />
           <MenuItem

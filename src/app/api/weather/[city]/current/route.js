@@ -7,7 +7,7 @@
  * - city: the name/zipcode of the city to get the current weather
  */
 
-import { getCurrentWeather } from '@/controllers/weatherController';
+import { getCurrentWeather } from "@/controllers/weatherController";
 
 export async function GET(request, { params }) {
   // Get the location to get the weather
@@ -17,18 +17,18 @@ export async function GET(request, { params }) {
 
   if (!data) {
     return new Response(
-      JSON.stringify({ error: 'Failed to retrieve weather!' }),
+      JSON.stringify({ error: "Failed to retrieve weather!" }),
       {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 
   return new Response(JSON.stringify(data), {
     status: 200,
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
   });
 }

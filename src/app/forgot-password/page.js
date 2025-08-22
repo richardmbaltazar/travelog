@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSendPasswordResetEmail } from 'react-firebase-hooks/auth';
-import { auth } from '@/lib/firebase';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSendPasswordResetEmail } from "react-firebase-hooks/auth";
+import { auth } from "@/lib/firebase";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [sentTo, setSentTo] = useState(''); // success state email
+  const [email, setEmail] = useState("");
+  const [sentTo, setSentTo] = useState(""); // success state email
   const [sendPasswordResetEmail, sending, error] =
     useSendPasswordResetEmail(auth);
 
@@ -21,7 +21,7 @@ export default function ResetPasswordPage() {
 
   const resetForm = () => {
     setSentTo(null);
-    setEmail('');
+    setEmail("");
   };
 
   return (
@@ -88,23 +88,23 @@ export default function ResetPasswordPage() {
                   disabled={sending}
                   className={`w-full h-13 rounded-lg bg-blue-500 text-white font-semibold text-[15px] transition-all hover:bg-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${
                     sending
-                      ? 'animate-pulse opacity-90'
-                      : 'active:translate-y-px'
+                      ? "animate-pulse opacity-90"
+                      : "active:translate-y-px"
                   } disabled:cursor-not-allowed`}
                 >
-                  {sending ? 'Sending…' : 'Send Reset Link'}
+                  {sending ? "Sending…" : "Send Reset Link"}
                 </button>
 
                 {error && (
                   <p className="mt-3 text-sm text-red-600">
-                    {error.message || 'Failed to send reset link.'}
+                    {error.message || "Failed to send reset link."}
                   </p>
                 )}
               </form>
 
               <button
                 type="button"
-                onClick={() => router.push('/sign-in')}
+                onClick={() => router.push("/sign-in")}
                 className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-black transition-colors"
               >
                 <svg
@@ -170,7 +170,7 @@ export default function ResetPasswordPage() {
 
               <button
                 type="button"
-                onClick={() => router.push('/sign-in')}
+                onClick={() => router.push("/sign-in")}
                 className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-black transition-colors"
               >
                 <svg

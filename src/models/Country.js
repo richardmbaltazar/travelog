@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const EmergencyInfoSchema = new mongoose.Schema({
   ambulance: {
@@ -70,4 +70,4 @@ const CountrySchema = new mongoose.Schema({
 });
 
 export default mongoose.models.Country ||
-  mongoose.model('Country', CountrySchema);
+  mongoose.model("Country", CountrySchema);

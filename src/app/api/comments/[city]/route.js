@@ -8,7 +8,7 @@ import {
   addComment,
   getComments,
   editComment,
-} from '@/controllers/commentsController';
+} from "@/controllers/commentsController";
 
 /**
  * Get request for fetching comments for a specific city.
@@ -21,16 +21,16 @@ export async function GET(request, { params }) {
     return new Response(JSON.stringify({ comments: comments }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
   } catch (err) {
     return new Response(
-      JSON.stringify({ message: err.message || 'Server error' }),
+      JSON.stringify({ message: err.message || "Server error" }),
       {
         status: err.status || 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 }
@@ -39,12 +39,12 @@ export async function POST(request, { params }) {
   // Get the city from the request parameters
   // and the content, stars, postTime, and editTime from the request body
   const { city } = await params;
-  const authHeader = request.headers.get('authorization') || '';
+  const authHeader = request.headers.get("authorization") || "";
   // Validate the city parameter
   if (!city) {
-    return new Response(JSON.stringify({ message: 'City is required' }), {
+    return new Response(JSON.stringify({ message: "City is required" }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
     });
   }
   let { content, stars } = await request.json();
@@ -55,27 +55,27 @@ export async function POST(request, { params }) {
   // Validate the content and stars
   if (!content || !stars || !authHeader) {
     return new Response(
-      JSON.stringify({ message: 'Content, uid, and stars are required' }),
+      JSON.stringify({ message: "Content, uid, and stars are required" }),
       {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 
   // Validate the content and stars
   if (
-    typeof content !== 'string' ||
-    typeof stars !== 'number' ||
+    typeof content !== "string" ||
+    typeof stars !== "number" ||
     stars < 1 ||
     stars > 5
   ) {
     return new Response(
-      JSON.stringify({ message: 'Invalid content, uid, or stars' }),
+      JSON.stringify({ message: "Invalid content, uid, or stars" }),
       {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 
@@ -86,21 +86,21 @@ export async function POST(request, { params }) {
       city,
       stars,
       postTime,
-      editTime
+      editTime,
     );
     return new Response(JSON.stringify({ comment: commentData }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
   } catch (err) {
     return new Response(
-      JSON.stringify({ message: err.message || 'Server error' }),
+      JSON.stringify({ message: err.message || "Server error" }),
       {
         status: err.status || 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 }
@@ -112,27 +112,27 @@ export async function POST(request, { params }) {
 export async function DELETE(request, { params }) {
   const { city } = await params;
   const { commentId } = await request.json();
-  const authHeader = request.headers.get('authorization') || '';
+  const authHeader = request.headers.get("authorization") || "";
 
   // Validate the city and commentId parameters
   if (!city || !commentId) {
     return new Response(
-      JSON.stringify({ message: 'City and commentId are required' }),
+      JSON.stringify({ message: "City and commentId are required" }),
       {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 
   // Validate the city parameter
-  if (typeof city !== 'string' || typeof commentId !== 'string') {
+  if (typeof city !== "string" || typeof commentId !== "string") {
     return new Response(
-      JSON.stringify({ message: 'Invalid city or commentId' }),
+      JSON.stringify({ message: "Invalid city or commentId" }),
       {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 
@@ -144,18 +144,18 @@ export async function DELETE(request, { params }) {
     return new Response(JSON.stringify({ message: deleteData }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
     // Catch any errors that occur during the process
   } catch (err) {
     return new Response(
-      JSON.stringify({ message: err.message || 'Server error' }),
+      JSON.stringify({ message: err.message || "Server error" }),
       {
         status: err.status || 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 }
@@ -169,12 +169,12 @@ export async function PATCH(request, { params }) {
   const { city } = await params;
 
   // Authorization header
-  const authHeader = request.headers.get('authorization') || '';
+  const authHeader = request.headers.get("authorization") || "";
   // Validate the city parameter
   if (!city) {
-    return new Response(JSON.stringify({ message: 'City is required' }), {
+    return new Response(JSON.stringify({ message: "City is required" }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
     });
   }
   let { commentId, content, stars } = await request.json();
@@ -183,25 +183,25 @@ export async function PATCH(request, { params }) {
 
   // Validate the content and stars
   if (!commentId) {
-    return new Response(JSON.stringify({ message: 'commentId is required' }), {
+    return new Response(JSON.stringify({ message: "commentId is required" }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
     });
   }
 
   // If stars is present check if it is valid
-  if (stars && (typeof stars !== 'number' || stars < 1 || stars > 5)) {
-    return new Response(JSON.stringify({ message: 'Invalid stars' }), {
+  if (stars && (typeof stars !== "number" || stars < 1 || stars > 5)) {
+    return new Response(JSON.stringify({ message: "Invalid stars" }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
     });
   }
 
   // If content is present check for string
-  if (content && typeof content !== 'string') {
-    return new Response(JSON.stringify({ message: 'Invalid content' }), {
+  if (content && typeof content !== "string") {
+    return new Response(JSON.stringify({ message: "Invalid content" }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
     });
   }
 
@@ -212,21 +212,21 @@ export async function PATCH(request, { params }) {
       city,
       content,
       stars,
-      editTime
+      editTime,
     );
     return new Response(JSON.stringify({ comment: commentData }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
   } catch (err) {
     return new Response(
-      JSON.stringify({ message: err.message || 'Server error' }),
+      JSON.stringify({ message: err.message || "Server error" }),
       {
         status: err.status || 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 }

@@ -1,9 +1,9 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
-  throw new Error('Invalid MONGODB_URI in env');
+  throw new Error("Invalid MONGODB_URI in env");
 }
 
 let cached = global.mongoose;

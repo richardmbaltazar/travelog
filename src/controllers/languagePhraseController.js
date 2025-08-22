@@ -1,5 +1,5 @@
-import LanguagePhrase from '@/models/LanguagePhrase';
-import { connectDB } from '@/lib/mongoose';
+import LanguagePhrase from "@/models/LanguagePhrase";
+import { connectDB } from "@/lib/mongoose";
 
 export async function getPhrases(languageSlug) {
   await connectDB();

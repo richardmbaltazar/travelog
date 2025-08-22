@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Cloud,
   CloudRain,
@@ -13,20 +13,20 @@ import {
   X,
   MapPin,
   Calendar,
-} from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
+} from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
 
 const WeatherApp = ({ onClose }) => {
   const [currentWeather, setCurrentWeather] = useState(null);
   const [forecast, setForecast] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const router = useRouter();
   const { destination } = useParams(); //use `destination` from URL params
 
   // Remove loader if it survived to this page
   useEffect(() => {
-    const el = document.getElementById('global-loading');
+    const el = document.getElementById("global-loading");
     if (el) el.remove();
   }, []);
 
@@ -46,7 +46,7 @@ const WeatherApp = ({ onClose }) => {
 
         if (!weatherRes.ok) {
           throw new Error(
-            weatherData.message || 'Failed to fetch weather data'
+            weatherData.message || "Failed to fetch weather data",
           );
         }
 
@@ -54,13 +54,13 @@ const WeatherApp = ({ onClose }) => {
 
         //fetch forecast data using `destination`
         const forecastRes = await fetch(
-          `/api/weather/${destination}/forecast/7`
+          `/api/weather/${destination}/forecast/7`,
         );
         const forecastData = await forecastRes.json();
 
         if (!forecastRes.ok) {
           throw new Error(
-            forecastData.message || 'Failed to fetch forecast data'
+            forecastData.message || "Failed to fetch forecast data",
           );
         }
 
@@ -83,20 +83,20 @@ const WeatherApp = ({ onClose }) => {
     return <p>{error}</p>;
   }
 
-  const getWeatherIcon = (condition, size = 'w-6 h-6') => {
+  const getWeatherIcon = (condition, size = "w-6 h-6") => {
     const iconClass = `${size}`;
-    const iconColor = 'text-blue-600';
+    const iconColor = "text-blue-600";
 
     switch (condition) {
-      case 'sunny':
+      case "sunny":
         return <Sun className={`${iconClass} text-amber-500`} />;
-      case 'partly-cloudy':
+      case "partly-cloudy":
         return <Cloud className={`${iconClass} ${iconColor}`} />;
-      case 'cloudy':
+      case "cloudy":
         return <Cloud className={`${iconClass} text-gray-500`} />;
-      case 'rain':
+      case "rain":
         return <CloudRain className={`${iconClass} ${iconColor}`} />;
-      case 'snow':
+      case "snow":
         return <CloudSnow className={`${iconClass} text-blue-300`} />;
       default:
         return <Sun className={`${iconClass} text-amber-500`} />;
@@ -109,11 +109,11 @@ const WeatherApp = ({ onClose }) => {
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
 
-    if (date.toDateString() === today.toDateString()) return 'Today';
-    if (date.toDateString() === tomorrow.toDateString()) return 'Tomorrow';
+    if (date.toDateString() === today.toDateString()) return "Today";
+    if (date.toDateString() === tomorrow.toDateString()) return "Tomorrow";
     return date.toLocaleDateString(undefined, {
-      weekday: 'short',
-      day: 'numeric',
+      weekday: "short",
+      day: "numeric",
     });
   };
 
@@ -136,22 +136,22 @@ const WeatherApp = ({ onClose }) => {
                 <MapPin className="w-4 h-4 text-gray-500" />
                 <h2 className="text-lg font-semibold text-gray-900">
                   {decodedDestination}
-                </h2>{' '}
+                </h2>{" "}
                 {/* Use decoded name */}
               </div>
               <div className="flex items-center space-x-2 text-sm text-gray-600">
                 <Calendar className="w-4 h-4" />
                 <span>
                   {new Date().toLocaleDateString(undefined, {
-                    weekday: 'long',
-                    month: 'long',
-                    day: 'numeric',
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
                   })}
                 </span>
               </div>
             </div>
             <div className="flex flex-col items-center">
-              {getWeatherIcon(currentWeather?.condition?.icon, 'w-12 h-12')}
+              {getWeatherIcon(currentWeather?.condition?.icon, "w-12 h-12")}
             </div>
           </div>
 
@@ -235,7 +235,7 @@ const WeatherApp = ({ onClose }) => {
                 className="flex items-center justify-between py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all duration-200"
               >
                 <div className="flex items-center space-x-4 flex-1">
-                  {getWeatherIcon(day.day.condition.icon, 'w-6 h-6')}
+                  {getWeatherIcon(day.day.condition.icon, "w-6 h-6")}
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-gray-900 min-w-[70px]">

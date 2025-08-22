@@ -1,14 +1,14 @@
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
 dotenv.config();
-import mongoose from 'mongoose';
-import fs from 'fs/promises';
-import path from 'path';
+import mongoose from "mongoose";
+import fs from "fs/promises";
+import path from "path";
 
-import City from '../src/models/City.js'; // Adjust path as needed
-import Country from '../src/models/Country.js'; // Adjust path as needed
+import City from "../src/models/City.js"; // Adjust path as needed
+import Country from "../src/models/Country.js"; // Adjust path as needed
 
 const MONGODB_URI = process.env.MONGODB_URI;
-const DATA_PATH = path.join(process.cwd(), 'src/data/currency.json'); // Your JSON file path
+const DATA_PATH = path.join(process.cwd(), "src/data/currency.json"); // Your JSON file path
 
 async function updateCountryCurrencyFromCityJson() {
   try {
@@ -17,7 +17,7 @@ async function updateCountryCurrencyFromCityJson() {
       useUnifiedTopology: true,
     });
 
-    const jsonData = await fs.readFile(DATA_PATH, 'utf-8');
+    const jsonData = await fs.readFile(DATA_PATH, "utf-8");
     const cityObjects = JSON.parse(jsonData);
 
     for (const cityObj of cityObjects) {
@@ -39,10 +39,10 @@ async function updateCountryCurrencyFromCityJson() {
         { country: countryName },
         {
           $set: {
-            'currency.name': iso,
-            'currency.exchangeRate': value,
+            "currency.name": iso,
+            "currency.exchangeRate": value,
           },
-        }
+        },
       );
 
       if (updateResult.matchedCount === 0) {
@@ -52,7 +52,7 @@ async function updateCountryCurrencyFromCityJson() {
       }
     }
   } catch (err) {
-    console.error('❌ Error:', err);
+    console.error("❌ Error:", err);
   } finally {
     await mongoose.disconnect();
   }

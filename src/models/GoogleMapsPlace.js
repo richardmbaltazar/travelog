@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const DaySchema = new mongoose.Schema(
   {
@@ -13,7 +13,7 @@ const DaySchema = new mongoose.Schema(
       minute: Number,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const OpenHoursSchema = new mongoose.Schema(
@@ -22,7 +22,7 @@ const OpenHoursSchema = new mongoose.Schema(
     periods: [DaySchema],
     weekdayDescriptions: [String],
   },
-  { _id: false }
+  { _id: false },
 );
 
 const PhotoSchema = new mongoose.Schema(
@@ -40,7 +40,7 @@ const PhotoSchema = new mongoose.Schema(
     flagContentUri: String,
     googleMapsUri: String,
   },
-  { _id: false }
+  { _id: false },
 );
 
 const GoogleMapsPlaceSchema = new mongoose.Schema({
@@ -76,4 +76,4 @@ const GoogleMapsPlaceSchema = new mongoose.Schema({
 });
 
 export default mongoose.models.GoogleMapsPlace ||
-  mongoose.model('GoogleMapsPlace', GoogleMapsPlaceSchema);
+  mongoose.model("GoogleMapsPlace", GoogleMapsPlaceSchema);

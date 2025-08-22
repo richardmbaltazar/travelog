@@ -1,14 +1,24 @@
-import { getCachedPlaceDetails } from '@/controllers/mapsController';
+// src/app/api/maps/place/[placeId]/route.js
+import { NextResponse } from "next/server";
+import { getCachedPlaceDetails } from "@/controllers/mapsController";
 
-export async function GET(request, { params }) {
-  const { placeId } = await params;
+const isValidPlaceId = (s) =>
+  typeof s === "string" && /^[A-Za-z0-9_-]{10,}$/.test(s) && !/[|\s]/.test(s);
+export async function GET(_req, context) {
+  // ✅ await the whole params object first
+  const { placeId } = await context.params;
 
-  const result = await getCachedPlaceDetails(placeId);
+  if (!placeId || !isValidPlaceId(placeId)) {
+    return NextResponse.json({ message: "Invalid placeId" }, { status: 422 });
+  }
 
-  return new Response(JSON.stringify(result), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  try {
+    const place = await getCachedPlaceDetails(placeId);
+    return NextResponse.json({ place }, { status: 200 });
+  } catch (err) {
+    return NextResponse.json(
+      { message: err?.message || "Server error" },
+      { status: err?.status || 500 },
+    );
+  }
 }

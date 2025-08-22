@@ -1,17 +1,17 @@
-import 'dotenv/config';
-import axios from 'axios';
+import "dotenv/config";
+import axios from "axios";
 
 const config = {
-  method: 'get',
+  method: "get",
   maxBodyLength: Infinity,
-  url: '',
+  url: "",
 };
 
 export async function getCurrentWeather(city) {
   config.url =
-    'http://api.weatherapi.com/v1/current.json?key=' +
+    "http://api.weatherapi.com/v1/current.json?key=" +
     process.env.WEATHER_API +
-    '&aqi=yes&alerts=yes&q=' +
+    "&aqi=yes&alerts=yes&q=" +
     city;
 
   try {
@@ -29,7 +29,7 @@ export async function getWeatherForecast(city, days) {
   try {
     // geocode
     const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-      city
+      city,
     )}&count=1`;
     const geo = (await axios.get(geoUrl)).data;
     if (!geo?.results?.length) throw new Error(`City not found: ${city}`);
@@ -47,43 +47,43 @@ export async function getWeatherForecast(city, days) {
 
     const codeToText = (code) => {
       const m = {
-        0: 'Sunny',
-        1: 'Mainly Clear',
-        2: 'Partly Cloudy',
-        3: 'Cloudy',
-        45: 'Fog',
-        48: 'Fog',
-        51: 'Drizzle',
-        53: 'Drizzle',
-        55: 'Drizzle',
-        56: 'Freezing Drizzle',
-        57: 'Freezing Drizzle',
-        61: 'Rain',
-        63: 'Rain',
-        65: 'Heavy Rain',
-        66: 'Freezing Rain',
-        67: 'Freezing Rain',
-        71: 'Snow',
-        73: 'Snow',
-        75: 'Heavy Snow',
-        77: 'Snow Grains',
-        80: 'Rain Showers',
-        81: 'Rain Showers',
-        82: 'Heavy Showers',
-        85: 'Snow Showers',
-        86: 'Snow Showers',
-        95: 'Thunderstorm',
-        96: 'Thunderstorm',
-        99: 'Thunderstorm',
+        0: "Sunny",
+        1: "Mainly Clear",
+        2: "Partly Cloudy",
+        3: "Cloudy",
+        45: "Fog",
+        48: "Fog",
+        51: "Drizzle",
+        53: "Drizzle",
+        55: "Drizzle",
+        56: "Freezing Drizzle",
+        57: "Freezing Drizzle",
+        61: "Rain",
+        63: "Rain",
+        65: "Heavy Rain",
+        66: "Freezing Rain",
+        67: "Freezing Rain",
+        71: "Snow",
+        73: "Snow",
+        75: "Heavy Snow",
+        77: "Snow Grains",
+        80: "Rain Showers",
+        81: "Rain Showers",
+        82: "Heavy Showers",
+        85: "Snow Showers",
+        86: "Snow Showers",
+        95: "Thunderstorm",
+        96: "Thunderstorm",
+        99: "Thunderstorm",
       };
-      return m[code] || 'Partly Cloudy';
+      return m[code] || "Partly Cloudy";
     };
 
     // map to your icon set
     const codeToIcon = (code) => {
-      if (code === 0) return 'sunny';
-      if (code === 1 || code === 2) return 'partly-cloudy';
-      if (code === 3 || code === 45 || code === 48) return 'cloudy';
+      if (code === 0) return "sunny";
+      if (code === 1 || code === 2) return "partly-cloudy";
+      if (code === 3 || code === 45 || code === 48) return "cloudy";
       if (
         (code >= 51 && code <= 57) || // drizzle / freezing drizzle
         (code >= 61 && code <= 67) || // rain / freezing rain
@@ -92,16 +92,16 @@ export async function getWeatherForecast(city, days) {
         code === 96 ||
         code === 99 // thunderstorms -> treat as rain
       ) {
-        return 'rain';
+        return "rain";
       }
       if (
         (code >= 71 && code <= 77) || // snow
         code === 85 ||
         code === 86 // snow showers
       ) {
-        return 'snow';
+        return "snow";
       }
-      return 'partly-cloudy';
+      return "partly-cloudy";
     };
 
     const forecastday = daily.daily.time.map((date, i) => {
@@ -123,7 +123,7 @@ export async function getWeatherForecast(city, days) {
     return { forecast: { forecastday } };
   } catch (e) {
     throw new Error(
-      `Failed to retrieve weather forecast for ${city} (${nDays}d): ${e.message || e}`
+      `Failed to retrieve weather forecast for ${city} (${nDays}d): ${e.message || e}`,
     );
   }
 }

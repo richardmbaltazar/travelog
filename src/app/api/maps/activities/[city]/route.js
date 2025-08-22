@@ -1,68 +1,62 @@
-import {
-  callSearchText,
-  getMultiplePlaceDetails,
-} from '@/controllers/mapsController';
+// src/app/api/maps/activities/[city]/route.js
+/**
+ * @openapi
+ * /api/maps/activities/{city}:
+ *   get:
+ *     summary: Search activities in a city
+ *     parameters:
+ *       - in: path
+ *         name: city
+ *         required: true
+ *         schema: { type: string }
+ *       - in: header
+ *         name: authorization
+ *         required: true
+ *         schema: { type: string }
+ *         description: Firebase auth token (raw, no "Bearer " prefix)
+ *       - in: header
+ *         name: priceLevel
+ *         schema: { type: string, example: "PRICE_LEVEL_EXPENSIVE,PRICE_LEVEL_MODERATE" }
+ *       - in: header
+ *         name: activityType
+ *         schema: { type: string, example: "restaurant" }
+ *     responses:
+ *       200: { description: Places + optional details }
+ *       4XX: { description: Upstream/validation error }
+ *       5XX: { description: Server error }
+ */
+// app/api/maps/activities/[city]/route.js
+import { NextResponse } from "next/server";
+import { callSearchText } from "@/controllers/mapsController";
 
-// price levels: PRICE_LEVEL_FREE, PRICE_LEVEL_INEXPENSIVE, PRICE_LEVEL_MODERATE, PRICE_LEVEL_EXPENSIVE, PRICE_LEVEL_VERY_EXPENSIVE
+export async function GET(req, context) {
+  // ✅ await the whole params object first
+  const { city: rawCity } = await context.params;
 
-export async function GET(request, { params }) {
-  const { city } = await params;
-
-  if (!city) {
-    return new Response(JSON.stringify([]), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  const authHeader = request.headers.get('authorization') || '';
-  const priceHeader = request.headers.get('priceLevel') || '';
-  // activities: restaurants, food, hotels, lodging, places, things to do, tourist attractions, attractions, points of interest
-  const activityTypeHeader = request.headers.get('activityType') || '';
-
-  let activity = 'things to do';
-  let priceLevels = [];
-  if (priceHeader)
-    priceLevels = priceHeader
-      .split(',')
-      .map((price) => price.trim())
-      .filter(Boolean);
-  if (activityTypeHeader) activity = `${activityTypeHeader}`;
-
-  const requestPayload = {
-    textQuery: `${activity} in ${city}`,
-    pageSize: 20,
-  };
-  if (priceLevels.length > 0) requestPayload.priceLevels = priceLevels;
+  const city = decodeURIComponent(rawCity || "");
+  const activityType = req.headers.get("activityType") || "things to do";
+  const authHeader = req.headers.get("authorization") || "";
+  const url = new URL(req.url);
+  const isNext = url.searchParams.get("page") === "next";
 
   try {
-    const searchResult = await callSearchText(authHeader, requestPayload);
-
-    const places = searchResult?.places || [];
-    const detailedPlaces = await getMultiplePlaceDetails(places);
-
-    if (!places || !detailedPlaces)
-      throw new Error('Failed to retrieve places');
-
-    return new Response(
-      JSON.stringify({
-        places: detailedPlaces,
-        nextPageToken: searchResult?.nextPageToken,
-      }),
-      {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
+    const data = await callSearchText(
+      authHeader,
+      { textQuery: `${city} ${activityType}` },
+      { nextPage: isNext, city, activity: activityType },
     );
-  } catch (err) {
-    return new Response(
-      JSON.stringify({ message: err.message || 'Server error' }),
-      {
-        status: err.status || 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+
+    const next = data?.nextPageToken ?? "None";
+    const hasMore = Boolean(next && next !== "None");
+
+    return NextResponse.json({
+      places: Array.isArray(data?.places) ? data.places : [],
+      nextPageToken: next,
+      hasMore,
+    });
+  } catch (e) {
+    const message = e?.message || "Activities request failed";
+    const status = e?.status || 500;
+    return NextResponse.json({ message }, { status });
   }
 }

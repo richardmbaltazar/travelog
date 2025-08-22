@@ -5,12 +5,12 @@
  */
 
 // Import necessary modules
-import { HTTPError } from '@/lib/errors';
-import { connectDB } from '@/lib/mongoose';
-import City from '@/models/City';
-import User from '@/models/User';
-import { ObjectId } from 'mongodb';
-import { verifyUser } from '@/lib/firebase-admin';
+import { HTTPError } from "@/lib/errors";
+import { connectDB } from "@/lib/mongoose";
+import City from "@/models/City";
+import User from "@/models/User";
+import { ObjectId } from "mongodb";
+import { verifyUser } from "@/lib/firebase-admin";
 
 await connectDB();
 
@@ -21,7 +21,7 @@ await connectDB();
  */
 export async function getComments(city) {
   const cityData = await City.findOne({ city: city });
-  if (!cityData) throw new HTTPError('City not found', 404);
+  if (!cityData) throw new HTTPError("City not found", 404);
   return cityData.comments || [];
 }
 
@@ -40,14 +40,14 @@ export async function addComment(
   city,
   stars,
   postTime,
-  editTime
+  editTime,
 ) {
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
-  if (!user) throw new HTTPError('User not found!', 404);
+  if (!user) throw new HTTPError("User not found!", 404);
 
   const cityData = await City.findOne({ city: city });
-  if (!cityData) throw new HTTPError('City not found', 404);
+  if (!cityData) throw new HTTPError("City not found", 404);
 
   const comment = {
     content: content,
@@ -71,21 +71,21 @@ export async function deleteComment(authHeader, city, commentId) {
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new HTTPError('User not found!', 404);
+  if (!user) throw new HTTPError("User not found!", 404);
 
   const cityData = await City.findOne({ city: city });
-  if (!cityData) throw new HTTPError('City not found', 404);
+  if (!cityData) throw new HTTPError("City not found", 404);
 
   const comments = cityData.comments;
   const commentIndex = comments.findIndex(
-    (c) => c._id.toString() === commentId
+    (c) => c._id.toString() === commentId,
   );
 
-  if (commentIndex === -1) throw new HTTPError('Comment not found', 404);
+  if (commentIndex === -1) throw new HTTPError("Comment not found", 404);
   if (comments[commentIndex]?.user != user.id)
     throw new HTTPError(
-      'Trying to edit comment that does not belong to user!',
-      401
+      "Trying to edit comment that does not belong to user!",
+      401,
     );
 
   const comment = comments.splice(commentIndex, 1);
@@ -109,29 +109,29 @@ export async function editComment(
   city,
   content,
   stars,
-  editTime
+  editTime,
 ) {
   // Check if the user is authenticated
   const uid = await verifyUser(authHeader);
 
   const user = await User.findOne({ uid: uid });
 
-  if (!user) throw new HTTPError('User not found!', 404);
+  if (!user) throw new HTTPError("User not found!", 404);
 
   const cityData = await City.findOne({ city: city });
-  if (!cityData) throw new HTTPError('City not found', 404);
+  if (!cityData) throw new HTTPError("City not found", 404);
 
   const comments = cityData.comments;
   const commentIndex = comments.findIndex(
-    (c) => c._id.toString() === commentId
+    (c) => c._id.toString() === commentId,
   );
-  if (commentIndex === -1) throw new HTTPError('Comment not found', 400);
+  if (commentIndex === -1) throw new HTTPError("Comment not found", 400);
 
   const comment = comments[commentIndex];
   if (comment?.user != user.id)
     throw new HTTPError(
-      'Trying to edit comment that does not belong to user!',
-      401
+      "Trying to edit comment that does not belong to user!",
+      401,
     );
 
   comment.content = content || comment.content;

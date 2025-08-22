@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const CitySchema = new mongoose.Schema({
   city: {
@@ -21,7 +21,7 @@ const CitySchema = new mongoose.Schema({
       stars: Number,
       user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
+        ref: "User",
         required: true,
       },
       postTime: Date,
@@ -30,4 +30,4 @@ const CitySchema = new mongoose.Schema({
   ],
 });
 
-export default mongoose.models.City || mongoose.model('City', CitySchema);
+export default mongoose.models.City || mongoose.model("City", CitySchema);
