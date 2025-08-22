@@ -3,8 +3,8 @@ const GOOGLE_MAPS_API_KEY = process.env.MAPS_API_KEY;
 
 export async function GET(request, { params }) {
   // const { imageId } = await params;
-  const decodedPath = (await params).imgId.join('/');
-  const imgHeight = request.headers.get('height') || '100';
+  const decodedPath = decodeURIComponent((await params).imgId);
+  const imgHeight = request.headers.get('height') || '250';
   // const decodedURL = decodeURIComponent(imageId);
 
   const reqURL = `https://places.googleapis.com/v1/${decodedPath}/media?maxHeightPx=${imgHeight}`;
