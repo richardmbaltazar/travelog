@@ -25,54 +25,47 @@ import {
   User,
   BookOpen,
   Menu,
-  Car,
-  FileText,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // cached dashboard fetch
 import { getDashboardWithCache } from '@/lib/cityDataCache';
 
-/* ---------- added constants ---------- */
-const pastel = {
-  orange: 'bg-gradient-to-r from-[#FFB26B] to-[#FF8A5B]',
-  blue: 'bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA]',
-  green: 'bg-gradient-to-r from-[#A8E6CF] to-[#56C596]',
-  purple: 'bg-gradient-to-r from-[#BC8CF2] to-[#A073E8]',
-};
+// --- Global loader helpers (copied design) ---
+const brandBlue = '#4EB6E9';
 
-const brandBlue = '#3CA1DA';
-/* ------------------------------------ */
+function showGlobalLoader() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('global-loading')) return;
 
+  const el = document.createElement('div');
+  el.id = 'global-loading';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.style.cssText = `
+    position: fixed; inset: 0; z-index: 2147483647;
+    background: rgba(255,255,255,0.9);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+  `;
+  const spinner = document.createElement('div');
+  spinner.style.cssText = `
+    width: 48px; height: 48px; border-radius: 9999px;
+    border: 4px solid ${brandBlue}33; border-top-color: ${brandBlue};
+    animation: global-spin 0.9s linear infinite;
+  `;
+  const style = document.createElement('style');
+  style.innerHTML = `@keyframes global-spin { to { transform: rotate(360deg); } }`;
+  el.appendChild(style);
+  el.appendChild(spinner);
+  document.body.appendChild(el);
+}
+
+// --- Component ---
 export default function DashboardPage() {
   const router = useRouter();
   const { destination } = useParams();
   const [user, authLoading] = useAuthState(auth);
-
-  // simple loader-aware nav helper (added)
-  const navigateWithLoader = (href) => {
-    try {
-      // (optional) show a tiny loader badge
-      const id = 'global-loading';
-      if (!document.getElementById(id)) {
-        const el = document.createElement('div');
-        el.id = id;
-        el.style.position = 'fixed';
-        el.style.top = '12px';
-        el.style.right = '12px';
-        el.style.padding = '6px 10px';
-        el.style.background = '#fff';
-        el.style.border = '1px solid #e5e7eb';
-        el.style.borderRadius = '9999px';
-        el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.08)';
-        el.style.font = '12px system-ui, sans-serif';
-        el.style.zIndex = '9999';
-        el.textContent = 'Loading…';
-        document.body.appendChild(el);
-      }
-    } catch {}
-    router.push(href);
-  };
 
   // Canonical decoded city (for display / fetching)
   const decodedCity = useMemo(
@@ -90,7 +83,7 @@ export default function DashboardPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
 
-  // city & weather
+  // city & weather state
   const [cityData, setCityData] = useState(null);
   const [cityLoading, setCityLoading] = useState(true);
   const [cityError, setCityError] = useState(null);
@@ -107,7 +100,22 @@ export default function DashboardPage() {
     if (!authLoading && !user) router.push('/');
   }, [user, authLoading, router]);
 
-  // USE CACHED DASHBOARD DATA
+  // Remove global loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
+  // Navigate with loader (copied design)
+  const navigateWithLoader = (href) => {
+    showGlobalLoader();
+    requestAnimationFrame(() => router.push(href));
+  };
+
+  const truncate = (text, maxLength) =>
+    text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
+
+  // LOAD: City (cached)
   useEffect(() => {
     let abort = false;
     async function loadCity() {
@@ -129,7 +137,7 @@ export default function DashboardPage() {
     };
   }, [decodedCity]);
 
-  // fetch current weather (keep separate)
+  // LOAD: Weather (live)
   useEffect(() => {
     let abort = false;
     async function loadWeather() {
@@ -184,86 +192,7 @@ export default function DashboardPage() {
     };
   }, [decodedCity]);
 
-  const today = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
-
-  const WeatherIcon = () => {
-    const label = (
-      weather?.condition ||
-      weather?.description ||
-      ''
-    ).toLowerCase();
-    if (label.includes('rain') || label.includes('drizzle'))
-      return <CloudRain className="w-8 h-8" />;
-    if (label.includes('snow')) return <CloudSnow className="w-8 h-8" />;
-    if (label.includes('wind')) return <Wind className="w-8 h-8" />;
-    if (label.includes('cloud')) return <Cloud className="w-8 h-8" />;
-    return <Sun className="w-8 h-8" />;
-  };
-
-  const quickActions = [
-    {
-      title: 'Things to Know',
-      icon: BookOpen,
-      colors: pastel.orange,
-      size: 'col-span-1 row-span-2',
-      route: `/dashboard/${citySlug}/prep`,
-    },
-    {
-      title: 'Places to Visit',
-      icon: Camera,
-      colors: pastel.blue,
-      size: 'col-span-1 row-span-3',
-      route: `/dashboard/${citySlug}/explore/places-to-visit`,
-    },
-    {
-      title: 'Food & Dining',
-      icon: Utensils,
-      colors: pastel.green,
-      size: 'col-span-1 row-span-3',
-      route: `/dashboard/${citySlug}/explore/food`,
-    },
-    {
-      title: 'Transportation',
-      icon: Map,
-      colors: pastel.purple,
-      size: 'col-span-1 row-span-2',
-      route: `/dashboard/${citySlug}/map`,
-    },
-  ];
-
-  const additionalFeatures = [
-    {
-      title: 'Hotels & Stays',
-      icon: <Building2 className="w-5 h-5" />,
-      color: 'from-[#A2DBFA] to-[#6EC5F8]',
-      route: `/dashboard/${citySlug}/explore/hotels`,
-    },
-    {
-      title: 'Transportation',
-      icon: <Car className="w-5 h-5" />,
-      color: 'from-[#E67E50] to-[#D86A47]',
-      route: `/dashboard/${citySlug}/transportation`,
-    },
-    {
-      title: 'Prep Essentials',
-      icon: <FileText className="w-5 h-5" />,
-      color: 'from-[#BC8CF2] to-[#A073E8]',
-      route: `/dashboard/${citySlug}/prep`,
-    },
-    {
-      title: 'Language Guide',
-      icon: <Languages className="w-5 h-5" />,
-      color: 'from-[#C6F755] to-[#A8D946]',
-      route: `/dashboard/${citySlug}/language`,
-    },
-  ];
-
-  /* ---------------------- use real reviews from API ---------------------- */
+  // --- Reviews from API (preserved functionality) ---
   const [reviews, setReviews] = useState([]);
 
   function timeAgo(isoLike) {
@@ -299,7 +228,7 @@ export default function DashboardPage() {
             rating: typeof c?.stars === 'number' ? c.stars : 5,
             comment: c?.content || '',
             date: timeAgo(iso),
-            ts: new Date(iso).getTime(), // numeric timestamp for sorting
+            ts: new Date(iso).getTime(),
           };
         });
 
@@ -311,16 +240,32 @@ export default function DashboardPage() {
       cancelled = true;
     };
   }, [decodedCity]);
-  /* ------------------------------------------------------------------------------- */
 
-  // Derived display pieces
-  const showCityError = !cityLoading && !!cityError;
-  const showWeatherError = !weatherLoading && !!weatherError;
+  // Derived
+  const today = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  const WeatherIcon = () => {
+    const label = (
+      weather?.condition ||
+      weather?.description ||
+      ''
+    ).toLowerCase();
+    if (label.includes('rain') || label.includes('drizzle'))
+      return <CloudRain className="w-8 h-8" />;
+    if (label.includes('snow')) return <CloudSnow className="w-8 h-8" />;
+    if (label.includes('wind')) return <Wind className="w-8 h-8" />;
+    if (label.includes('cloud')) return <Cloud className="w-8 h-8" />;
+    return <Sun className="w-8 h-8" />;
+  };
 
   const heroSummary =
     (cityData && cityData.summary) ||
     `Discover ${decodedCity}'s unique blend of neighborhoods, landmarks, and local flavor.`;
-
   const heroSrc = cityData?.image || REMOTE_FALLBACK;
 
   const weatherTemp =
@@ -330,16 +275,107 @@ export default function DashboardPage() {
         ? `${Math.round(weather.tempC)}°C`
         : '—';
 
+  // Pastel palette helpers (copied design)
+  const pastel = {
+    orange: {
+      bg: 'bg-orange-50',
+      border: 'border-orange-200',
+      hoverBg: 'hover:bg-orange-100',
+      hoverBorder: 'hover:border-orange-300',
+      icon: 'text-orange-500',
+    },
+    blue: {
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      hoverBg: 'hover:bg-blue-100',
+      hoverBorder: 'hover:border-blue-300',
+      icon: 'text-blue-500',
+    },
+    green: {
+      bg: 'bg-green-50',
+      border: 'border-green-200',
+      hoverBg: 'hover:bg-green-100',
+      hoverBorder: 'hover:border-green-300',
+      icon: 'text-green-500',
+    },
+    purple: {
+      bg: 'bg-purple-50',
+      border: 'border-purple-200',
+      hoverBg: 'hover:bg-purple-100',
+      hoverBorder: 'hover:border-purple-300',
+      icon: 'text-purple-500',
+    },
+    sky: {
+      bg: 'bg-sky-50',
+      border: 'border-sky-200',
+      hoverBg: 'hover:bg-sky-100',
+      hoverBorder: 'hover:border-sky-300',
+      icon: 'text-sky-500',
+    },
+    lime: {
+      bg: 'bg-lime-50',
+      border: 'border-lime-200',
+      hoverBg: 'hover:bg-lime-100',
+      hoverBorder: 'hover:border-lime-300',
+      icon: 'text-lime-500',
+    },
+  };
+
+  const quickActions = [
+    {
+      title: 'Things to Know',
+      icon: BookOpen,
+      colors: pastel.orange,
+      size: 'col-span-1 row-span-2',
+      href: `/dashboard/${citySlug}/prep`,
+    },
+    {
+      title: 'Places to Visit',
+      icon: Camera,
+      colors: pastel.blue,
+      size: 'col-span-1 row-span-3',
+      href: `/dashboard/${citySlug}/explore/places-to-visit`,
+    },
+    {
+      title: 'Food & Dining',
+      icon: Utensils,
+      colors: pastel.green,
+      size: 'col-span-1 row-span-3',
+      href: `/dashboard/${citySlug}/explore/food`,
+    },
+    {
+      title: 'Transportation',
+      icon: Map,
+      colors: pastel.purple,
+      size: 'col-span-1 row-span-2',
+      href: `/dashboard/${citySlug}/transportation`,
+    },
+  ];
+
+  const additionalFeatures = [
+    {
+      title: 'Hotels & Stays',
+      icon: Building2,
+      colors: pastel.sky,
+      href: `/dashboard/${citySlug}/explore/hotels`,
+    },
+    {
+      title: 'Language Guide',
+      icon: Languages,
+      colors: pastel.lime,
+      href: `/dashboard/${citySlug}/language`,
+    },
+  ];
+
   const handleGoToPlan = () => {
     const start = localStorage.getItem('travelogStartDate');
     const end = localStorage.getItem('travelogEndDate');
 
     if (start && end) {
-      router.push(
-        `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
-          start
-        )}&end=${encodeURIComponent(end)}`
-      );
+      const href = `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
+        start
+      )}&end=${encodeURIComponent(end)}`;
+      navigateWithLoader(href);
     } else {
       alert('Missing trip data!');
     }
@@ -375,7 +411,6 @@ export default function DashboardPage() {
             fill
             className="object-cover"
             priority
-            unoptimized={false}
           />
           <div className="absolute bottom-6 left-6 right-6 z-20 text-white">
             <h1 className="text-3xl font-bold mb-2">
@@ -385,16 +420,16 @@ export default function DashboardPage() {
             <p className="text-white/90 text-sm leading-relaxed">
               {cityLoading
                 ? 'Loading city overview…'
-                : showCityError
+                : cityError
                   ? 'No summary available.'
-                  : heroSummary}
+                  : truncate(heroSummary, 150)}
             </p>
           </div>
         </div>
 
-        {/* Weather */}
+        {/* Weather Card */}
         <button
-          onClick={() => router.push(`/dashboard/${citySlug}/weather`)}
+          onClick={() => navigateWithLoader(`/dashboard/${citySlug}/weather`)}
           className="w-full bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6 transition-all duration-200 transform hover:scale-105 text-left"
         >
           <div className="flex items-center justify-between">
@@ -411,7 +446,7 @@ export default function DashboardPage() {
                 <p className="text-white/80">
                   {weatherLoading
                     ? 'Fetching weather…'
-                    : showWeatherError
+                    : weatherError
                       ? 'Weather unavailable'
                       : weather?.description ||
                         weather?.condition ||
@@ -433,44 +468,49 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {/* Quick Actions */}
+      {/* Quick Actions (Pastel) */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">
           Explore {decodedCity}
         </h2>
         <div className="grid grid-cols-2 gap-4 auto-rows-fr">
-          {quickActions.map((action, idx) => (
-            <button
-              key={idx}
-              onClick={() => router.push(action.route)}
-              className={`${action.colors} ${action.size} rounded-2xl text-white p-6 shadow-lg flex flex-col justify-between transition-all duration-200 transform hover:scale-105 hover:shadow-xl`}
-            >
-              <div>
-                {/* render icon component type */}
-                {React.createElement(action.icon, { className: 'w-6 h-6' })}
-              </div>
-              <div>
-                <h3 className="font-semibold">{action.title}</h3>
-              </div>
-            </button>
-          ))}
+          {quickActions.map((action, idx) => {
+            const Icon = action.icon;
+            const c = action.colors;
+            return (
+              <button
+                key={idx}
+                onClick={() => navigateWithLoader(action.href)}
+                className={`${action.size} group rounded-2xl ${c.bg} border ${c.border} p-6 shadow-sm flex flex-col justify-between transition-all duration-200 transform-gpu hover:scale-105 hover:shadow-md ${c.hoverBg} ${c.hoverBorder}`}
+              >
+                <Icon className={`w-6 h-6 ${c.icon}`} />
+                <h3 className="font-semibold text-gray-800">{action.title}</h3>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Features */}
+      {/* Features (Pastel) */}
       <div className="px-6 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Plan Your Trip</h2>
         <div className="grid grid-cols-2 gap-3">
-          {additionalFeatures.map((feature, idx) => (
-            <button
-              key={idx}
-              onClick={() => router.push(feature.route)}
-              className={`bg-gradient-to-r ${feature.color} text-white p-4 rounded-xl flex items-center space-x-3 transition-all duration-200 transform hover:scale-105`}
-            >
-              {feature.icon}
-              <span className="text-sm font-medium">{feature.title}</span>
-            </button>
-          ))}
+          {additionalFeatures.map((feature, idx) => {
+            const Icon = feature.icon;
+            const c = feature.colors;
+            return (
+              <button
+                key={idx}
+                onClick={() => feature.href && navigateWithLoader(feature.href)}
+                className={`group ${c.bg} border ${c.border} p-4 rounded-xl flex items-center space-x-3 transition-all duration-200 transform-gpu hover:scale-105 hover:shadow-md ${c.hoverBg} ${c.hoverBorder}`}
+              >
+                <Icon className={`w-5 h-5 ${c.icon}`} />
+                <span className="text-sm font-medium text-gray-800">
+                  {feature.title}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -484,13 +524,14 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {/* Reviews (now from API) */}
+      {/* Reviews (API-driven, design copied) */}
       <div className="px-6 mb-8">
         <div className="flex justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
           <button
-            onClick={() => router.push(`/dashboard/${citySlug}/reviews`)}
-            className="text-[#3CA1DA] text-sm font-medium hover:underline"
+            onClick={() => navigateWithLoader(`/dashboard/${citySlug}/reviews`)}
+            className="text-sm font-medium hover:underline"
+            style={{ color: brandBlue }}
           >
             View All
           </button>
