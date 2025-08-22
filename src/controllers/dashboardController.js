@@ -1,6 +1,7 @@
 import { connectDB } from '@/lib/mongoose';
 import { getPhrasesLanguageName } from './languagePhraseController';
 import { getCurrentWeather } from './weatherController';
+import { getPlaceDetails } from './mapsController';
 import City from '@/models/City';
 import Country from '@/models/Country';
 import Trip from '@/models/Trip';
@@ -77,6 +78,8 @@ export async function generateTripPlan(city) {
     const plans = tripInfoTemp['planner'] || [];
     for (let j = 0; j < plans.length; j++) {
       const plan = plans[j];
+      const placeId = plan.placeId || '';
+      const placeDetail = await getPlaceDetails(placeId); // Assuming this function fetches place details
       const startDate = plan.startTime ? new Date(plan.startTime) : new Date();
       const endDate = plan.endTime ? new Date(plan.endTime) : new Date();
       const tripStart = [
@@ -94,8 +97,8 @@ export async function generateTripPlan(city) {
         endDate.getUTCMinutes(),
       ];
       const tripTitle = `placeIdTitle`; // Placeholder for placeId title
-      const geoLat = 0; // Placeholder for latitude
-      const geoLon = 0; // Placeholder for longitude
+      const geoLat = placeDetail.location.latitude; // Placeholder for latitude
+      const geoLon = placeDetail.location.longitude; // Placeholder for longitude
       const tripDescription = tripInfoTemp.notes || ``;
       const tripLocation = `${city}, ${countryInfo.country}`;
       const trip = await getICSConfig(
