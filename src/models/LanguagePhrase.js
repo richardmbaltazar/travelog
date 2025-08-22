@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 // Language phrases schema, separated into different categories
 const LanguagePhrasesSchema = new mongoose.Schema({
@@ -24,4 +24,4 @@ const LanguagePhrasesSchema = new mongoose.Schema({
 
 // Export as collection/model
 export default mongoose.models.LanguagePhrase ||
-  mongoose.model("LanguagePhrase", LanguagePhrasesSchema);
+  mongoose.model('LanguagePhrase', LanguagePhrasesSchema);

@@ -1,6 +1,6 @@
-const fs = require("fs");
+const fs = require('fs');
 
-const rawData = fs.readFileSync("./cities.json", "utf-8");
+const rawData = fs.readFileSync('./cities.json', 'utf-8');
 const data = JSON.parse(rawData);
 console.log(data);
 

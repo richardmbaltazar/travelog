@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 // Schema for emergency contact (police, ambulance, etc)
 const EmergencyContactSchema = new mongoose.Schema(
@@ -7,7 +7,7 @@ const EmergencyContactSchema = new mongoose.Schema(
     number: String,
     note: String,
   },
-  { _id: false },
+  { _id: false }
 );
 
 // Schema for city emergency info
@@ -18,7 +18,7 @@ const CityEmergencySchema = new mongoose.Schema(
     currency: String,
     contacts: [EmergencyContactSchema],
   },
-  { _id: false },
+  { _id: false }
 );
 
 // Main schema for storing emergency info per country
@@ -31,4 +31,4 @@ const EmergencyInfoSchema = new mongoose.Schema({
 });
 
 export default mongoose.models.EmergencyInfo ||
-  mongoose.model("EmergencyInfo", EmergencyInfoSchema);
+  mongoose.model('EmergencyInfo', EmergencyInfoSchema);

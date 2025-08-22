@@ -1,4 +1,4 @@
-import { getPhrases } from "@/controllers/languagePhraseController";
+import { getPhrases } from '@/controllers/languagePhraseController';
 
 // mongoimport --uri="mongodb+srv://user:password@travelog.lvtfrkj.mongodb.net/travelog?retryWrites=true&w=majority&appName=travelog" --collection=cities --file=cities.json --jsonArray
 
@@ -12,16 +12,16 @@ export async function GET(request, { params }) {
     return new Response(JSON.stringify({ phrases: languagePhrases }), {
       status: 200,
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   } catch (err) {
     return new Response(
-      JSON.stringify({ message: err.message || "Server error" }),
+      JSON.stringify({ message: err.message || 'Server error' }),
       {
         status: 500,
-        headers: { "Content-Type": "application/json" },
-      },
+        headers: { 'Content-Type': 'application/json' },
+      }
     );
   }
 }

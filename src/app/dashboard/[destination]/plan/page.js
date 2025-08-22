@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import { ArrowLeft, Plus, Clock, Info, X } from "lucide-react";
-import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { Calendar as BigCalendar, momentLocalizer } from "react-big-calendar";
-import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop";
-import moment from "moment";
-import { parseISO } from "date-fns";
-import "react-big-calendar/lib/css/react-big-calendar.css";
-import "react-big-calendar/lib/addons/dragAndDrop/styles.css";
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, Plus, Clock, Info, X } from 'lucide-react';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { Calendar as BigCalendar, momentLocalizer } from 'react-big-calendar';
+import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
+import moment from 'moment';
+import { parseISO } from 'date-fns';
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(BigCalendar);
@@ -16,73 +16,73 @@ const DnDCalendar = withDragAndDrop(BigCalendar);
 const activities = [
   {
     id: 1,
-    name: "Museum Visit",
-    duration: "2 hours",
-    type: "culture",
-    color: "bg-orange-100 border-orange-300 text-orange-800",
-    tailwindColor: "bg-orange-100 text-orange-800",
+    name: 'Museum Visit',
+    duration: '2 hours',
+    type: 'culture',
+    color: 'bg-orange-100 border-orange-300 text-orange-800',
+    tailwindColor: 'bg-orange-100 text-orange-800',
   },
   {
     id: 2,
-    name: "Local Restaurant",
-    duration: "1.5 hours",
-    type: "food",
-    color: "bg-red-100 border-red-300 text-red-800",
-    tailwindColor: "bg-red-100 text-red-800",
+    name: 'Local Restaurant',
+    duration: '1.5 hours',
+    type: 'food',
+    color: 'bg-red-100 border-red-300 text-red-800',
+    tailwindColor: 'bg-red-100 text-red-800',
   },
   {
     id: 3,
-    name: "City Walking Tour",
-    duration: "3 hours",
-    type: "sightseeing",
-    color: "bg-blue-100 border-blue-300 text-blue-800",
-    tailwindColor: "bg-blue-100 text-blue-800",
+    name: 'City Walking Tour',
+    duration: '3 hours',
+    type: 'sightseeing',
+    color: 'bg-blue-100 border-blue-300 text-blue-800',
+    tailwindColor: 'bg-blue-100 text-blue-800',
   },
   {
     id: 4,
-    name: "Beach Time",
-    duration: "4 hours",
-    type: "leisure",
-    color: "bg-cyan-100 border-cyan-300 text-cyan-800",
-    tailwindColor: "bg-cyan-100 text-cyan-800",
+    name: 'Beach Time',
+    duration: '4 hours',
+    type: 'leisure',
+    color: 'bg-cyan-100 border-cyan-300 text-cyan-800',
+    tailwindColor: 'bg-cyan-100 text-cyan-800',
   },
   {
     id: 5,
-    name: "Shopping District",
-    duration: "2 hours",
-    type: "shopping",
-    color: "bg-purple-100 border-purple-300 text-purple-800",
-    tailwindColor: "bg-purple-100 text-purple-800",
+    name: 'Shopping District',
+    duration: '2 hours',
+    type: 'shopping',
+    color: 'bg-purple-100 border-purple-300 text-purple-800',
+    tailwindColor: 'bg-purple-100 text-purple-800',
   },
   {
     id: 6,
-    name: "Sunset Viewpoint",
-    duration: "1 hour",
-    type: "nature",
-    color: "bg-yellow-100 border-yellow-300 text-yellow-800",
-    tailwindColor: "bg-yellow-100 text-yellow-800",
+    name: 'Sunset Viewpoint',
+    duration: '1 hour',
+    type: 'nature',
+    color: 'bg-yellow-100 border-yellow-300 text-yellow-800',
+    tailwindColor: 'bg-yellow-100 text-yellow-800',
   },
   {
     id: 7,
-    name: "Local Market",
-    duration: "2 hours",
-    type: "culture",
-    color: "bg-green-100 border-green-300 text-green-800",
-    tailwindColor: "bg-green-100 text-green-800",
+    name: 'Local Market',
+    duration: '2 hours',
+    type: 'culture',
+    color: 'bg-green-100 border-green-300 text-green-800',
+    tailwindColor: 'bg-green-100 text-green-800',
   },
   {
     id: 8,
-    name: "Coffee Shop",
-    duration: "1 hour",
-    type: "food",
-    color: "bg-amber-100 border-amber-300 text-amber-800",
-    tailwindColor: "bg-amber-100 text-amber-800",
+    name: 'Coffee Shop',
+    duration: '1 hour',
+    type: 'food',
+    color: 'bg-amber-100 border-amber-300 text-amber-800',
+    tailwindColor: 'bg-amber-100 text-amber-800',
   },
 ];
 
 function CustomToolbar({ label, onNavigate, date }) {
-  const monthLabel = new Date(date).toLocaleString("default", {
-    month: "long",
+  const monthLabel = new Date(date).toLocaleString('default', {
+    month: 'long',
   });
   const dayLabel = `Day ${new Date(date).getDate()}`;
 
@@ -96,14 +96,14 @@ function CustomToolbar({ label, onNavigate, date }) {
       {/* Day Row */}
       <div className="flex items-center gap-4 text-gray-600">
         <button
-          onClick={() => onNavigate("PREV")}
+          onClick={() => onNavigate('PREV')}
           className="text-2xl font-bold px-2 py-1 hover:text-black"
         >
           ‹
         </button>
         <span className="text-base font-semibold">{dayLabel}</span>
         <button
-          onClick={() => onNavigate("NEXT")}
+          onClick={() => onNavigate('NEXT')}
           className="text-2xl font-bold px-2 py-1 hover:text-black"
         >
           ›
@@ -117,27 +117,27 @@ export default function PlanGeneratorPage() {
   const router = useRouter();
   const { destination } = useParams();
   const searchParams = useSearchParams();
-  const start = searchParams.get("start");
-  const end = searchParams.get("end");
+  const start = searchParams.get('start');
+  const end = searchParams.get('end');
 
   const [events, setEvents] = useState([]);
   const [dragItem, setDragItem] = useState(null);
   const [showTips, setShowTips] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const [view, setView] = useState("day");
+  const [view, setView] = useState('day');
   const [date, setDate] = useState(
-    start ? parseISO(start + "T00:00:00") : new Date(),
+    start ? parseISO(start + 'T00:00:00') : new Date()
   );
 
   // Remove loader if it survived to this page
   useEffect(() => {
-    const el = document.getElementById("global-loading");
+    const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
   const handleDropFromOutside = ({ start }) => {
     if (dragItem) {
-      const [durationValue] = dragItem.duration.split(" ");
+      const [durationValue] = dragItem.duration.split(' ');
       const durationHours = parseFloat(durationValue);
       const end = new Date(start.getTime() + durationHours * 60 * 60 * 1000);
 
@@ -157,40 +157,40 @@ export default function PlanGeneratorPage() {
 
   const handleEventResize = ({ event, start, end }) => {
     setEvents((prev) =>
-      prev.map((e) => (e === event ? { ...e, start, end } : e)),
+      prev.map((e) => (e === event ? { ...e, start, end } : e))
     );
   };
 
   const handleEventDrop = ({ event, start, end }) => {
     setEvents((prev) =>
-      prev.map((e) => (e === event ? { ...e, start, end } : e)),
+      prev.map((e) => (e === event ? { ...e, start, end } : e))
     );
   };
 
   const eventStyleGetter = (event) => {
     const tailwindColors = {
-      food: "#FEE2E2", // red-100
-      culture: "#FFEDD5", // orange-100
-      sightseeing: "#DBEAFE", // blue-100
-      leisure: "#CFFAFE", // cyan-100
-      shopping: "#EDE9FE", // purple-100
-      nature: "#FEF9C3", // yellow-100
+      food: '#FEE2E2', // red-100
+      culture: '#FFEDD5', // orange-100
+      sightseeing: '#DBEAFE', // blue-100
+      leisure: '#CFFAFE', // cyan-100
+      shopping: '#EDE9FE', // purple-100
+      nature: '#FEF9C3', // yellow-100
     };
 
-    const backgroundColor = tailwindColors[event.activity?.type] || "#E5E7EB"; // fallback gray-200
+    const backgroundColor = tailwindColors[event.activity?.type] || '#E5E7EB'; // fallback gray-200
 
     return {
       style: {
         backgroundColor,
-        color: "#1F2937", // text-gray-800
-        borderRadius: "0.75rem",
-        padding: "0.5rem",
-        fontSize: "0.75rem",
-        border: "1px solid #ccc",
-        height: "100%",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
+        color: '#1F2937', // text-gray-800
+        borderRadius: '0.75rem',
+        padding: '0.5rem',
+        fontSize: '0.75rem',
+        border: '1px solid #ccc',
+        height: '100%',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
       },
     };
   };
@@ -216,7 +216,7 @@ export default function PlanGeneratorPage() {
   };
 
   const handleDone = () => {
-    console.log("Scheduled Events:", events);
+    console.log('Scheduled Events:', events);
   };
 
   const handleClearAll = () => {
@@ -233,32 +233,32 @@ export default function PlanGeneratorPage() {
 
     if (sameYear && sameMonth) {
       // Jan 5–12, 2025
-      return `${startDate.toLocaleDateString("en-US", { month: "short" })} ${startDate.getDate()}–${endDate.getDate()}, ${startDate.getFullYear()}`;
+      return `${startDate.toLocaleDateString('en-US', { month: 'short' })} ${startDate.getDate()}–${endDate.getDate()}, ${startDate.getFullYear()}`;
     }
 
     if (sameYear) {
       // Jan 29 – Feb 3, 2025
-      const startStr = startDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
+      const startStr = startDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
       });
-      const endStr = endDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
+      const endStr = endDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
       });
       return `${startStr} – ${endStr}, ${startDate.getFullYear()}`;
     }
 
     // Dec 30, 2025 – Jan 2, 2026
-    const startStr = startDate.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
+    const startStr = startDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
     });
-    const endStr = endDate.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
+    const endStr = endDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
     });
     return `${startStr} – ${endStr}`;
   }
@@ -324,15 +324,15 @@ export default function PlanGeneratorPage() {
           onDropFromOutside={handleDropFromOutside}
           dragFromOutsideItem={() => dragItem}
           style={{
-            height: "75vh",
-            backgroundColor: "white",
-            borderRadius: "1rem",
-            padding: "1rem",
+            height: '75vh',
+            backgroundColor: 'white',
+            borderRadius: '1rem',
+            padding: '1rem',
           }}
           components={{ toolbar: CustomToolbar, event: EventWithDelete }}
           draggableAccessor={() => true}
           resizableAccessor={() => true}
-          views={["day"]}
+          views={['day']}
           eventPropGetter={eventStyleGetter}
         />
 

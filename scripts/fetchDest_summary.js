@@ -1,16 +1,16 @@
-import axios from "axios";
-import fs from "fs/promises";
-import path from "path";
-import dotenv from "dotenv";
-import { MongoClient } from "mongodb";
+import axios from 'axios';
+import fs from 'fs/promises';
+import path from 'path';
+import dotenv from 'dotenv';
+import { MongoClient } from 'mongodb';
 dotenv.config();
 
 const __dirname = path.resolve();
 
 async function loadCities() {
   const data = await fs.readFile(
-    path.join(__dirname, "src/data/cities.json"),
-    "utf-8",
+    path.join(__dirname, 'src/data/cities.json'),
+    'utf-8'
   );
   return JSON.parse(data);
 }
@@ -23,8 +23,8 @@ async function fetchDestinationSummaries(dryRun = true) {
 
   try {
     await client.connect();
-    const db = client.db("destination");
-    const collection = db.collection("destinationDesription");
+    const db = client.db('destination');
+    const collection = db.collection('destinationDesription');
 
     for (const { city, country } of cities) {
       const title = encodeURIComponent(`${city}, ${country}`);
@@ -47,19 +47,19 @@ async function fetchDestinationSummaries(dryRun = true) {
           await collection.updateOne(
             { city, country },
             { $set: doc },
-            { upsert: true },
+            { upsert: true }
           );
           console.log(`Inserted ${city}`);
         }
       } catch (err) {
         console.warn(
           `Failed to fetch summary for ${city}:`,
-          err.response?.status,
+          err.response?.status
         );
       }
     }
   } catch (e) {
-    console.error("MongoDB error:", e);
+    console.error('MongoDB error:', e);
   } finally {
     await client.close();
   }

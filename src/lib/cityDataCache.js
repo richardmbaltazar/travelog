@@ -21,7 +21,7 @@ export function isStale(entry, maxAgeMs = ONE_DAY_MS) {
  * ======================================================= */
 
 export function readDashboardFromCache(city) {
-  if (typeof window === "undefined") return null;
+  if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(lsKey(city));
     if (!raw) return null;
@@ -32,18 +32,18 @@ export function readDashboardFromCache(city) {
 }
 
 export function writeDashboardToCache(city, data) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(
       lsKey(city),
-      JSON.stringify({ fetchedAt: now(), data }),
+      JSON.stringify({ fetchedAt: now(), data })
     );
   } catch {}
 }
 
 export async function getDashboardWithCache(
   city,
-  { revalidateMs = ONE_DAY_MS } = {},
+  { revalidateMs = ONE_DAY_MS } = {}
 ) {
   const cached = readDashboardFromCache(city);
   if (cached && !isStale(cached, revalidateMs)) {
@@ -51,7 +51,7 @@ export async function getDashboardWithCache(
   }
 
   const res = await fetch(`/api/dashboard/${encodeURIComponent(city)}`, {
-    cache: "no-store",
+    cache: 'no-store',
   });
 
   if (!res.ok) {
@@ -66,7 +66,7 @@ export async function getDashboardWithCache(
 }
 
 export function clearDashboardCache(city) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   localStorage.removeItem(lsKey(city));
 }
 
@@ -75,13 +75,13 @@ export function clearDashboardCache(city) {
  * ======================================================= */
 
 const langLsKey = (slug) =>
-  `language:${encodeURIComponent(String(slug || "").toLowerCase())}`;
+  `language:${encodeURIComponent(String(slug || '').toLowerCase())}`;
 
 // Import your dataset (array of { language, slug, ... })
-import languageDataset from "@/data/language-phrases.json";
+import languageDataset from '@/data/language-phrases.json';
 
 export function readLanguageFromCache(slug) {
-  if (typeof window === "undefined") return null;
+  if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(langLsKey(slug));
     if (!raw) return null;
@@ -92,25 +92,25 @@ export function readLanguageFromCache(slug) {
 }
 
 export function writeLanguageToCache(slug, data) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(
       langLsKey(slug),
-      JSON.stringify({ fetchedAt: now(), data }),
+      JSON.stringify({ fetchedAt: now(), data })
     );
   } catch {}
 }
 
 export function clearLanguageCache(slug) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   localStorage.removeItem(langLsKey(slug));
 }
 
 function lookupLocalLanguage(slug) {
   try {
-    const s = String(slug || "").toLowerCase();
+    const s = String(slug || '').toLowerCase();
     const rec = Array.isArray(languageDataset)
-      ? languageDataset.find((r) => String(r?.slug || "").toLowerCase() === s)
+      ? languageDataset.find((r) => String(r?.slug || '').toLowerCase() === s)
       : null;
     return rec ? { phrases: rec } : null;
   } catch {
@@ -123,7 +123,7 @@ function lookupLocalLanguage(slug) {
  */
 export async function getLanguageWithCache(
   slug,
-  { revalidateMs = ONE_DAY_MS } = {},
+  { revalidateMs = ONE_DAY_MS } = {}
 ) {
   const cached = readLanguageFromCache(slug);
   if (cached && !isStale(cached, revalidateMs)) {
@@ -135,7 +135,7 @@ export async function getLanguageWithCache(
   // 1) Try live API
   try {
     const res = await fetch(`/api/language/${encodeURIComponent(slug)}`, {
-      cache: "no-store",
+      cache: 'no-store',
     });
 
     if (res.ok) {
@@ -143,7 +143,7 @@ export async function getLanguageWithCache(
       const phrases = json?.phrases;
       if (
         phrases &&
-        typeof phrases === "object" &&
+        typeof phrases === 'object' &&
         Object.keys(phrases).length > 0
       ) {
         data = json;
@@ -181,7 +181,7 @@ const wFcKey = (city, days) =>
   `weather:forecast:${encodeURIComponent(String(city).toLowerCase())}:${days}`;
 
 function _readLS(key) {
-  if (typeof window === "undefined") return null;
+  if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
@@ -192,20 +192,20 @@ function _readLS(key) {
 }
 
 function _writeLS(key, data) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(key, JSON.stringify({ fetchedAt: now(), data }));
   } catch {}
 }
 
 function _clearLS(key) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   localStorage.removeItem(key);
 }
 
 // Accept useful JSON even if status isn't 200
 async function fetchJsonAllowing500(url) {
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: 'no-store' });
   let json = null;
   try {
     json = await res.json();
@@ -220,7 +220,7 @@ async function fetchJsonAllowing500(url) {
 
 export async function getCurrentWeatherWithCache(
   city,
-  { revalidateMs = TEN_MIN_MS } = {},
+  { revalidateMs = TEN_MIN_MS } = {}
 ) {
   const key = wCurKey(city);
   const cached = _readLS(key);
@@ -230,7 +230,7 @@ export async function getCurrentWeatherWithCache(
 
   try {
     const data = await fetchJsonAllowing500(
-      `/api/weather/${encodeURIComponent(city)}/current`,
+      `/api/weather/${encodeURIComponent(city)}/current`
     );
     if (data?.current) {
       _writeLS(key, data);
@@ -247,7 +247,7 @@ export async function getCurrentWeatherWithCache(
 export async function getForecastWeatherWithCache(
   city,
   days = 7,
-  { revalidateMs = THREE_HOURS_MS } = {},
+  { revalidateMs = THREE_HOURS_MS } = {}
 ) {
   const key = wFcKey(city, days);
   const cached = _readLS(key);
@@ -257,7 +257,7 @@ export async function getForecastWeatherWithCache(
 
   try {
     const data = await fetchJsonAllowing500(
-      `/api/weather/${encodeURIComponent(city)}/forecast/${days}`,
+      `/api/weather/${encodeURIComponent(city)}/forecast/${days}`
     );
     if (Array.isArray(data?.forecast?.forecastday)) {
       _writeLS(key, data);
@@ -286,7 +286,7 @@ const prepLsKey = (city) =>
   `prep:${encodeURIComponent(String(city).toLowerCase())}`;
 
 export function readPrepFromCache(city) {
-  if (typeof window === "undefined") return null;
+  if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(prepLsKey(city));
     if (!raw) return null;
@@ -297,23 +297,23 @@ export function readPrepFromCache(city) {
 }
 
 export function writePrepToCache(city, data) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(
       prepLsKey(city),
-      JSON.stringify({ fetchedAt: now(), data }),
+      JSON.stringify({ fetchedAt: now(), data })
     );
   } catch {}
 }
 
 export function clearPrepCache(city) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   localStorage.removeItem(prepLsKey(city));
 }
 
 export async function getPrepWithCache(
   city,
-  { revalidateMs = ONE_DAY_MS } = {},
+  { revalidateMs = ONE_DAY_MS } = {}
 ) {
   const prepCached = readPrepFromCache(city);
   if (prepCached && !isStale(prepCached, revalidateMs)) {
@@ -340,13 +340,13 @@ export async function getPrepWithCache(
  * ======================================================= */
 
 // Keep keys compatible with your current page logic
-const actsKey = (city, priceLevel, activityType = "restaurants") =>
-  `maps:activities:${String(city).toLowerCase()}:${priceLevel || "all"}:${activityType}`;
+const actsKey = (city, priceLevel, activityType = 'restaurants') =>
+  `maps:activities:${String(city).toLowerCase()}:${priceLevel || 'all'}:${activityType}`;
 
 const placeKey = (placeId) => `maps:place:${placeId}`;
 
 function readLS(key) {
-  if (typeof window === "undefined") return null;
+  if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
@@ -356,7 +356,7 @@ function readLS(key) {
   }
 }
 function writeLS(key, data) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(key, JSON.stringify({ fetchedAt: now(), data }));
   } catch {}
@@ -377,11 +377,11 @@ function isFresh(key, maxAgeMs = ONE_DAY_MS) {
 export async function getActivitiesWithCache(
   city,
   {
-    activityType = "restaurants",
+    activityType = 'restaurants',
     priceLevel = null,
     detailed = false,
     revalidateMs = ONE_DAY_MS,
-  } = {},
+  } = {}
 ) {
   const key = actsKey(city, priceLevel, activityType);
   if (isFresh(key, revalidateMs)) {
@@ -391,10 +391,10 @@ export async function getActivitiesWithCache(
 
   const headers = { activityType };
   if (priceLevel) headers.priceLevel = priceLevel;
-  if (detailed) headers.detailed = "true";
+  if (detailed) headers.detailed = 'true';
 
   const res = await fetch(`/api/maps/activities/${encodeURIComponent(city)}`, {
-    cache: "no-store",
+    cache: 'no-store',
     headers,
   });
 
@@ -418,7 +418,7 @@ const THIRTY_DAYS_MS = 30 * ONE_DAY_MS;
 
 export async function getPlaceDetailsWithCache(
   placeId,
-  { revalidateMs = THIRTY_DAYS_MS } = {},
+  { revalidateMs = THIRTY_DAYS_MS } = {}
 ) {
   const key = placeKey(placeId);
   if (isFresh(key, revalidateMs)) {
@@ -427,7 +427,7 @@ export async function getPlaceDetailsWithCache(
   }
 
   const res = await fetch(`/api/maps/place/${encodeURIComponent(placeId)}`, {
-    cache: "no-store",
+    cache: 'no-store',
   });
 
   if (!res.ok) {
@@ -446,12 +446,12 @@ export async function getPlaceDetailsWithCache(
 export function clearActivitiesCache(
   city,
   priceLevel = null,
-  type = "restaurants",
+  type = 'restaurants'
 ) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   localStorage.removeItem(actsKey(city, priceLevel, type));
 }
 export function clearPlaceDetailsCache(placeId) {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   localStorage.removeItem(placeKey(placeId));
 }

@@ -26,28 +26,28 @@
  *       5XX: { description: Server error }
  */
 // app/api/maps/activities/[city]/route.js
-import { NextResponse } from "next/server";
-import { callSearchText } from "@/controllers/mapsController";
+import { NextResponse } from 'next/server';
+import { callSearchText } from '@/controllers/mapsController';
 
 export async function GET(req, context) {
   // ✅ await the whole params object first
   const { city: rawCity } = await context.params;
 
-  const city = decodeURIComponent(rawCity || "");
-  const activityType = req.headers.get("activityType") || "things to do";
-  const authHeader = req.headers.get("authorization") || "";
+  const city = decodeURIComponent(rawCity || '');
+  const activityType = req.headers.get('activityType') || 'things to do';
+  const authHeader = req.headers.get('authorization') || '';
   const url = new URL(req.url);
-  const isNext = url.searchParams.get("page") === "next";
+  const isNext = url.searchParams.get('page') === 'next';
 
   try {
     const data = await callSearchText(
       authHeader,
       { textQuery: `${city} ${activityType}` },
-      { nextPage: isNext, city, activity: activityType },
+      { nextPage: isNext, city, activity: activityType }
     );
 
-    const next = data?.nextPageToken ?? "None";
-    const hasMore = Boolean(next && next !== "None");
+    const next = data?.nextPageToken ?? 'None';
+    const hasMore = Boolean(next && next !== 'None');
 
     return NextResponse.json({
       places: Array.isArray(data?.places) ? data.places : [],
@@ -55,7 +55,7 @@ export async function GET(req, context) {
       hasMore,
     });
   } catch (e) {
-    const message = e?.message || "Activities request failed";
+    const message = e?.message || 'Activities request failed';
     const status = e?.status || 500;
     return NextResponse.json({ message }, { status });
   }

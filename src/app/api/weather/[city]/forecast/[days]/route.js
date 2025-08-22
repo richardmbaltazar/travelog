@@ -9,7 +9,7 @@
  * 1 and 14 inclusive
  */
 
-import { getWeatherForecast } from "@/controllers/weatherController";
+import { getWeatherForecast } from '@/controllers/weatherController';
 
 export async function GET(request, { params }) {
   // Define all the inputs
@@ -24,13 +24,13 @@ export async function GET(request, { params }) {
       }),
       {
         status: 500,
-        headers: { "Content-Type": "application/json" },
-      },
+        headers: { 'Content-Type': 'application/json' },
+      }
     );
   }
 
   return new Response(JSON.stringify(data), {
     status: 200,
-    headers: { "Content-Type": "application/json" },
+    headers: { 'Content-Type': 'application/json' },
   });
 }

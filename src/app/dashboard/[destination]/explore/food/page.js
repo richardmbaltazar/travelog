@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import React, { useEffect, useMemo, useState, useRef } from "react";
-import { Search, Filter, MapPin, Star, DollarSign, Plus } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
-import { getIdToken } from "@/utils/getIdToken";
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { Search, Filter, MapPin, Star, DollarSign, Plus } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { getIdToken } from '@/utils/getIdToken';
 
 /* ---------- helpers: slug + tiny cache ----------- */
-const safeDecodeSlug = (s = "") => {
+const safeDecodeSlug = (s = '') => {
   try {
     let prev = String(s);
     let cur = decodeURIComponent(prev);
@@ -22,7 +22,7 @@ const safeDecodeSlug = (s = "") => {
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 const keyActivities = (city, priceLevel) =>
-  `maps:activities:${city.toLowerCase()}:${priceLevel || "all"}:restaurants`;
+  `maps:activities:${city.toLowerCase()}:${priceLevel || 'all'}:restaurants`;
 const keyPlace = (placeId) => `maps:place:${placeId}`;
 
 const readCache = (key) => {
@@ -44,50 +44,50 @@ const writeCache = (key, data) => {
 
 /* ---------- $ ↔ priceLevel mappings ---------- */
 const PRICE_TO_LEVEL = {
-  $: "inexpensive",
-  $$: "moderate",
-  $$$: "expensive",
-  $$$$: "very expensive",
+  $: 'inexpensive',
+  $$: 'moderate',
+  $$$: 'expensive',
+  $$$$: 'very expensive',
 };
 const LEVEL_TO_PRICE = {
-  inexpensive: "$",
-  moderate: "$$",
-  expensive: "$$$",
-  "very expensive": "$$$$",
+  inexpensive: '$',
+  moderate: '$$',
+  expensive: '$$$',
+  'very expensive': '$$$$',
 };
 // normalize Google price level (string/number) → '$'...'$$$$'
 const googlePriceToDollar = (v) => {
   if (!v && v !== 0) return null;
-  if (typeof v === "string") {
+  if (typeof v === 'string') {
     const s = v.toUpperCase();
-    if (s.includes("VERY") && s.includes("EXPENSIVE")) return "$$$$";
-    if (s.includes("EXPENSIVE")) return "$$$";
-    if (s.includes("MODERATE")) return "$$";
-    if (s.includes("INEXPENSIVE") || s.includes("CHEAP") || s.includes("FREE"))
-      return "$";
+    if (s.includes('VERY') && s.includes('EXPENSIVE')) return '$$$$';
+    if (s.includes('EXPENSIVE')) return '$$$';
+    if (s.includes('MODERATE')) return '$$';
+    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE'))
+      return '$';
     return null;
   }
-  if (typeof v === "number") {
-    if (v <= 1) return "$";
-    if (v === 2) return "$$";
-    if (v === 3) return "$$$";
-    if (v >= 4) return "$$$$";
+  if (typeof v === 'number') {
+    if (v <= 1) return '$';
+    if (v === 2) return '$$';
+    if (v === 3) return '$$$';
+    if (v >= 4) return '$$$$';
   }
   return null;
 };
 
 const FALLBACK_IMG =
-  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png";
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
 
 // use proxy to fetch photos correctly (prevents 404s)
 const buildPhotoUrl = (city, photoName) =>
   photoName
     ? `/api/maps/activities/${encodeURIComponent(city)}?name=${encodeURIComponent(
-        photoName,
+        photoName
       )}&maxHeightPx=800`
     : FALLBACK_IMG;
 
-const metersToMiles = (m) => (typeof m === "number" ? m / 1609.344 : null);
+const metersToMiles = (m) => (typeof m === 'number' ? m / 1609.344 : null);
 const haversineMiles = (a, b) => {
   if (!a || !b) return null;
   const toRad = (x) => (x * Math.PI) / 180;
@@ -105,7 +105,7 @@ const haversineMiles = (a, b) => {
 
 // bucket rating
 const bucketStars = (r) => {
-  if (typeof r !== "number") return null;
+  if (typeof r !== 'number') return null;
   if (r >= 5) return 5;
   if (r >= 4) return 4;
   if (r >= 3) return 3;
@@ -118,11 +118,11 @@ export default function FoodFilterApp() {
   const { destination } = useParams();
 
   // city + slug
-  const raw = Array.isArray(destination) ? destination[0] : (destination ?? "");
+  const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = useMemo(() => safeDecodeSlug(raw), [raw]);
   const citySlug = useMemo(
     () => encodeURIComponent(cityDecoded),
-    [cityDecoded],
+    [cityDecoded]
   );
 
   // Filters (multi-select)
@@ -130,9 +130,9 @@ export default function FoodFilterApp() {
     price: [], // '$', '$$', '$$$', '$$$$'
     distance: [], // ['< 5mi', '< 10mi', ...]
     rating: [], // [5,4,3,2,1]
-    dietRestriction: "",
+    dietRestriction: '',
   });
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
 
   const handleFilterChange = (category, value) => {
     setFilters((prev) => ({
@@ -145,16 +145,16 @@ export default function FoodFilterApp() {
 
   // Remove loader if it survived to this page
   useEffect(() => {
-    const el = document.getElementById("global-loading");
+    const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
   const clearAllFilters = () =>
-    setFilters({ price: [], distance: [], rating: [], dietRestriction: "" });
+    setFilters({ price: [], distance: [], rating: [], dietRestriction: '' });
 
   // Networking state
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState('');
 
   // ---------- Fetch & merge activities for all selected price buckets ----------
   useEffect(() => {
@@ -166,20 +166,20 @@ export default function FoodFilterApp() {
       const cached = readCache(key);
       if (cached) return { from: levelOrNull, places: cached.places || [] };
 
-      const headers = { activityType: "restaurants" };
+      const headers = { activityType: 'restaurants' };
       if (levelOrNull) headers.priceLevel = levelOrNull;
 
       const res = await fetch(
         `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
         {
-          cache: "no-store",
+          cache: 'no-store',
           headers: { Authorization: `${await getIdToken()}` },
-        },
+        }
       );
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
         throw new Error(
-          j?.message || `Activities request failed (${res.status})`,
+          j?.message || `Activities request failed (${res.status})`
         );
       }
       const data = await res.json();
@@ -190,7 +190,7 @@ export default function FoodFilterApp() {
 
     async function load() {
       setLoading(true);
-      setErr("");
+      setErr('');
 
       const selectedLevels = filters.price
         .map((d) => PRICE_TO_LEVEL[d])
@@ -199,8 +199,8 @@ export default function FoodFilterApp() {
       try {
         const batches = await Promise.all(
           (selectedLevels.length ? selectedLevels : [null]).map((lvl) =>
-            fetchForLevel(lvl),
-          ),
+            fetchForLevel(lvl)
+          )
         );
 
         const byId = new Map();
@@ -212,7 +212,7 @@ export default function FoodFilterApp() {
             const id =
               p.placeId ||
               p.id ||
-              `${p.displayName?.text || p.name || ""}|${p.formattedAddress || p.vicinity || ""}`;
+              `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
 
             const existing = byId.get(id);
 
@@ -224,11 +224,11 @@ export default function FoodFilterApp() {
             const next = {
               id,
               placeId: p.placeId || p.id || null,
-              name: p.displayName?.text || p.name || "Unknown",
-              address: p.formattedAddress || p.vicinity || "",
+              name: p.displayName?.text || p.name || 'Unknown',
+              address: p.formattedAddress || p.vicinity || '',
               image: existing?.image || initialImage,
               rating:
-                typeof p.rating === "number"
+                typeof p.rating === 'number'
                   ? p.rating
                   : (existing?.rating ?? null),
               priceTag:
@@ -236,7 +236,7 @@ export default function FoodFilterApp() {
                 existing?.priceTag ??
                 derivedPriceTag,
               distanceMiles:
-                typeof p.distanceMeters === "number"
+                typeof p.distanceMeters === 'number'
                   ? metersToMiles(p.distanceMeters)
                   : (existing?.distanceMiles ?? null),
               lat:
@@ -263,7 +263,7 @@ export default function FoodFilterApp() {
         }
       } catch (e) {
         if (!abort) {
-          setErr(e?.message || "Failed to load restaurants");
+          setErr(e?.message || 'Failed to load restaurants');
           setLoading(false);
         }
       }
@@ -298,7 +298,7 @@ export default function FoodFilterApp() {
         (!it.image || it.image === FALLBACK_IMG) && !it._noPhoto;
       const metaMissing =
         it.priceTag == null ||
-        typeof it.rating !== "number" ||
+        typeof it.rating !== 'number' ||
         !it.lat ||
         !it.lng;
       return imageMissing || metaMissing;
@@ -309,7 +309,7 @@ export default function FoodFilterApp() {
 
     const chunk = (arr, n) =>
       Array.from({ length: Math.ceil(arr.length / n) }, (_, i) =>
-        arr.slice(i * n, i * n + n),
+        arr.slice(i * n, i * n + n)
       );
 
     async function hydrateBatch(batch) {
@@ -330,7 +330,7 @@ export default function FoodFilterApp() {
               image: photoRef ? photoUrl : it.image || FALLBACK_IMG,
               _noPhoto: photoRef ? false : it._noPhoto || true,
               rating:
-                typeof place?.rating === "number"
+                typeof place?.rating === 'number'
                   ? place.rating
                   : (it.rating ?? null),
               priceTag:
@@ -357,7 +357,7 @@ export default function FoodFilterApp() {
           try {
             const res = await fetch(
               `/api/maps/place/${encodeURIComponent(detailsId)}`,
-              { cache: "no-store" },
+              { cache: 'no-store' }
             );
             if (!res.ok)
               throw new Error(`Place details failed (${res.status})`);
@@ -368,7 +368,7 @@ export default function FoodFilterApp() {
           } catch {
             return { ...it, _detailsError: true };
           }
-        }),
+        })
       );
     }
 
@@ -399,7 +399,7 @@ export default function FoodFilterApp() {
           lng: avg(coords.map((c) => c.lng)),
         };
         updated = updated.map((u) =>
-          typeof u.distanceMiles === "number" || !u.lat || !u.lng
+          typeof u.distanceMiles === 'number' || !u.lat || !u.lng
             ? u
             : {
                 ...u,
@@ -407,7 +407,7 @@ export default function FoodFilterApp() {
                   lat: u.lat,
                   lng: u.lng,
                 }),
-              },
+              }
         );
       }
 
@@ -434,13 +434,13 @@ export default function FoodFilterApp() {
         const m = d.match(/<\s*(\d+)\s*mi/i);
         return m ? parseInt(m[1], 10) : null;
       })
-      .filter((n) => typeof n === "number");
+      .filter((n) => typeof n === 'number');
     return nums.length ? Math.max(...nums) : null;
   }, [filters.distance]);
 
   const selectedRatingBuckets = useMemo(
     () => new Set(filters.rating),
-    [filters.rating],
+    [filters.rating]
   );
   const priceSelected = useMemo(() => new Set(filters.price), [filters.price]);
 
@@ -464,7 +464,7 @@ export default function FoodFilterApp() {
       // Distance: within largest selected threshold
       const matchesDistance =
         maxDistanceSelectedMiles == null ||
-        (typeof item.distanceMiles === "number" &&
+        (typeof item.distanceMiles === 'number' &&
           item.distanceMiles <= maxDistanceSelectedMiles);
 
       return matchesSearch && matchesPrice && matchesRating && matchesDistance;
@@ -516,7 +516,7 @@ export default function FoodFilterApp() {
                 Price Range
               </h3>
               <div className="space-y-2">
-                {["$", "$$", "$$$", "$$$$"].map((price) => (
+                {['$', '$$', '$$$', '$$$$'].map((price) => (
                   <label
                     key={price}
                     className="flex items-center space-x-3 cursor-pointer group"
@@ -524,7 +524,7 @@ export default function FoodFilterApp() {
                     <input
                       type="checkbox"
                       checked={filters.price.includes(price)}
-                      onChange={() => handleFilterChange("price", price)}
+                      onChange={() => handleFilterChange('price', price)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <span className="text-sm text-gray-700 group-hover:text-gray-900">
@@ -542,7 +542,7 @@ export default function FoodFilterApp() {
                 Distance
               </h3>
               <div className="space-y-2">
-                {["< 5mi", "< 10mi", "< 15mi", "< 20mi"].map((distance) => (
+                {['< 5mi', '< 10mi', '< 15mi', '< 20mi'].map((distance) => (
                   <label
                     key={distance}
                     className="flex items-center space-x-3 cursor-pointer group"
@@ -550,7 +550,7 @@ export default function FoodFilterApp() {
                     <input
                       type="checkbox"
                       checked={filters.distance.includes(distance)}
-                      onChange={() => handleFilterChange("distance", distance)}
+                      onChange={() => handleFilterChange('distance', distance)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <span className="text-sm text-gray-700 group-hover:text-gray-900">
@@ -576,7 +576,7 @@ export default function FoodFilterApp() {
                     <input
                       type="checkbox"
                       checked={filters.rating.includes(rating)}
-                      onChange={() => handleFilterChange("rating", rating)}
+                      onChange={() => handleFilterChange('rating', rating)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <div className="flex items-center space-x-1">
@@ -623,7 +623,7 @@ export default function FoodFilterApp() {
               &lt;
             </button>
             <h1 className="text-xl font-semibold text-gray-900 text-center">
-              Restaurants {cityDecoded ? `in ${cityDecoded}` : ""}
+              Restaurants {cityDecoded ? `in ${cityDecoded}` : ''}
             </h1>
           </div>
 
@@ -662,9 +662,9 @@ export default function FoodFilterApp() {
                         <div className="flex items-center space-x-1">
                           <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                           <span className="text-gray-700 font-medium">
-                            {typeof item.rating === "number"
+                            {typeof item.rating === 'number'
                               ? item.rating.toFixed(1)
-                              : "—"}
+                              : '—'}
                           </span>
                         </div>
                         <div className="flex items-center text-gray-600">
@@ -673,7 +673,7 @@ export default function FoodFilterApp() {
                             className="text-xs truncate max-w-[180px]"
                             title={item.address}
                           >
-                            {item.address || "—"}
+                            {item.address || '—'}
                           </span>
                         </div>
                       </div>

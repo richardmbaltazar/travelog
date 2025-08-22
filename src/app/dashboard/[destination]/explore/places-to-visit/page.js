@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, {
   useEffect,
@@ -6,13 +6,13 @@ import React, {
   useRef,
   useState,
   useCallback,
-} from "react";
-import { Search, Filter, MapPin, Star, DollarSign } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
-import { getIdToken } from "@/utils/getIdToken";
+} from 'react';
+import { Search, Filter, MapPin, Star, DollarSign } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { getIdToken } from '@/utils/getIdToken';
 
 /* ---------- helpers: slug + tiny cache (places only, no tokens) ----------- */
-const safeDecodeSlug = (s = "") => {
+const safeDecodeSlug = (s = '') => {
   try {
     let prev = String(s);
     let cur = decodeURIComponent(prev);
@@ -28,7 +28,7 @@ const safeDecodeSlug = (s = "") => {
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 const keyActivities = (city, priceLevel) =>
-  `maps:activities:${city.toLowerCase()}:${priceLevel || "all"}:places`;
+  `maps:activities:${city.toLowerCase()}:${priceLevel || 'all'}:places`;
 const keyPlace = (placeId) => `maps:place:${placeId}`;
 
 const readCache = (key) => {
@@ -49,34 +49,34 @@ const writeCache = (key, data) => {
 };
 
 const googlePriceToDollar = (v) => {
-  if (!v && v !== 0) return "$";
-  if (typeof v === "string") {
+  if (!v && v !== 0) return '$';
+  if (typeof v === 'string') {
     const s = v.toUpperCase();
-    if (s.includes("VERY") && s.includes("EXPENSIVE")) return "$$$$";
-    if (s.includes("EXPENSIVE")) return "$$$";
-    if (s.includes("MODERATE")) return "$$";
-    if (s.includes("INEXPENSIVE") || s.includes("CHEAP") || s.includes("FREE"))
-      return "$";
-    return "$";
+    if (s.includes('VERY') && s.includes('EXPENSIVE')) return '$$$$';
+    if (s.includes('EXPENSIVE')) return '$$$';
+    if (s.includes('MODERATE')) return '$$';
+    if (s.includes('INEXPENSIVE') || s.includes('CHEAP') || s.includes('FREE'))
+      return '$';
+    return '$';
   }
-  if (typeof v === "number") {
-    if (v <= 1) return "$";
-    if (v === 2) return "$$";
-    if (v === 3) return "$$$";
-    if (v >= 4) return "$$$$";
+  if (typeof v === 'number') {
+    if (v <= 1) return '$';
+    if (v === 2) return '$$';
+    if (v === 3) return '$$$';
+    if (v >= 4) return '$$$$';
   }
-  return "$";
+  return '$';
 };
 
 const FALLBACK_IMG =
-  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png";
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
 
 const buildPhotoUrl = (_city, photoName) =>
   photoName
     ? `/api/maps/photo?name=${encodeURIComponent(photoName)}&maxHeightPx=800`
     : FALLBACK_IMG;
 
-const metersToMiles = (m) => (typeof m === "number" ? m / 1609.344 : null);
+const metersToMiles = (m) => (typeof m === 'number' ? m / 1609.344 : null);
 const haversineMiles = (a, b) => {
   if (!a || !b) return null;
   const toRad = (x) => (x * Math.PI) / 180;
@@ -92,7 +92,7 @@ const haversineMiles = (a, b) => {
 };
 
 const bucketStars = (r) =>
-  typeof r !== "number"
+  typeof r !== 'number'
     ? null
     : r >= 5
       ? 5
@@ -105,32 +105,32 @@ const bucketStars = (r) =>
             : 1;
 
 const EXCLUDE_TYPES = new Set([
-  "restaurant",
-  "food",
-  "cafe",
-  "bar",
-  "bakery",
-  "meal_takeaway",
-  "meal_delivery",
-  "lodging",
-  "campground",
-  "rv_park",
+  'restaurant',
+  'food',
+  'cafe',
+  'bar',
+  'bakery',
+  'meal_takeaway',
+  'meal_delivery',
+  'lodging',
+  'campground',
+  'rv_park',
 ]);
 const hasExcludedType = (types) =>
   Array.isArray(types) &&
   types.some((t) => EXCLUDE_TYPES.has(String(t).toLowerCase()));
 
-const ACTIVITY_QUERY = "things to do";
+const ACTIVITY_QUERY = 'things to do';
 
 export default function PlacesFilterApp() {
   const router = useRouter();
   const { destination } = useParams();
 
-  const raw = Array.isArray(destination) ? destination[0] : (destination ?? "");
+  const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = useMemo(() => safeDecodeSlug(raw), [raw]);
   const citySlug = useMemo(
     () => encodeURIComponent(cityDecoded),
-    [cityDecoded],
+    [cityDecoded]
   );
 
   const [filters, setFilters] = useState({
@@ -138,7 +138,7 @@ export default function PlacesFilterApp() {
     distance: [],
     rating: [],
   });
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
 
   const handleFilterChange = (category, value) => {
     setFilters((prev) => ({
@@ -154,16 +154,16 @@ export default function PlacesFilterApp() {
   // Networking state
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState('');
 
   // Pagination state (tokens NEVER cached)
-  const [nextToken, setNextToken] = useState("None");
+  const [nextToken, setNextToken] = useState('None');
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const sentinelRef = useRef(null);
 
   useEffect(() => {
-    const el = document.getElementById("global-loading");
+    const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
@@ -174,10 +174,10 @@ export default function PlacesFilterApp() {
 
     (async () => {
       setLoading(true);
-      setErr("");
+      setErr('');
 
       // optional: read cached places to render something fast
-      const cacheKey = keyActivities(cityDecoded, "all");
+      const cacheKey = keyActivities(cityDecoded, 'all');
       const cached = readCache(cacheKey);
       const cachedPlaces = Array.isArray(cached?.places)
         ? cached.places
@@ -189,17 +189,17 @@ export default function PlacesFilterApp() {
         const res = await fetch(
           `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
           {
-            cache: "no-store",
+            cache: 'no-store',
             headers: {
               activityType: ACTIVITY_QUERY,
-              authorization: (await getIdToken()) || "",
+              authorization: (await getIdToken()) || '',
             },
-          },
+          }
         );
         if (!res.ok) {
           const j = await res.json().catch(() => ({}));
           throw new Error(
-            j?.message || `Activities request failed (${res.status})`,
+            j?.message || `Activities request failed (${res.status})`
           );
         }
         const data = await res.json();
@@ -207,16 +207,16 @@ export default function PlacesFilterApp() {
           Array.isArray(data?.places) && data.places.length
             ? data.places
             : cachedPlaces;
-        const next = data?.nextPageToken ?? "None";
+        const next = data?.nextPageToken ?? 'None';
         const serverHasMore = Boolean(
-          data?.hasMore ?? (next && next !== "None"),
+          data?.hasMore ?? (next && next !== 'None')
         );
 
         // normalize -> byId
         const normalized = (Array.isArray(places) ? places : []).map((p) =>
           p && p.place
             ? { ...p.place, placeId: p.placeId || p.place.id || p.id }
-            : p,
+            : p
         );
         const byId = new Map();
         for (const p of normalized) {
@@ -224,7 +224,7 @@ export default function PlacesFilterApp() {
           const id =
             p.placeId ||
             p.id ||
-            `${p.displayName?.text || p.name || ""}|${p.formattedAddress || p.vicinity || ""}`;
+            `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
           const photoRef = p?.photos?.[0]?.name || null;
           const initialImage = photoRef
             ? buildPhotoUrl(cityDecoded, photoRef)
@@ -233,13 +233,13 @@ export default function PlacesFilterApp() {
           byId.set(id, {
             id,
             placeId: p.placeId || p.id || null,
-            name: p.displayName?.text || p.name || "Unknown",
-            address: p.formattedAddress || p.vicinity || "",
+            name: p.displayName?.text || p.name || 'Unknown',
+            address: p.formattedAddress || p.vicinity || '',
             image: initialImage,
-            rating: typeof p.rating === "number" ? p.rating : null,
-            priceTag: googlePriceToDollar(p.priceLevel) ?? "$",
+            rating: typeof p.rating === 'number' ? p.rating : null,
+            priceTag: googlePriceToDollar(p.priceLevel) ?? '$',
             distanceMiles:
-              typeof p.distanceMeters === "number"
+              typeof p.distanceMeters === 'number'
                 ? metersToMiles(p.distanceMeters)
                 : null,
             lat: p.location?.latLng?.latitude ?? p.location?.latitude ?? null,
@@ -269,7 +269,7 @@ export default function PlacesFilterApp() {
           const normalized = cachedPlaces.map((p) =>
             p && p.place
               ? { ...p.place, placeId: p.placeId || p.place.id || p.id }
-              : p,
+              : p
           );
           const byId = new Map();
           for (const p of normalized) {
@@ -277,7 +277,7 @@ export default function PlacesFilterApp() {
             const id =
               p.placeId ||
               p.id ||
-              `${p.displayName?.text || p.name || ""}|${p.formattedAddress || p.vicinity || ""}`;
+              `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
             const photoRef = p?.photos?.[0]?.name || null;
             const initialImage = photoRef
               ? buildPhotoUrl(cityDecoded, photoRef)
@@ -285,11 +285,11 @@ export default function PlacesFilterApp() {
             byId.set(id, {
               id,
               placeId: p.placeId || p.id || null,
-              name: p.displayName?.text || p.name || "Unknown",
-              address: p.formattedAddress || p.vicinity || "",
+              name: p.displayName?.text || p.name || 'Unknown',
+              address: p.formattedAddress || p.vicinity || '',
               image: initialImage,
-              rating: typeof p.rating === "number" ? p.rating : null,
-              priceTag: googlePriceToDollar(p.priceLevel) ?? "$",
+              rating: typeof p.rating === 'number' ? p.rating : null,
+              priceTag: googlePriceToDollar(p.priceLevel) ?? '$',
               distanceMiles: null,
               lat: p.location?.latLng?.latitude ?? p.location?.latitude ?? null,
               lng:
@@ -301,12 +301,12 @@ export default function PlacesFilterApp() {
             });
           }
           setItems([...byId.values()]);
-          setNextToken("None"); // unknown
+          setNextToken('None'); // unknown
           setHasMore(false); // unknown
-          setErr("");
+          setErr('');
           setLoading(false);
         } else {
-          setErr(e?.message || "Failed to load places");
+          setErr(e?.message || 'Failed to load places');
           setLoading(false);
         }
       }
@@ -340,7 +340,7 @@ export default function PlacesFilterApp() {
         (!it.image || it.image === FALLBACK_IMG) && !it._noPhoto;
       const metaMissing =
         it.priceTag == null ||
-        typeof it.rating !== "number" ||
+        typeof it.rating !== 'number' ||
         !it.lat ||
         !it.lng ||
         !Array.isArray(it.types);
@@ -352,7 +352,7 @@ export default function PlacesFilterApp() {
 
     const chunk = (arr, n) =>
       Array.from({ length: Math.ceil(arr.length / n) }, (_, i) =>
-        arr.slice(i * n, i * n + n),
+        arr.slice(i * n, i * n + n)
       );
 
     async function hydrateBatch(batch) {
@@ -376,11 +376,11 @@ export default function PlacesFilterApp() {
               image: photoRef ? photoUrl : it.image || FALLBACK_IMG,
               _noPhoto: photoRef ? false : it._noPhoto || true,
               rating:
-                typeof place?.rating === "number"
+                typeof place?.rating === 'number'
                   ? place.rating
                   : (it.rating ?? null),
               priceTag:
-                googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? "$",
+                googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? '$',
               lat:
                 place?.location?.latitude ??
                 place?.location?.lat ??
@@ -405,7 +405,7 @@ export default function PlacesFilterApp() {
           try {
             const res = await fetch(
               `/api/maps/place/${encodeURIComponent(detailsId)}`,
-              { cache: "no-store" },
+              { cache: 'no-store' }
             );
             if (!res.ok)
               throw new Error(`Place details failed (${res.status})`);
@@ -416,7 +416,7 @@ export default function PlacesFilterApp() {
           } catch {
             return { ...it, _detailsError: true };
           }
-        }),
+        })
       );
     }
 
@@ -437,7 +437,7 @@ export default function PlacesFilterApp() {
       }
 
       updated = updated.filter(
-        (u) => !u._excluded && !hasExcludedType(u.types),
+        (u) => !u._excluded && !hasExcludedType(u.types)
       );
 
       const coords = updated.filter((u) => u.lat && u.lng);
@@ -448,7 +448,7 @@ export default function PlacesFilterApp() {
           lng: avg(coords.map((c) => c.lng)),
         };
         updated = updated.map((u) =>
-          typeof u.distanceMiles === "number" || !u.lat || !u.lng
+          typeof u.distanceMiles === 'number' || !u.lat || !u.lng
             ? u
             : {
                 ...u,
@@ -456,7 +456,7 @@ export default function PlacesFilterApp() {
                   lat: u.lat,
                   lng: u.lng,
                 }),
-              },
+              }
         );
       }
 
@@ -477,13 +477,13 @@ export default function PlacesFilterApp() {
         const m = d.match(/<\s*(\d+)\s*mi/i);
         return m ? parseInt(m[1], 10) : null;
       })
-      .filter((n) => typeof n === "number");
+      .filter((n) => typeof n === 'number');
     return nums.length ? Math.max(...nums) : null;
   }, [filters.distance]);
 
   const selectedRatingBuckets = useMemo(
     () => new Set(filters.rating),
-    [filters.rating],
+    [filters.rating]
   );
   const priceSelected = useMemo(() => new Set(filters.price), [filters.price]);
 
@@ -493,7 +493,7 @@ export default function PlacesFilterApp() {
       const matchesSearch = item.name
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
-      const tag = item.priceTag || "$";
+      const tag = item.priceTag || '$';
       const matchesPrice = priceSelected.size === 0 || priceSelected.has(tag);
       const bucket = bucketStars(item.rating);
       const matchesRating =
@@ -501,7 +501,7 @@ export default function PlacesFilterApp() {
         (bucket != null && selectedRatingBuckets.has(bucket));
       const matchesDistance =
         maxDistanceSelectedMiles == null ||
-        (typeof item.distanceMiles === "number" &&
+        (typeof item.distanceMiles === 'number' &&
           item.distanceMiles <= maxDistanceSelectedMiles);
       return matchesSearch && matchesPrice && matchesRating && matchesDistance;
     });
@@ -521,30 +521,30 @@ export default function PlacesFilterApp() {
       const res = await fetch(
         `/api/maps/activities/${encodeURIComponent(cityDecoded)}?page=next`,
         {
-          cache: "no-store",
+          cache: 'no-store',
           headers: {
             activityType: ACTIVITY_QUERY,
-            authorization: (await getIdToken()) || "",
+            authorization: (await getIdToken()) || '',
           },
-        },
+        }
       );
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
         throw new Error(
-          j?.message || `Activities request failed (${res.status})`,
+          j?.message || `Activities request failed (${res.status})`
         );
       }
       const data = await res.json();
       const newPlaces = Array.isArray(data?.places) ? data.places : [];
-      const newNext = data?.nextPageToken ?? "None";
+      const newNext = data?.nextPageToken ?? 'None';
       const serverHasMore = Boolean(
-        data?.hasMore ?? (newNext && newNext !== "None"),
+        data?.hasMore ?? (newNext && newNext !== 'None')
       );
 
       const normalized = newPlaces.map((p) =>
         p && p.place
           ? { ...p.place, placeId: p.placeId || p.place?.id || p.id }
-          : p,
+          : p
       );
 
       const byId = new Map(items.map((i) => [i.id, i]));
@@ -553,7 +553,7 @@ export default function PlacesFilterApp() {
         const id =
           p.placeId ||
           p.id ||
-          `${p.displayName?.text || p.name || ""}|${p.formattedAddress || p.vicinity || ""}`;
+          `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
         const existing = byId.get(id);
         const photoRef = p?.photos?.[0]?.name || null;
         const initialImage = photoRef
@@ -563,15 +563,15 @@ export default function PlacesFilterApp() {
         byId.set(id, {
           id,
           placeId: p.placeId || p.id || null,
-          name: p.displayName?.text || p.name || "Unknown",
-          address: p.formattedAddress || p.vicinity || "",
+          name: p.displayName?.text || p.name || 'Unknown',
+          address: p.formattedAddress || p.vicinity || '',
           image: existing?.image || initialImage,
           rating:
-            typeof p.rating === "number"
+            typeof p.rating === 'number'
               ? p.rating
               : (existing?.rating ?? null),
           priceTag:
-            googlePriceToDollar(p.priceLevel) ?? existing?.priceTag ?? "$",
+            googlePriceToDollar(p.priceLevel) ?? existing?.priceTag ?? '$',
           distanceMiles: existing?.distanceMiles ?? null,
           lat:
             p.location?.latLng?.latitude ??
@@ -594,7 +594,7 @@ export default function PlacesFilterApp() {
       setNextToken(newNext);
       setHasMore(serverHasMore);
     } catch (e) {
-      setErr(e?.message || "Failed to load more places");
+      setErr(e?.message || 'Failed to load more places');
     } finally {
       setIsLoadingMore(false);
     }
@@ -613,7 +613,7 @@ export default function PlacesFilterApp() {
           }
         }
       },
-      { root: null, rootMargin: "1200px", threshold: 0 },
+      { root: null, rootMargin: '1200px', threshold: 0 }
     );
 
     obs.observe(el);
@@ -659,7 +659,7 @@ export default function PlacesFilterApp() {
                 Price Range
               </h3>
               <div className="space-y-2">
-                {["$", "$$", "$$$", "$$$$"].map((price) => (
+                {['$', '$$', '$$$', '$$$$'].map((price) => (
                   <label
                     key={price}
                     className="flex items-center space-x-3 cursor-pointer group"
@@ -667,7 +667,7 @@ export default function PlacesFilterApp() {
                     <input
                       type="checkbox"
                       checked={filters.price.includes(price)}
-                      onChange={() => handleFilterChange("price", price)}
+                      onChange={() => handleFilterChange('price', price)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <span className="text-sm text-gray-700 group-hover:text-gray-900">
@@ -685,7 +685,7 @@ export default function PlacesFilterApp() {
                 Distance
               </h3>
               <div className="space-y-2">
-                {["< 5mi", "< 10mi", "< 15mi", "< 20mi"].map((distance) => (
+                {['< 5mi', '< 10mi', '< 15mi', '< 20mi'].map((distance) => (
                   <label
                     key={distance}
                     className="flex items-center space-x-3 cursor-pointer group"
@@ -693,7 +693,7 @@ export default function PlacesFilterApp() {
                     <input
                       type="checkbox"
                       checked={filters.distance.includes(distance)}
-                      onChange={() => handleFilterChange("distance", distance)}
+                      onChange={() => handleFilterChange('distance', distance)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <span className="text-sm text-gray-700 group-hover:text-gray-900">
@@ -719,7 +719,7 @@ export default function PlacesFilterApp() {
                     <input
                       type="checkbox"
                       checked={filters.rating.includes(rating)}
-                      onChange={() => handleFilterChange("rating", rating)}
+                      onChange={() => handleFilterChange('rating', rating)}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <div className="flex items-center space-x-1">
@@ -748,7 +748,7 @@ export default function PlacesFilterApp() {
               &lt;
             </button>
             <h1 className="text-xl font-semibold text-gray-900 text-center">
-              Places {cityDecoded ? `in ${cityDecoded}` : ""}
+              Places {cityDecoded ? `in ${cityDecoded}` : ''}
             </h1>
           </div>
 
@@ -788,9 +788,9 @@ export default function PlacesFilterApp() {
                           <div className="flex items-center space-x-1">
                             <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                             <span className="text-gray-700 font-medium">
-                              {typeof item.rating === "number"
+                              {typeof item.rating === 'number'
                                 ? item.rating.toFixed(1)
-                                : "—"}
+                                : '—'}
                             </span>
                           </div>
                           <div className="flex items-center text-gray-600">
@@ -799,7 +799,7 @@ export default function PlacesFilterApp() {
                               className="text-xs truncate max-w-[180px]"
                               title={item.address}
                             >
-                              {item.address || "—"}
+                              {item.address || '—'}
                             </span>
                           </div>
                         </div>

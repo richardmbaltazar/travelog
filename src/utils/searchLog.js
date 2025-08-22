@@ -1,5 +1,5 @@
 export function saveSearchLog(uid, destinationName) {
-  const existingLogs = JSON.parse(localStorage.getItem("searchLogs") || "[]");
+  const existingLogs = JSON.parse(localStorage.getItem('searchLogs') || '[]');
 
   const newLog = {
     uid,
@@ -8,11 +8,11 @@ export function saveSearchLog(uid, destinationName) {
   };
 
   existingLogs.push(newLog);
-  localStorage.setItem("searchLogs", JSON.stringify(existingLogs));
+  localStorage.setItem('searchLogs', JSON.stringify(existingLogs));
 }
 
 export function getSearchLogs(uid) {
-  const logs = JSON.parse(localStorage.getItem("searchLogs") || "[]");
+  const logs = JSON.parse(localStorage.getItem('searchLogs') || '[]');
   return logs
     .filter((log) => log.uid === uid)
     .sort((a, b) => new Date(b.searchedAt) - new Date(a.searchedAt));

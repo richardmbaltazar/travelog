@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { useState, useEffect } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import {
   FileText,
   CreditCard,
@@ -19,16 +19,16 @@ import {
   ArrowLeft,
   RefreshCw,
   Globe,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { getDashboardWithCache } from "@/lib/cityDataCache";
+import { getDashboardWithCache } from '@/lib/cityDataCache';
 
 export default function PrepPage() {
   const { destination } = useParams();
   const router = useRouter();
 
   // decode any %2520-style double encodes
-  const safeDecodeSlug = (s = "") => {
+  const safeDecodeSlug = (s = '') => {
     try {
       let prev = String(s);
       let cur = decodeURIComponent(prev);
@@ -42,40 +42,40 @@ export default function PrepPage() {
     }
   };
 
-  const raw = Array.isArray(destination) ? destination[0] : (destination ?? "");
+  const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = safeDecodeSlug(raw);
   const citySlug = encodeURIComponent(cityDecoded);
 
-  const [activeTab, setActiveTab] = useState("documents");
+  const [activeTab, setActiveTab] = useState('documents');
   const [showExchangeCalc, setShowExchangeCalc] = useState(false);
-  const [amount, setAmount] = useState("100");
+  const [amount, setAmount] = useState('100');
 
   const [destinationData, setDestinationData] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [currencyInfo, setCurrencyInfo] = useState(null);
-  const [lastUpdated, setLastUpdated] = useState("");
+  const [lastUpdated, setLastUpdated] = useState('');
   const [expanded, setExpanded] = useState({});
   const [flagImgError, setFlagImgError] = useState(false);
   const toggleCard = (idx) => setExpanded((s) => ({ ...s, [idx]: !s[idx] }));
 
   // Remove loader if it survived to this page
   useEffect(() => {
-    const el = document.getElementById("global-loading");
+    const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
   // helpers
-  const isURL = (str = "") => /^https?:\/\/\S+/i.test(str);
-  const getDomain = (url = "") => {
+  const isURL = (str = '') => /^https?:\/\/\S+/i.test(str);
+  const getDomain = (url = '') => {
     try {
-      return new URL(url).hostname.replace(/^www\./, "");
+      return new URL(url).hostname.replace(/^www\./, '');
     } catch {
       return url;
     }
   };
-  const faviconFor = (url = "") =>
+  const faviconFor = (url = '') =>
     `https://www.google.com/s2/favicons?domain=${encodeURIComponent(getDomain(url))}&sz=64`;
-  const stripBold = (txt = "") => String(txt).replace(/\*\*/g, "");
+  const stripBold = (txt = '') => String(txt).replace(/\*\*/g, '');
   const autoLinkAndStrip = (line) => {
     const urlRe = /(https?:\/\/[^\s)]+)([)\].,!?;:]*)/gi;
     const chunks = [];
@@ -83,7 +83,7 @@ export default function PrepPage() {
     let m;
     const s = String(line);
     while ((m = urlRe.exec(s)) !== null) {
-      const [full, url, trail = ""] = m;
+      const [full, url, trail = ''] = m;
       const before = s.slice(lastIndex, m.index);
       if (before)
         chunks.push(<span key={`b-${m.index}`}>{stripBold(before)}</span>);
@@ -96,7 +96,7 @@ export default function PrepPage() {
           className="underline decoration-dotted hover:decoration-solid"
         >
           {url}
-        </a>,
+        </a>
       );
       if (trail) chunks.push(<span key={`t-${m.index}`}>{trail}</span>);
       lastIndex = m.index + full.length;
@@ -107,37 +107,37 @@ export default function PrepPage() {
   };
 
   // simple symbol fallback by ISO code
-  const symbolFor = (code = "") => {
+  const symbolFor = (code = '') => {
     const map = {
-      USD: "$",
-      EUR: "€",
-      GBP: "£",
-      JPY: "¥",
-      THB: "฿",
-      CAD: "C$",
-      AUD: "A$",
-      MXN: "MX$",
-      KRW: "₩",
-      INR: "₹",
-      AED: "د.إ",
-      TRY: "₺",
-      MYR: "RM",
-      SGD: "S$",
-      CNY: "¥",
-      HKD: "HK$",
-      TWD: "NT$",
-      CZK: "Kč",
-      HUF: "Ft",
-      ZAR: "R",
-      SAR: "﷼",
-      PEN: "S/",
-      VND: "₫",
+      USD: '$',
+      EUR: '€',
+      GBP: '£',
+      JPY: '¥',
+      THB: '฿',
+      CAD: 'C$',
+      AUD: 'A$',
+      MXN: 'MX$',
+      KRW: '₩',
+      INR: '₹',
+      AED: 'د.إ',
+      TRY: '₺',
+      MYR: 'RM',
+      SGD: 'S$',
+      CNY: '¥',
+      HKD: 'HK$',
+      TWD: 'NT$',
+      CZK: 'Kč',
+      HUF: 'Ft',
+      ZAR: 'R',
+      SAR: '﷼',
+      PEN: 'S/',
+      VND: '₫',
     };
-    return map[String(code).toUpperCase()] || "";
+    return map[String(code).toUpperCase()] || '';
   };
 
   // ===== Flag helpers =====
-  const iso2FromEmoji = (emoji = "") => {
+  const iso2FromEmoji = (emoji = '') => {
     if (!emoji) return null;
     const cps = Array.from(emoji, (ch) => ch.codePointAt(0) || 0);
     if (cps.length < 2) return null;
@@ -145,66 +145,66 @@ export default function PrepPage() {
     const code = cps
       .slice(0, 2)
       .map((cp) => String.fromCharCode(cp - A + 65))
-      .join("");
+      .join('');
     return /^[A-Z]{2}$/.test(code) ? code : null;
   };
 
-  const emojiFromISO2 = (iso2 = "") => {
+  const emojiFromISO2 = (iso2 = '') => {
     const code = String(iso2).toUpperCase();
-    if (!/^[A-Z]{2}$/.test(code)) return "";
+    if (!/^[A-Z]{2}$/.test(code)) return '';
     const A = 0x1f1e6; // 'A'
     return String.fromCodePoint(
-      ...[...code].map((ch) => A + (ch.charCodeAt(0) - 65)),
+      ...[...code].map((ch) => A + (ch.charCodeAt(0) - 65))
     );
   };
 
   const ISO_FROM_NAME = new Map([
-    ["thailand", "TH"],
-    ["united kingdom", "GB"],
-    ["france", "FR"],
-    ["united arab emirates", "AE"],
-    ["uae", "AE"],
-    ["united states", "US"],
-    ["usa", "US"],
-    ["singapore", "SG"],
-    ["malaysia", "MY"],
-    ["turkey", "TR"],
-    ["japan", "JP"],
-    ["south korea", "KR"],
-    ["republic of korea", "KR"],
-    ["korea, republic of", "KR"],
-    ["china", "CN"],
-    ["spain", "ES"],
-    ["netherlands", "NL"],
-    ["italy", "IT"],
-    ["taiwan", "TW"],
-    ["austria", "AT"],
-    ["czech republic", "CZ"],
-    ["czechia", "CZ"],
-    ["ireland", "IE"],
-    ["india", "IN"],
-    ["saudi arabia", "SA"],
-    ["canada", "CA"],
-    ["peru", "PE"],
-    ["portugal", "PT"],
-    ["germany", "DE"],
-    ["south africa", "ZA"],
-    ["hungary", "HU"],
-    ["vietnam", "VN"],
-    ["mexico", "MX"],
-    ["dominican republic", "DO"],
-    ["belgium", "BE"],
-    ["australia", "AU"],
-    ["hong kong", "HK"],
+    ['thailand', 'TH'],
+    ['united kingdom', 'GB'],
+    ['france', 'FR'],
+    ['united arab emirates', 'AE'],
+    ['uae', 'AE'],
+    ['united states', 'US'],
+    ['usa', 'US'],
+    ['singapore', 'SG'],
+    ['malaysia', 'MY'],
+    ['turkey', 'TR'],
+    ['japan', 'JP'],
+    ['south korea', 'KR'],
+    ['republic of korea', 'KR'],
+    ['korea, republic of', 'KR'],
+    ['china', 'CN'],
+    ['spain', 'ES'],
+    ['netherlands', 'NL'],
+    ['italy', 'IT'],
+    ['taiwan', 'TW'],
+    ['austria', 'AT'],
+    ['czech republic', 'CZ'],
+    ['czechia', 'CZ'],
+    ['ireland', 'IE'],
+    ['india', 'IN'],
+    ['saudi arabia', 'SA'],
+    ['canada', 'CA'],
+    ['peru', 'PE'],
+    ['portugal', 'PT'],
+    ['germany', 'DE'],
+    ['south africa', 'ZA'],
+    ['hungary', 'HU'],
+    ['vietnam', 'VN'],
+    ['mexico', 'MX'],
+    ['dominican republic', 'DO'],
+    ['belgium', 'BE'],
+    ['australia', 'AU'],
+    ['hong kong', 'HK'],
   ]);
 
-  const iso2FromCountryName = (name = "") => {
+  const iso2FromCountryName = (name = '') => {
     const key = name.trim().toLowerCase();
     return ISO_FROM_NAME.get(key) || null;
   };
 
   const flagCdnUrl = ({ emoji, iso2 }) => {
-    const code = (iso2 || iso2FromEmoji(emoji || "") || "").toLowerCase();
+    const code = (iso2 || iso2FromEmoji(emoji || '') || '').toLowerCase();
     return code ? `https://flagcdn.com/w40/${code}.png` : null;
   };
 
@@ -225,22 +225,22 @@ export default function PrepPage() {
         const mappedDocuments = [];
 
         docs.forEach((doc) => {
-          const requirement = doc.requirement || doc.title || "";
+          const requirement = doc.requirement || doc.title || '';
           const looksLikeUrl = isURL(requirement);
           mappedDocuments.push({
-            type: looksLikeUrl ? "Documents Website" : requirement,
+            type: looksLikeUrl ? 'Documents Website' : requirement,
             url: looksLikeUrl ? requirement : null,
             required: true,
-            status: "required",
-            validityNeeded: "",
-            notes: "",
+            status: 'required',
+            validityNeeded: '',
+            notes: '',
             lines: Array.isArray(doc.description) ? doc.description : [],
             icon: looksLikeUrl ? (
               <Globe className="w-5 h-5" />
             ) : (
               <FileText className="w-5 h-5" />
             ),
-            color: "bg-[#fa6e50]",
+            color: 'bg-[#fa6e50]',
           });
         });
 
@@ -248,13 +248,13 @@ export default function PrepPage() {
         const power = data.electrical || data.internet?.powerPlugType;
         if (power && (power.voltage || power.plugTypes?.length)) {
           mappedDocuments.push({
-            type: "Power Outlet & Voltage",
+            type: 'Power Outlet & Voltage',
             required: false,
-            status: "recommended",
-            validityNeeded: `${power.voltage ?? "—"}V / ${(power.plugTypes || []).join(", ")}`,
-            notes: `Frequency ${power.frequency ?? "—"}Hz. Bring a universal adapter if needed`,
+            status: 'recommended',
+            validityNeeded: `${power.voltage ?? '—'}V / ${(power.plugTypes || []).join(', ')}`,
+            notes: `Frequency ${power.frequency ?? '—'}Hz. Bring a universal adapter if needed`,
             icon: <Zap className="w-5 h-5" />,
-            color: "bg-[#6ec5f8]",
+            color: 'bg-[#6ec5f8]',
           });
         }
 
@@ -267,65 +267,65 @@ export default function PrepPage() {
               .filter(Boolean)
               .forEach((n) => lines.push(`${label}: ${n}`));
           };
-          pushIf("Dispatch", em.dispatch?.all);
-          pushIf("Police", em.police?.all);
-          pushIf("Fire", em.fire?.all);
-          pushIf("Ambulance", em.ambulance?.all);
+          pushIf('Dispatch', em.dispatch?.all);
+          pushIf('Police', em.police?.all);
+          pushIf('Fire', em.fire?.all);
+          pushIf('Ambulance', em.ambulance?.all);
 
           if (lines.length) {
             mappedDocuments.push({
-              type: "Emergency Contact Numbers",
+              type: 'Emergency Contact Numbers',
               required: true,
-              status: "required",
-              validityNeeded: "Local & international",
-              notes: "",
+              status: 'required',
+              validityNeeded: 'Local & international',
+              notes: '',
               lines,
               icon: <Phone className="w-5 h-5" />,
-              color: "bg-[#a2dbfa]",
+              color: 'bg-[#a2dbfa]',
             });
           }
         }
 
         // ---- Common Scams (always include)
         mappedDocuments.push({
-          type: "Common Scams",
+          type: 'Common Scams',
           required: false,
-          status: "recommended",
-          validityNeeded: "Stay vigilant",
+          status: 'recommended',
+          validityNeeded: 'Stay vigilant',
           notes:
-            "Beware of fake tickets, overcharging, and street distractions",
+            'Beware of fake tickets, overcharging, and street distractions',
           icon: <ShieldCheck className="w-5 h-5" />,
-          color: "bg-[#3ca1da]",
+          color: 'bg-[#3ca1da]',
         });
 
         // ---- Traveler Tips (optional)
         const tips = Array.isArray(data.tips) ? data.tips : [];
         if (tips.length) {
           mappedDocuments.push({
-            type: "Traveler Tips",
+            type: 'Traveler Tips',
             required: false,
-            status: "recommended",
-            validityNeeded: "General advice",
-            notes: tips.join(", "),
+            status: 'recommended',
+            validityNeeded: 'General advice',
+            notes: tips.join(', '),
             icon: <Lightbulb className="w-5 h-5" />,
-            color: "bg-[#1f77a2]",
+            color: 'bg-[#1f77a2]',
           });
         }
 
         setDocuments(mappedDocuments);
 
         // ---- Top header info + robust flag derivation
-        const currencyCode = data.currency?.name || "USD";
+        const currencyCode = data.currency?.name || 'USD';
         const currencySymbol = data.currency?.symbol || symbolFor(currencyCode);
 
-        const rawCountry = data.country || data.countryName || "—";
+        const rawCountry = data.country || data.countryName || '—';
         const iso2 =
           (data.countryCode && String(data.countryCode).toUpperCase()) ||
           iso2FromEmoji(data.flag) ||
           iso2FromCountryName(rawCountry) ||
           null;
 
-        const flagEmoji = data.flag || (iso2 ? emojiFromISO2(iso2) : "");
+        const flagEmoji = data.flag || (iso2 ? emojiFromISO2(iso2) : '');
 
         setDestinationData({
           country: rawCountry,
@@ -339,15 +339,15 @@ export default function PrepPage() {
         setCurrencyInfo({
           exchangeRate: Number(data.currency?.exchangeRate) || 1,
           paymentMethods: {
-            cash: { accepted: "Widely used", icon: <Wallet /> },
-            card: { accepted: "Major cities only", icon: <CreditCard /> },
-            mobile: { accepted: "Limited", icon: <Smartphone /> },
+            cash: { accepted: 'Widely used', icon: <Wallet /> },
+            card: { accepted: 'Major cities only', icon: <CreditCard /> },
+            mobile: { accepted: 'Limited', icon: <Smartphone /> },
           },
         });
 
         setLastUpdated(new Date().toLocaleString());
       } catch (err) {
-        console.error("Error loading prep data:", err);
+        console.error('Error loading prep data:', err);
       }
     })();
 
@@ -358,21 +358,21 @@ export default function PrepPage() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "required":
-        return "text-red-600 bg-red-50";
-      case "recommended":
-        return "text-amber-600 bg-amber-50";
-      case "not_required":
-        return "text-green-600 bg-green-50";
+      case 'required':
+        return 'text-red-600 bg-red-50';
+      case 'recommended':
+        return 'text-amber-600 bg-amber-50';
+      case 'not_required':
+        return 'text-green-600 bg-green-50';
       default:
-        return "text-gray-600 bg-gray-50";
+        return 'text-gray-600 bg-gray-50';
     }
   };
   const getStatusIcon = (status) => {
     switch (status) {
-      case "required":
+      case 'required':
         return <AlertTriangle className="w-4 h-4" />;
-      case "not_required":
+      case 'not_required':
         return <CheckCircle className="w-4 h-4" />;
       default:
         return <Info className="w-4 h-4" />;
@@ -380,10 +380,10 @@ export default function PrepPage() {
   };
 
   const formatCurrency = (value, currency) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
       currency,
-      minimumFractionDigits: currency === "JPY" ? 0 : 2,
+      minimumFractionDigits: currency === 'JPY' ? 0 : 2,
     }).format(value);
 
   if (!destinationData) return <div>Loading...</div>;
@@ -436,22 +436,22 @@ export default function PrepPage() {
         {/* Tabs */}
         <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 mb-6 bg-gray-100 rounded-lg p-1">
           <button
-            onClick={() => setActiveTab("documents")}
+            onClick={() => setActiveTab('documents')}
             className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "documents"
-                ? "bg-white text-blue-600 shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
+              activeTab === 'documents'
+                ? 'bg-white text-blue-600 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             <FileText className="w-4 h-4 inline mr-2" />
             Documents
           </button>
           <button
-            onClick={() => setActiveTab("currency")}
+            onClick={() => setActiveTab('currency')}
             className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "currency"
-                ? "bg-white text-blue-600 shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
+              activeTab === 'currency'
+                ? 'bg-white text-blue-600 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             <CreditCard className="w-4 h-4 inline mr-2" />
@@ -460,7 +460,7 @@ export default function PrepPage() {
         </div>
 
         {/* Tab Content */}
-        {activeTab === "documents" ? (
+        {activeTab === 'documents' ? (
           <div className="space-y-4">
             {documents.map((doc, i) => (
               <div
@@ -493,7 +493,7 @@ export default function PrepPage() {
                         >
                           {getStatusIcon(doc.status)}
                           <span className="ml-1 capitalize">
-                            {doc.status.replace("_", " ")}
+                            {doc.status.replace('_', ' ')}
                           </span>
                         </span>
                       </div>
@@ -513,7 +513,7 @@ export default function PrepPage() {
 
                     {doc.validityNeeded ? (
                       <p className="text-sm text-gray-600 mb-2">
-                        <strong>Validity:</strong>{" "}
+                        <strong>Validity:</strong>{' '}
                         {stripBold(doc.validityNeeded)}
                       </p>
                     ) : null}
@@ -539,7 +539,7 @@ export default function PrepPage() {
                             className="mt-2 text-xs font-medium text-blue-600 hover:underline"
                           >
                             {expanded[i]
-                              ? "Show less"
+                              ? 'Show less'
                               : `Show ${doc.lines.length - 3} more`}
                           </button>
                         )}
@@ -571,7 +571,7 @@ export default function PrepPage() {
                 onClick={() => setShowExchangeCalc(!showExchangeCalc)}
                 className="text-blue-600 hover:underline text-sm"
               >
-                {showExchangeCalc ? "Hide" : "Show"} Calculator
+                {showExchangeCalc ? 'Hide' : 'Show'} Calculator
               </button>
               {showExchangeCalc && (
                 <div className="mt-3 flex items-center space-x-4">
@@ -585,7 +585,7 @@ export default function PrepPage() {
                   <span className="text-blue-600 font-semibold">
                     {formatCurrency(
                       (Number(amount) || 0) * (currencyInfo?.exchangeRate || 1),
-                      destinationData.currency,
+                      destinationData.currency
                     )}
                   </span>
                 </div>
@@ -610,7 +610,7 @@ export default function PrepPage() {
                         <div className="font-medium capitalize">{method}</div>
                         <div className="text-sm text-gray-500">{accepted}</div>
                       </div>
-                    ),
+                    )
                   )}
               </div>
             </div>

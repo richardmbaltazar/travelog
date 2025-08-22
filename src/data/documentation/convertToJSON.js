@@ -3,18 +3,18 @@
  */
 
 // Import modules
-import fs from "fs";
-import path from "path";
+import fs from 'fs';
+import path from 'path';
 
 const __dirname = import.meta.dirname;
 
 // Read the md
 const text = fs
-  .readFileSync(path.join(__dirname, "./documentsExplaination.md"))
-  .toString("utf-8");
+  .readFileSync(path.join(__dirname, './documentsExplaination.md'))
+  .toString('utf-8');
 
 // Find each country pair
-var textWithCountry = text.split("## ");
+var textWithCountry = text.split('## ');
 // Remove everything before the first text
 textWithCountry.shift();
 const results = [];
@@ -22,11 +22,11 @@ const results = [];
 // For loop through all the countries/docs pair
 for (let i in textWithCountry) {
   // Get the country as it is the first thing after the ##
-  var spl = textWithCountry[i].split("\n");
+  var spl = textWithCountry[i].split('\n');
   var country = spl.shift();
 
   // Find the documentation information
-  var description = spl.join("\n");
+  var description = spl.join('\n');
 
   // Format the result in the correct format
   var result = {
@@ -40,15 +40,15 @@ for (let i in textWithCountry) {
 
 // Write it to documents.json
 fs.writeFile(
-  path.join(__dirname, "../documents.json"),
+  path.join(__dirname, '../documents.json'),
   JSON.stringify(results, undefined, 2),
   (err) => {
     if (err) {
       console.error(err);
     } else {
-      console.log("Successfully Writen Data!");
+      console.log('Successfully Writen Data!');
     }
-  },
+  }
 );
 
 // Helper functions
@@ -61,7 +61,7 @@ fs.writeFile(
 export function parseMarkdownToJson(markdown) {
   // Split the markdown text into lines
   // and parse each line to extract the requirement and description
-  const lines = markdown.split("\n");
+  const lines = markdown.split('\n');
   lines.shift();
   let result = [];
   let curr = -1;
@@ -78,7 +78,7 @@ export function parseMarkdownToJson(markdown) {
     // requirement
     if (startsWithSpace(line)) {
       if (curr === -1) {
-        console.error("Error: No requirement found before description");
+        console.error('Error: No requirement found before description');
       }
       result[curr].description.push(line.substring(4));
       // If the line does not start with a space, it is a new requirement
@@ -88,7 +88,7 @@ export function parseMarkdownToJson(markdown) {
 
       // If the requirement starts with [source], remove it
       // and trim the requirement
-      if (req.toLowerCase().startsWith("[source]")) {
+      if (req.toLowerCase().startsWith('[source]')) {
         req = req.substring(9).trim(); // Remove [source] prefix
       }
       result.push({

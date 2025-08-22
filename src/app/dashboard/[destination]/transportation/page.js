@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   X,
   MapPin,
@@ -14,13 +14,13 @@ import {
   Plane,
   Globe,
   ChevronRight,
-} from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+} from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
 
-const API_BASE = "/api/maps/activities";
+const API_BASE = '/api/maps/activities';
 
 // ————— utils —————
-const safeDecode = (s = "") => {
+const safeDecode = (s = '') => {
   try {
     let prev = String(s),
       cur = decodeURIComponent(prev);
@@ -35,66 +35,66 @@ const safeDecode = (s = "") => {
 };
 
 const toDollar = (level) => {
-  switch (String(level || "").toUpperCase()) {
-    case "PRICE_LEVEL_FREE":
-      return "Free";
-    case "PRICE_LEVEL_INEXPENSIVE":
-      return "$";
-    case "PRICE_LEVEL_MODERATE":
-      return "$$";
-    case "PRICE_LEVEL_EXPENSIVE":
-      return "$$$";
-    case "PRICE_LEVEL_VERY_EXPENSIVE":
-      return "$$$$";
+  switch (String(level || '').toUpperCase()) {
+    case 'PRICE_LEVEL_FREE':
+      return 'Free';
+    case 'PRICE_LEVEL_INEXPENSIVE':
+      return '$';
+    case 'PRICE_LEVEL_MODERATE':
+      return '$$';
+    case 'PRICE_LEVEL_EXPENSIVE':
+      return '$$$';
+    case 'PRICE_LEVEL_VERY_EXPENSIVE':
+      return '$$$$';
     default:
-      return "";
+      return '';
   }
 };
 
-const guessType = (name = "", address = "") => {
+const guessType = (name = '', address = '') => {
   const s = `${name} ${address}`;
-  if (/\b(airport|shuttle|terminal|airline)s?\b/i.test(s)) return "airport";
-  if (/\b(bus|coach|terminal)\b/i.test(s)) return "bus";
+  if (/\b(airport|shuttle|terminal|airline)s?\b/i.test(s)) return 'airport';
+  if (/\b(bus|coach|terminal)\b/i.test(s)) return 'bus';
   if (/\b(train|rail|metro|subway|trolley|station|transit center)\b/i.test(s))
-    return "metro";
-  return "metro";
+    return 'metro';
+  return 'metro';
 };
 
 const iconFor = (type) =>
-  type === "bus" ? (
+  type === 'bus' ? (
     <Bus className="w-5 h-5" />
-  ) : type === "airport" ? (
+  ) : type === 'airport' ? (
     <Plane className="w-5 h-5" />
   ) : (
     <Train className="w-5 h-5" />
   );
 
 const colorFor = (type) =>
-  type === "bus"
-    ? "bg-green-100 text-green-700 border-green-200"
-    : type === "airport"
-      ? "bg-purple-100 text-purple-700 border-purple-200"
-      : "bg-blue-100 text-blue-700 border-blue-200";
+  type === 'bus'
+    ? 'bg-green-100 text-green-700 border-green-200'
+    : type === 'airport'
+      ? 'bg-purple-100 text-purple-700 border-purple-200'
+      : 'bg-blue-100 text-blue-700 border-blue-200';
 
 const defaultServices = (t) =>
-  t === "bus"
-    ? ["Local Routes", "Regional", "Express"]
-    : t === "airport"
-      ? ["Airport Shuttle", "Express", "Luggage"]
-      : ["Subway/Metro", "Light Rail", "Express"];
+  t === 'bus'
+    ? ['Local Routes', 'Regional', 'Express']
+    : t === 'airport'
+      ? ['Airport Shuttle', 'Express', 'Luggage']
+      : ['Subway/Metro', 'Light Rail', 'Express'];
 
 const defaultAmenities = (t) =>
-  t === "bus"
-    ? ["24/7", "Security", "Ticket Booth", "Waiting Area"]
-    : t === "airport"
-      ? ["WiFi", "A/C", "Luggage Storage", "Tracking"]
-      : ["WiFi", "Restrooms", "Accessibility", "Parking"];
+  t === 'bus'
+    ? ['24/7', 'Security', 'Ticket Booth', 'Waiting Area']
+    : t === 'airport'
+      ? ['WiFi', 'A/C', 'Luggage Storage', 'Tracking']
+      : ['WiFi', 'Restrooms', 'Accessibility', 'Parking'];
 
 const photoUrl = (city, photoName, maxHeightPx = 800) =>
   `${API_BASE}/${encodeURIComponent(city)}?name=${encodeURIComponent(photoName)}&maxHeightPx=${maxHeightPx}`;
 
 const gmapsLink = (name, address) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address || ""}`)}`;
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address || ''}`)}`;
 
 // extract an array of place-like objects from various API shapes
 const extractPlaces = (data) => {
@@ -113,7 +113,7 @@ const extractPlaces = (data) => {
   for (const pool of pools) {
     if (Array.isArray(pool)) {
       out = out.concat(pool);
-    } else if (pool && typeof pool === "object") {
+    } else if (pool && typeof pool === 'object') {
       out = out.concat(Object.values(pool));
     }
   }
@@ -129,9 +129,9 @@ const extractPlaces = (data) => {
 const uniqPlaces = (arr) => {
   const seen = new Set();
   return arr.filter((p) => {
-    const name = p?.displayName?.text || p?.displayName || p?.name || "";
-    const address = p?.formattedAddress || p?.address || "";
-    const key = (p?.id || p?.placeId || "") + "|" + name + "|" + address;
+    const name = p?.displayName?.text || p?.displayName || p?.name || '';
+    const address = p?.formattedAddress || p?.address || '';
+    const key = (p?.id || p?.placeId || '') + '|' + name + '|' + address;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -145,20 +145,20 @@ export default function TransportationPage() {
 
   // Remove loader if it survived to this page
   useEffect(() => {
-    const el = document.getElementById("global-loading");
+    const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
   const city = useMemo(
     () =>
       safeDecode(
-        Array.isArray(destination) ? destination[0] : destination || "",
+        Array.isArray(destination) ? destination[0] : destination || ''
       ),
-    [destination],
+    [destination]
   );
 
   const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState('');
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -168,28 +168,28 @@ export default function TransportationPage() {
     (async () => {
       try {
         setLoading(true);
-        setErr("");
+        setErr('');
 
         // activityType is "transportation"
         const res = await fetch(`${API_BASE}/${encodeURIComponent(city)}`, {
-          method: "GET",
+          method: 'GET',
           headers: {
-            Accept: "application/json",
-            activityType: "transportation",
-            detailed: "true", // ask server for the full list if it supports this
+            Accept: 'application/json',
+            activityType: 'transportation',
+            detailed: 'true', // ask server for the full list if it supports this
           },
-          cache: "no-store",
+          cache: 'no-store',
         });
 
         if (!res.ok) {
           if (res.status === 404) {
             throw new Error(
               `Activities API route not found at ${API_BASE}/[city]. ` +
-                `Make sure you have src/app${API_BASE}/[city]/route.(js|ts)`,
+                `Make sure you have src/app${API_BASE}/[city]/route.(js|ts)`
             );
           }
-          const ctype = res.headers.get("content-type") || "";
-          const msg = ctype.includes("application/json")
+          const ctype = res.headers.get('content-type') || '';
+          const msg = ctype.includes('application/json')
             ? (await res.json())?.message
             : await res.text();
           throw new Error(msg || `Request failed (${res.status})`);
@@ -202,15 +202,15 @@ export default function TransportationPage() {
 
         // If the API returns mixed activity types, filter here just in case
         const places = rawPlaces.filter((p) => {
-          const t = (p?.activityType || p?.type || "").toString().toLowerCase();
+          const t = (p?.activityType || p?.type || '').toString().toLowerCase();
           // include if explicitly transportation OR if missing the field (assume our endpoint already filtered)
-          return !t || t.includes("transportation");
+          return !t || t.includes('transportation');
         });
 
         const mapped = places.map((p, i) => {
           const name =
-            p?.displayName?.text || p?.displayName || p?.name || "Transit";
-          const address = p?.formattedAddress || p?.address || "";
+            p?.displayName?.text || p?.displayName || p?.name || 'Transit';
+          const address = p?.formattedAddress || p?.address || '';
           const rating = p?.rating ?? null;
           const reviews = p?.userRatingCount || p?.reviews || 0;
           const price = toDollar(p?.priceLevel);
@@ -224,18 +224,18 @@ export default function TransportationPage() {
             address,
             rating,
             reviews,
-            cost: price || "$",
+            cost: price || '$',
             type,
             hours:
               p?.regularOpeningHours?.openNow != null
                 ? p.regularOpeningHours.openNow
-                  ? "Open now"
-                  : "Closed now"
+                  ? 'Open now'
+                  : 'Closed now'
                 : p?.openNow != null
                   ? p.openNow
-                    ? "Open now"
-                    : "Closed now"
-                  : "Hours vary",
+                    ? 'Open now'
+                    : 'Closed now'
+                  : 'Hours vary',
             services: defaultServices(type),
             amenities: defaultAmenities(type),
             mapUrl: p?.googleMapsUri || p?.mapUri || gmapsLink(name, address),
@@ -304,7 +304,7 @@ export default function TransportationPage() {
 
         {!loading && !err && items.length === 0 && (
           <div className="p-6 bg-white rounded-2xl border border-gray-100 text-gray-600">
-            No transit results for <span className="font-semibold">{city}</span>{" "}
+            No transit results for <span className="font-semibold">{city}</span>{' '}
             yet.
           </div>
         )}
@@ -322,7 +322,7 @@ export default function TransportationPage() {
                     alt={station.name}
                     className="w-full h-48 object-cover"
                     onError={(e) => {
-                      e.currentTarget.style.display = "none";
+                      e.currentTarget.style.display = 'none';
                     }}
                   />
                 )}

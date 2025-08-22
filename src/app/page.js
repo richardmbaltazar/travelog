@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { auth } from "@/lib/firebase";
-import { useAuthState, useSignOut } from "react-firebase-hooks/auth";
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import { useAuthState, useSignOut } from 'react-firebase-hooks/auth';
 import {
   Plus,
   Menu,
@@ -18,59 +18,59 @@ import {
   Building,
   Waves,
   Edit3,
-} from "lucide-react";
-import BurgerMenu from "@/components/layout/burgerMenu";
-import EditProfileOverlay from "@/components/layout/EditProfileOverlay";
-import { motion, AnimatePresence } from "framer-motion";
+} from 'lucide-react';
+import BurgerMenu from '@/components/layout/burgerMenu';
+import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const mockItineraries = [
   {
-    name: "Japan Trip",
+    name: 'Japan Trip',
     icon: <Building className="w-8 h-8" />,
-    color: "from-[#E67E50] to-[#D86A47]",
-    duration: "10 days",
+    color: 'from-[#E67E50] to-[#D86A47]',
+    duration: '10 days',
     travelers: 2,
-    date: "March 2024",
+    date: 'March 2024',
   },
   {
-    name: "Italy 2024",
+    name: 'Italy 2024',
     icon: <Coffee className="w-8 h-8" />,
-    color: "from-[#BC8CF2] to-[#A073E8]",
-    duration: "14 days",
+    color: 'from-[#BC8CF2] to-[#A073E8]',
+    duration: '14 days',
     travelers: 4,
-    date: "June 2024",
+    date: 'June 2024',
   },
   {
-    name: "Summer in NYC",
+    name: 'Summer in NYC',
     icon: <Building className="w-8 h-8" />,
-    color: "from-[#6EC5F8] to-[#3CA1DA]",
-    duration: "5 days",
+    color: 'from-[#6EC5F8] to-[#3CA1DA]',
+    duration: '5 days',
     travelers: 2,
-    date: "July 2024",
+    date: 'July 2024',
   },
   {
-    name: "Paris Adventure",
+    name: 'Paris Adventure',
     icon: <Camera className="w-8 h-8" />,
-    color: "from-[#C6F755] to-[#A8D946]",
-    duration: "7 days",
+    color: 'from-[#C6F755] to-[#A8D946]',
+    duration: '7 days',
     travelers: 3,
-    date: "September 2024",
+    date: 'September 2024',
   },
   {
-    name: "Hiking in Yosemite",
+    name: 'Hiking in Yosemite',
     icon: <Mountain className="w-8 h-8" />,
-    color: "from-[#A2DBFA] to-[#6EC5F8]",
-    duration: "4 days",
+    color: 'from-[#A2DBFA] to-[#6EC5F8]',
+    duration: '4 days',
     travelers: 2,
-    date: "October 2024",
+    date: 'October 2024',
   },
   {
-    name: "Beach Days",
+    name: 'Beach Days',
     icon: <Waves className="w-8 h-8" />,
-    color: "from-[#E67E50] to-[#BC8CF2]",
-    duration: "6 days",
+    color: 'from-[#E67E50] to-[#BC8CF2]',
+    duration: '6 days',
     travelers: 5,
-    date: "August 2024",
+    date: 'August 2024',
   },
 ];
 
@@ -83,7 +83,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/sign-in");
+      router.push('/sign-in');
     }
   }, [user, loading, router]);
   // To get the Firebase token, uncomment these lines:
@@ -92,22 +92,22 @@ export default function Home() {
 
   // Remove loader if it survived to this page (for Global Loader) when user clicks the back button
   useEffect(() => {
-    const el = document.getElementById("global-loading");
+    const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
   // Remove loader if it survived to this page (for Global Loader) when user clicks the back button
   useEffect(() => {
-    const el = document.getElementById("global-loading");
+    const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
   const handleCreateNew = () => {
-    router.push("/search");
+    router.push('/search');
   };
 
   const handleItineraryClick = (itinerary) => {
-    console.log("Open itinerary:", itinerary.name);
+    console.log('Open itinerary:', itinerary.name);
   };
 
   if (loading || !user) {
@@ -265,10 +265,10 @@ export default function Home() {
 
             {/* Slide-in Menu */}
             <motion.div
-              initial={{ x: "100%" }}
+              initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
               className="fixed inset-y-0 right-0 z-50 w-[90%] max-w-xs"
             >
               <BurgerMenu
@@ -284,7 +284,7 @@ export default function Home() {
       </AnimatePresence>
       {showEditProfile && (
         <>
-          {console.log("Rendering EditProfileOverlay")}
+          {console.log('Rendering EditProfileOverlay')}
           <EditProfileOverlay
             onClose={() => setShowEditProfile(false)}
             user={user}

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import React, { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { auth } from "@/lib/firebase";
-import { useAuthState } from "react-firebase-hooks/auth";
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import { useAuthState } from 'react-firebase-hooks/auth';
 import {
   ArrowRight,
   Compass,
@@ -13,30 +13,30 @@ import {
   MapPin,
   Heart,
   Plane,
-} from "lucide-react";
-import Image from "next/image";
+} from 'lucide-react';
+import Image from 'next/image';
 
 const slides = [
   {
-    title: "One notification every day",
+    title: 'One notification every day',
     description: "Be ready when it arrives — it's time to Travelog.",
     icon: Bell,
-    color: "bg-blue-500",
-    bgColor: "bg-blue-50",
+    color: 'bg-blue-500',
+    bgColor: 'bg-blue-50',
   },
   {
-    title: "Capture your moment",
-    description: "Take a snap, write a note, or log your memory instantly.",
+    title: 'Capture your moment',
+    description: 'Take a snap, write a note, or log your memory instantly.',
     icon: Camera,
-    color: "bg-purple-500",
-    bgColor: "bg-purple-50",
+    color: 'bg-purple-500',
+    bgColor: 'bg-purple-50',
   },
   {
-    title: "Explore with friends",
-    description: "See what your friends are exploring in real-time.",
+    title: 'Explore with friends',
+    description: 'See what your friends are exploring in real-time.',
     icon: Users,
-    color: "bg-green-500",
-    bgColor: "bg-green-50",
+    color: 'bg-green-500',
+    bgColor: 'bg-green-50',
   },
 ];
 
@@ -49,7 +49,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/sign-in");
+      router.push('/sign-in');
     }
   }, [user, loading, router]);
 
@@ -62,7 +62,7 @@ export default function Home() {
   }, []);
 
   const handleSlideClick = (index) => setCurrentIndex(index);
-  const handleGetStarted = () => router.push("/");
+  const handleGetStarted = () => router.push('/');
 
   if (loading || !user) {
     return (
@@ -94,7 +94,7 @@ export default function Home() {
       </div>
 
       <div
-        className={`transition-all duration-1000 transform ${isVisible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}
+        className={`transition-all duration-1000 transform ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
       >
         {/* Welcome Header */}
         <div className="text-center mb-12">
@@ -131,7 +131,7 @@ export default function Home() {
                 className={`w-16 h-16 ${slides[currentIndex].color} rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg`}
               >
                 {React.createElement(slides[currentIndex].icon, {
-                  className: "w-8 h-8 text-white",
+                  className: 'w-8 h-8 text-white',
                 })}
               </div>
               <h3 className="text-xl font-bold text-gray-800 mb-4 leading-tight">
@@ -149,7 +149,7 @@ export default function Home() {
             <button
               key={index}
               onClick={() => handleSlideClick(index)}
-              className={`transition-all duration-300 rounded-full ${index === currentIndex ? "w-8 h-3 bg-black" : "w-3 h-3 bg-gray-300 hover:bg-gray-400"}`}
+              className={`transition-all duration-300 rounded-full ${index === currentIndex ? 'w-8 h-3 bg-black' : 'w-3 h-3 bg-gray-300 hover:bg-gray-400'}`}
             />
           ))}
         </div>

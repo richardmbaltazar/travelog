@@ -1,27 +1,27 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { auth } from "@/lib/firebase";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
 import {
   useSignInWithEmailAndPassword,
   useAuthState,
   useSignInWithGoogle,
-} from "react-firebase-hooks/auth";
-import Image from "next/image";
-import { getIdToken } from "@/utils/getIdToken";
+} from 'react-firebase-hooks/auth';
+import Image from 'next/image';
+import { getIdToken } from '@/utils/getIdToken';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
-  const [statusMessage, setStatusMessage] = useState("");
-  const [statusType, setStatusType] = useState("");
+  const [statusMessage, setStatusMessage] = useState('');
+  const [statusType, setStatusType] = useState('');
   const [user, loading] = useAuthState(auth);
 
   useEffect(() => {
-    if (!loading && user) router.push("/");
+    if (!loading && user) router.push('/');
   }, [user, loading, router]);
 
   const [signInUserWithEmailAndPassword] = useSignInWithEmailAndPassword(auth);
@@ -30,28 +30,28 @@ export default function LoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoggingIn(true);
-    setStatusMessage("");
-    setStatusType("");
+    setStatusMessage('');
+    setStatusType('');
     try {
       const userCred = await signInUserWithEmailAndPassword(email, password);
       if (userCred) {
-        setStatusMessage("Login successful!");
-        setStatusType("success");
+        setStatusMessage('Login successful!');
+        setStatusType('success');
         await fetch(`/api/user/`, {
-          method: "POST",
+          method: 'POST',
           headers: {
             Authorization: `${await getIdToken()}`,
           },
         });
-        setTimeout(() => router.push("/"), 600);
+        setTimeout(() => router.push('/'), 600);
       } else {
-        setStatusMessage("Invalid email or password.");
-        setStatusType("error");
+        setStatusMessage('Invalid email or password.');
+        setStatusType('error');
       }
     } catch (err) {
       console.error(err);
-      setStatusMessage("Login failed.");
-      setStatusType("error");
+      setStatusMessage('Login failed.');
+      setStatusType('error');
     } finally {
       setLoggingIn(false);
     }
@@ -59,28 +59,28 @@ export default function LoginPage() {
 
   const handleGoogleLogin = async () => {
     setLoggingIn(true);
-    setStatusMessage("");
-    setStatusType("");
+    setStatusMessage('');
+    setStatusType('');
     try {
       const userCred = await signInWithGoogle();
       if (userCred) {
-        setStatusMessage("Login successful!");
-        setStatusType("success");
+        setStatusMessage('Login successful!');
+        setStatusType('success');
         await fetch(`/api/user/`, {
-          method: "POST",
+          method: 'POST',
           headers: {
             Authorization: `${await getIdToken()}`,
           },
         });
-        setTimeout(() => router.push("/"), 600);
+        setTimeout(() => router.push('/'), 600);
       } else {
-        setStatusMessage("Google login failed.");
-        setStatusType("error");
+        setStatusMessage('Google login failed.');
+        setStatusType('error');
       }
     } catch (err) {
       console.error(err);
-      setStatusMessage("Google login failed.");
-      setStatusType("error");
+      setStatusMessage('Google login failed.');
+      setStatusType('error');
     } finally {
       setLoggingIn(false);
     }
@@ -160,15 +160,15 @@ export default function LoginPage() {
               type="submit"
               disabled={loggingIn}
               className={`w-full h-12 rounded-lg bg-blue-500 text-white font-semibold text-[15px] transition-all hover:bg-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${
-                loggingIn ? "animate-pulse opacity-90" : "active:translate-y-px"
+                loggingIn ? 'animate-pulse opacity-90' : 'active:translate-y-px'
               }`}
             >
-              {loggingIn ? "Signing in…" : "Continue"}
+              {loggingIn ? 'Signing in…' : 'Continue'}
             </button>
 
             <button
               type="button"
-              onClick={() => router.push("/forgot-password")}
+              onClick={() => router.push('/forgot-password')}
               className="block w-full text-center text-sm text-gray-500 hover:text-black transition-colors"
             >
               Forgot password?
@@ -202,11 +202,11 @@ export default function LoginPage() {
             {statusMessage && (
               <p
                 className={`text-center text-sm ${
-                  statusType === "success"
-                    ? "text-emerald-600"
-                    : statusType === "error"
-                      ? "text-red-600"
-                      : "text-gray-600"
+                  statusType === 'success'
+                    ? 'text-emerald-600'
+                    : statusType === 'error'
+                      ? 'text-red-600'
+                      : 'text-gray-600'
                 }`}
               >
                 {statusMessage}
@@ -219,7 +219,7 @@ export default function LoginPage() {
                 Don&apos;t have an account?
                 <button
                   type="button"
-                  onClick={() => router.push("/register")}
+                  onClick={() => router.push('/register')}
                   className="ml-1 font-medium text-black hover:text-gray-800 underline-offset-2 hover:underline"
                 >
                   Sign up
