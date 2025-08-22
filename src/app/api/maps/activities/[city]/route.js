@@ -31,9 +31,9 @@ export async function GET(request, { params }) {
 
   const requestPayload = {
     textQuery: `${activity} in ${city}`,
-    priceLevels,
     pageSize: 20,
   };
+  if (priceLevels.length > 0) requestPayload.priceLevels = priceLevels;
 
   try {
     const searchResult = await callSearchText(authHeader, requestPayload);
