@@ -43,7 +43,14 @@ export async function callSearchText(
   }
   const data = await response.json();
   if (data.nextPageToken === undefined) data.nextPageToken = 'None';
-  MapsPageToken.set(uid, data.nextPageToken, 7200000, 2000);
+  // save next page token to map
+  const queryKey = JSON.stringify({
+    uid,
+    textQuery: requestPayload?.textQuery,
+    pageSize: requestPayload?.pageSize,
+    priceLevels: requestPayload?.priceLevels || [],
+  });
+  MapsPageToken.set(queryKey, data.nextPageToken, 7200000, 2000);
   console.log('uid: ', uid, 'token: ', await MapsPageToken.get(uid));
   return data;
 }
@@ -81,11 +88,11 @@ export async function getCachedPlaceDetails(placeId) {
 
   if (!cacheResult) {
     result = await getPlaceDetails(placeId);
-    const place = new GoogleMapsPlace({
-      placeId: placeId,
-      place: result,
-    });
-    await place.save();
+    const place = await GoogleMapsPlace.findOneAndUpdate(
+      { placeId },
+      { $setOnInsert: { placeId, place: result, last_updated: Date.now() } },
+      { new: true, upsert: true }
+    );
     return place;
   } else {
     result = cacheResult.place;
