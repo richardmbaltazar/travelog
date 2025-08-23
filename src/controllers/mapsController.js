@@ -1,3 +1,4 @@
+// controllers/mapsController.js
 import fetch from 'node-fetch';
 import GoogleMapsPlace from '@/models/GoogleMapsPlace';
 import { connectDB } from '@/lib/mongoose';
@@ -14,16 +15,23 @@ export async function callSearchText(
   { nextPage = true } = {}
 ) {
   const uid = await verifyUser(authHeader);
-  const encodedQuery = encodeURIComponent(requestPayload);
-  const url = `https://places.googleapis.com/v1/places:searchText?key=${GOOGLE_MAPS_API_KEY}`;
+
+  const queryKey = JSON.stringify({
+    uid,
+    textQuery: requestPayload?.textQuery,
+    pageSize: requestPayload?.pageSize,
+    priceLevels: requestPayload?.priceLevels || [],
+  });
 
   if (nextPage) {
-    requestPayload.pageToken = await MapsPageToken.get(uid);
+    requestPayload.pageToken = await MapsPageToken.get(queryKey);
     if (requestPayload.pageToken == 'None') {
-      MapsPageToken.set(uid, undefined, 0);
+      MapsPageToken.set(queryKey, undefined, 0);
       return [];
     }
   }
+
+  const url = `https://places.googleapis.com/v1/places:searchText?key=${GOOGLE_MAPS_API_KEY}`;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -41,22 +49,17 @@ export async function callSearchText(
       response.status || 500
     );
   }
+
   const data = await response.json();
   if (data.nextPageToken === undefined) data.nextPageToken = 'None';
-  // save next page token to map
-  const queryKey = JSON.stringify({
-    uid,
-    textQuery: requestPayload?.textQuery,
-    pageSize: requestPayload?.pageSize,
-    priceLevels: requestPayload?.priceLevels || [],
-  });
+
   MapsPageToken.set(queryKey, data.nextPageToken, 7200000, 2000);
-  console.log('uid: ', uid, 'token: ', await MapsPageToken.get(uid));
+  console.log('maps pagination token:', await MapsPageToken.get(queryKey));
+
   return data;
 }
 
 export async function getPlaceDetails(placeId) {
-  const encodedAddress = encodeURIComponent(placeId);
   const url = `https://places.googleapis.com/v1/places/${placeId}`;
 
   const response = await fetch(url, {
@@ -82,7 +85,7 @@ export async function getPlaceDetails(placeId) {
 
 export async function getCachedPlaceDetails(placeId) {
   await connectDB();
-  const cacheResult = await GoogleMapsPlace.findOne({ placeId: placeId });
+  const cacheResult = await GoogleMapsPlace.findOne({ placeId });
 
   let result;
 
@@ -100,6 +103,7 @@ export async function getCachedPlaceDetails(placeId) {
 
   const lastMonth = new Date();
   lastMonth.setMonth(lastMonth.getMonth() - 1);
+
   if (
     cacheResult.last_updated.getTime() < lastMonth.getTime() ||
     cacheResult.last_updated.getTime() < expireTime.getTime()
@@ -107,13 +111,12 @@ export async function getCachedPlaceDetails(placeId) {
     console.log(`Cache miss on ${placeId}`);
     result = await getPlaceDetails(placeId);
     await GoogleMapsPlace.replaceOne(
-      { placeId: placeId },
-      { placeId: placeId, place: result, last_updated: Date.now() }
+      { placeId },
+      { placeId, place: result, last_updated: Date.now() }
     );
   }
-  const updatedCacheResult = await GoogleMapsPlace.findOne({
-    placeId: placeId,
-  });
+
+  const updatedCacheResult = await GoogleMapsPlace.findOne({ placeId });
   return updatedCacheResult;
 }
 
@@ -128,10 +131,11 @@ export async function getMultiplePlaceDetails(places) {
 
 export async function checkPlaceExists(placeId) {
   await connectDB();
-  const cacheResult = await GoogleMapsPlace.findOne({ placeId: placeId });
+  const cacheResult = await GoogleMapsPlace.findOne({ placeId });
   if (cacheResult) {
     return true;
   }
+
   const url = `https://places.googleapis.com/v1/places/${placeId}`;
   const response = await fetch(url, {
     method: 'GET',
@@ -141,5 +145,6 @@ export async function checkPlaceExists(placeId) {
       'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
     },
   });
+
   return response.ok;
 }
