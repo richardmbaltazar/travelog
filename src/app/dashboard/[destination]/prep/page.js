@@ -58,6 +58,12 @@ export default function PrepPage() {
   const [flagImgError, setFlagImgError] = useState(false);
   const toggleCard = (idx) => setExpanded((s) => ({ ...s, [idx]: !s[idx] }));
 
+  // Remove loader if it survived to this page
+  useEffect(() => {
+    const el = document.getElementById('global-loading');
+    if (el) el.remove();
+  }, []);
+
   // helpers
   const isURL = (str = '') => /^https?:\/\/\S+/i.test(str);
   const getDomain = (url = '') => {
