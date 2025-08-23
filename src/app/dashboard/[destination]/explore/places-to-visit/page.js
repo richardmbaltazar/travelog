@@ -1,10 +1,15 @@
+/* ======================================================================= *
+ * FILE: app/(your-segment)/[destination]/places/page.js  (or similar)
+ * PURPOSE: Infinite scroll + hydrate, but NEVER call details with fake IDs
+ * ======================================================================= */
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Filter, MapPin, Star, DollarSign } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
+import { getIdToken } from '@/utils/getIdToken';
 
-/* ---------- helpers: slug + tiny cache ----------- */
+/* ---------- helpers: slug ----------- */
 const safeDecodeSlug = (s = '') => {
   try {
     let prev = String(s);
@@ -19,11 +24,9 @@ const safeDecodeSlug = (s = '') => {
   }
 };
 
+/* ---------- tiny cache for details ---------- */
 const ONE_DAY = 24 * 60 * 60 * 1000;
-const keyActivities = (city, priceLevel) =>
-  `maps:activities:${city.toLowerCase()}:${priceLevel || 'all'}:places`;
 const keyPlace = (placeId) => `maps:place:${placeId}`;
-
 const readCache = (key) => {
   try {
     const raw = localStorage.getItem(key);
@@ -41,20 +44,7 @@ const writeCache = (key, data) => {
   } catch {}
 };
 
-/* ---------- $ ↔ priceLevel mappings ---------- */
-const PRICE_TO_LEVEL = {
-  $: 'inexpensive',
-  $$: 'moderate',
-  $$$: 'expensive',
-  $$$$: 'very expensive',
-};
-const LEVEL_TO_PRICE = {
-  inexpensive: '$',
-  moderate: '$$',
-  expensive: '$$$',
-  'very expensive': '$$$$',
-};
-
+/* ---------- price + misc helpers ---------- */
 const googlePriceToDollar = (v) => {
   if (!v && v !== 0) return '$';
   if (typeof v === 'string') {
@@ -77,29 +67,9 @@ const googlePriceToDollar = (v) => {
 
 const FALLBACK_IMG =
   'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
-
-const buildPhotoUrl = (city, photoName) =>
-  photoName
-    ? `/api/maps/activities/${encodeURIComponent(city)}?name=${encodeURIComponent(
-        photoName
-      )}&maxHeightPx=800`
-    : FALLBACK_IMG;
-
+const buildPhotoUrl = (photoName) =>
+  photoName ? `/api/maps/img/${encodeURIComponent(photoName)}` : FALLBACK_IMG;
 const metersToMiles = (m) => (typeof m === 'number' ? m / 1609.344 : null);
-const haversineMiles = (a, b) => {
-  if (!a || !b) return null;
-  const toRad = (x) => (x * Math.PI) / 180;
-  const R = 6371000;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const lat1 = toRad(a.lat);
-  const lat2 = toRad(b.lat);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
-  return metersToMiles(2 * R * Math.asin(Math.sqrt(h)));
-};
-
 const bucketStars = (r) =>
   typeof r !== 'number'
     ? null
@@ -113,7 +83,7 @@ const bucketStars = (r) =>
             ? 2
             : 1;
 
-/* ---------- types to EXCLUDE from Places (food + hotels) ---------- */
+/* ---------- exclude types ---------- */
 const EXCLUDE_TYPES = new Set([
   'restaurant',
   'food',
@@ -130,14 +100,38 @@ const hasExcludedType = (types) =>
   Array.isArray(types) &&
   types.some((t) => EXCLUDE_TYPES.has(String(t).toLowerCase()));
 
-/* ---------- activity text for this page ---------- */
+/* ---------- utilities to unwrap + keying ---------- */
+// Your backend sometimes returns DB docs like { place: {...} }.
+// asPlace unwraps that to the actual Google place object.
+const asPlace = (x) => (x && x.place ? x.place : x);
+
+// A *React/UI key* that can fall back to a synthetic key.
+// DO NOT use this for the details endpoint!
+const deriveKey = (pLike) => {
+  const p = asPlace(pLike);
+  return (
+    p?.id ||
+    p?.placeId ||
+    `${p?.displayName?.text || p?.title || p?.name || ''}|${
+      p?.formattedAddress || p?.shortFormattedAddress || p?.vicinity || ''
+    }`
+  );
+};
+
+// Real Google place IDs are URL-safe (letters, digits, _ and -) and do not contain '|'
+const looksLikePlaceId = (v) =>
+  typeof v === 'string' &&
+  v.length >= 10 &&
+  v.indexOf('|') === -1 &&
+  /^[A-Za-z0-9_-]+$/.test(v);
+
+/* ---------- component ---------- */
 const ACTIVITY_QUERY = 'things to do';
 
 export default function PlacesFilterApp() {
   const router = useRouter();
   const { destination } = useParams();
 
-  // Canonical city + slug
   const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = useMemo(() => safeDecodeSlug(raw), [raw]);
   const citySlug = useMemo(
@@ -145,14 +139,13 @@ export default function PlacesFilterApp() {
     [cityDecoded]
   );
 
-  // Filters (multi-select)
+  // client filters (local only; backend uses uid+city+activity for paging)
   const [filters, setFilters] = useState({
     price: [],
     distance: [],
     rating: [],
   });
   const [searchTerm, setSearchTerm] = useState('');
-
   const handleFilterChange = (category, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -164,119 +157,208 @@ export default function PlacesFilterApp() {
   const clearAllFilters = () =>
     setFilters({ price: [], distance: [], rating: [] });
 
-  // Networking state
+  // networking state
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [err, setErr] = useState('');
 
-  // Remove loader if it survived to this page
+  // infinite scroll machinery
+  const scrollRef = useRef(null);
+  const sentinelRef = useRef(null);
+  const idsRef = useRef(new Set());
+  const canLoadMoreRef = useRef(true);
+  const fetchingRef = useRef(false);
+  const emptyPagesRef = useRef(0);
+  const queryKey = useMemo(
+    () => `${cityDecoded}::${ACTIVITY_QUERY}`,
+    [cityDecoded]
+  );
+
   useEffect(() => {
     const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
-  // ---------- Fetch once ----------
+  // map raw → card item
+  const toItem = (pLike, existing) => {
+    const p = asPlace(pLike);
+    const realPlaceId = p?.id || p?.placeId || existing?.placeId || null;
+    const photoRef = p?.photos?.[0]?.name || null;
+    const initialImage = photoRef ? buildPhotoUrl(photoRef) : FALLBACK_IMG;
+
+    return {
+      // React/dedupe key
+      id: deriveKey(p),
+
+      // Real Google place id used for details endpoint
+      placeId: realPlaceId,
+
+      name: p?.displayName?.text || p?.title || p?.name || 'Unknown',
+      address:
+        p?.formattedAddress || p?.shortFormattedAddress || p?.vicinity || '',
+      image: existing?.image || initialImage,
+      rating:
+        typeof p?.rating === 'number' ? p.rating : (existing?.rating ?? null),
+      priceTag: existing?.priceTag ?? '$',
+      distanceMiles:
+        typeof p?.distanceMeters === 'number'
+          ? metersToMiles(p.distanceMeters)
+          : (existing?.distanceMiles ?? null),
+      lat:
+        p?.location?.latLng?.latitude ??
+        p?.location?.latitude ??
+        existing?.lat ??
+        null,
+      lng:
+        p?.location?.latLng?.longitude ??
+        p?.location?.longitude ??
+        existing?.lng ??
+        null,
+      types: Array.isArray(p?.types) ? p.types : existing?.types || [],
+      _noDetails: existing?._noDetails || false,
+      _detailsError: existing?._detailsError || false,
+      _noPhoto: existing?._noPhoto || false,
+    };
+  };
+
+  // backend fetch — same route each time; backend advances nextPageToken if query unchanged
+  async function fetchPage() {
+    const res = await fetch(
+      `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
+      {
+        cache: 'no-store',
+        headers: {
+          activityType: ACTIVITY_QUERY,
+          authorization: `Bearer ${await getIdToken()}`,
+        },
+      }
+    );
+    if (!res.ok) {
+      let detail = '';
+      try {
+        const j = await res.json();
+        detail = j?.message || j?.error || '';
+      } catch {}
+      throw new Error(
+        `Activities request failed (${res.status})${detail ? `: ${detail}` : ''}`
+      );
+    }
+    const data = await res.json();
+    return Array.isArray(data?.places) ? data.places : [];
+  }
+
+  // load more (initial & subsequent)
+  const loadMore = async (isInitial = false) => {
+    if (fetchingRef.current) return;
+    if (!isInitial && !canLoadMoreRef.current) return;
+
+    fetchingRef.current = true;
+    setErr('');
+    if (isInitial) setInitialLoading(true);
+    else setLoadingMore(true);
+
+    try {
+      const rawPlaces = await fetchPage();
+
+      if (rawPlaces.length === 0) {
+        canLoadMoreRef.current = false;
+      }
+
+      let added = 0;
+      const byId = new Map(items.map((it) => [it.id, it]));
+
+      for (const raw of rawPlaces) {
+        const p = asPlace(raw);
+        if (!p) continue;
+        if (hasExcludedType(p.types)) continue;
+
+        const key = deriveKey(p);
+        const existing = byId.get(key);
+        const candidate = toItem(p, existing);
+
+        if (!idsRef.current.has(key)) {
+          idsRef.current.add(key);
+          byId.set(key, candidate);
+          added++;
+        }
+      }
+
+      setItems([...byId.values()]);
+
+      // If page returned items but none were added (dupes/excluded), try a couple more pages
+      if (rawPlaces.length > 0 && added === 0) {
+        emptyPagesRef.current += 1;
+        if (emptyPagesRef.current < 3) {
+          setTimeout(() => {
+            if (canLoadMoreRef.current && !fetchingRef.current) loadMore(false);
+          }, 0);
+        } else {
+          canLoadMoreRef.current = false;
+        }
+      } else if (added > 0) {
+        emptyPagesRef.current = 0;
+      }
+    } catch (e) {
+      setErr(e?.message || 'Failed to load places');
+    } finally {
+      fetchingRef.current = false;
+      setInitialLoading(false);
+      setLoadingMore(false);
+    }
+  };
+
+  // reset when query (uid+city+activity) changes
   useEffect(() => {
     if (!cityDecoded) return;
-    let abort = false;
+    idsRef.current = new Set();
+    canLoadMoreRef.current = true;
+    emptyPagesRef.current = 0;
+    setItems([]);
+    setErr('');
+    loadMore(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryKey]);
 
-    async function fetchOnce() {
-      const key = keyActivities(cityDecoded, 'all');
-      const cached = readCache(key);
-      if (cached) return { places: cached.places || cached };
+  // IntersectionObserver for infinite scroll
+  useEffect(() => {
+    const root = scrollRef.current;
+    const target = sentinelRef.current;
+    if (!root || !target) return;
 
-      const res = await fetch(
-        `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
-        {
-          cache: 'no-store',
-          headers: { activityType: ACTIVITY_QUERY },
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry.isIntersecting && !initialLoading && !loadingMore) {
+          loadMore(false);
         }
-      );
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(
-          j?.message || `Activities request failed (${res.status})`
-        );
-      }
-      const data = await res.json();
-      const places = Array.isArray(data?.places) ? data.places : [];
-      writeCache(key, { places });
-      return { places };
-    }
+      },
+      { root, rootMargin: '300px', threshold: 0 }
+    );
 
-    async function load() {
-      setLoading(true);
-      setErr('');
-      try {
-        const { places } = await fetchOnce();
+    obs.observe(target);
+    return () => obs.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialLoading, loadingMore, queryKey]);
 
-        const byId = new Map();
-        for (const p of places) {
-          if (hasExcludedType(p.types)) continue;
+  // onScroll fallback
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
 
-          const id =
-            p.placeId ||
-            p.id ||
-            `${p.displayName?.text || p.name || ''}|${p.formattedAddress || p.vicinity || ''}`;
-
-          const existing = byId.get(id);
-          const photoRef = p?.photos?.[0]?.name || null;
-          const initialImage = photoRef
-            ? buildPhotoUrl(cityDecoded, photoRef)
-            : FALLBACK_IMG;
-
-          byId.set(id, {
-            id,
-            placeId: p.placeId || p.id || null,
-            name: p.displayName?.text || p.name || 'Unknown',
-            address: p.formattedAddress || p.vicinity || '',
-            image: existing?.image || initialImage,
-            rating:
-              typeof p.rating === 'number'
-                ? p.rating
-                : (existing?.rating ?? null),
-            priceTag:
-              googlePriceToDollar(p.priceLevel) ?? existing?.priceTag ?? '$',
-            distanceMiles:
-              typeof p.distanceMeters === 'number'
-                ? metersToMiles(p.distanceMeters)
-                : (existing?.distanceMiles ?? null),
-            lat:
-              p.location?.latLng?.latitude ??
-              p.location?.latitude ??
-              existing?.lat ??
-              null,
-            lng:
-              p.location?.latLng?.longitude ??
-              p.location?.longitude ??
-              existing?.lng ??
-              null,
-            types: Array.isArray(p.types) ? p.types : existing?.types || [],
-            _noDetails: existing?._noDetails || false,
-            _detailsError: existing?._detailsError || false,
-            _noPhoto: existing?._noPhoto || false,
-          });
-        }
-
-        if (!abort) {
-          setItems([...byId.values()]);
-          setLoading(false);
-        }
-      } catch (e) {
-        if (!abort) {
-          setErr(e?.message || 'Failed to load places');
-          setLoading(false);
-        }
-      }
-    }
-
-    load();
-    return () => {
-      abort = true;
+    const handler = () => {
+      if (initialLoading || loadingMore || !canLoadMoreRef.current) return;
+      const nearBottom =
+        el.scrollTop + el.clientHeight >= el.scrollHeight - 400;
+      if (nearBottom) loadMore(false);
     };
-  }, [cityDecoded]);
 
-  // ---------- Hydrate images/price/rating ----------
+    el.addEventListener('scroll', handler, { passive: true });
+    return () => el.removeEventListener('scroll', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialLoading, loadingMore, queryKey]);
+
+  /* ---------- hydration (details) ---------- */
   const eqItem = (a, b) =>
     a &&
     b &&
@@ -287,7 +369,9 @@ export default function PlacesFilterApp() {
     a.rating === b.rating &&
     a.lat === b.lat &&
     a.lng === b.lng &&
-    a.distanceMiles === b.distanceMiles;
+    a.distanceMiles === b.distanceMiles &&
+    a.name === b.name &&
+    a.address === b.address;
 
   const hydratingRef = useRef(false);
 
@@ -302,7 +386,9 @@ export default function PlacesFilterApp() {
         typeof it.rating !== 'number' ||
         !it.lat ||
         !it.lng ||
-        !Array.isArray(it.types);
+        !Array.isArray(it.types) ||
+        !it.address ||
+        !it.name;
       return imageMissing || metaMissing;
     });
 
@@ -317,22 +403,35 @@ export default function PlacesFilterApp() {
     async function hydrateBatch(batch) {
       return Promise.all(
         batch.map(async (it) => {
-          const detailsId = it.placeId || it.id || null;
+          // ✨ ONLY call details if we truly have a Google Place ID
+          const detailsId = it.placeId;
+          if (!looksLikePlaceId(detailsId)) {
+            return { ...it, _noDetails: true };
+          }
+
           const needImage = !it.image || it.image === FALLBACK_IMG;
 
           const readFromPlace = (place) => {
             const photoRef = place?.photos?.[0]?.name || null;
             const photoUrl =
-              needImage && photoRef
-                ? buildPhotoUrl(cityDecoded, photoRef)
-                : it.image;
+              needImage && photoRef ? buildPhotoUrl(photoRef) : it.image;
             const types = Array.isArray(place?.types)
               ? place.types
               : it.types || [];
-            const excluded = hasExcludedType(types);
 
             return {
               ...it,
+              name:
+                place?.displayName?.text ||
+                place?.title ||
+                it.name ||
+                'Unknown',
+              address:
+                place?.formattedAddress ||
+                place?.shortFormattedAddress ||
+                place?.vicinity ||
+                it.address ||
+                '',
               image: photoRef ? photoUrl : it.image || FALLBACK_IMG,
               _noPhoto: photoRef ? false : it._noPhoto || true,
               rating:
@@ -352,11 +451,8 @@ export default function PlacesFilterApp() {
                 it.lng ??
                 null,
               types,
-              _excluded: excluded || it._excluded || false,
             };
           };
-
-          if (!detailsId) return { ...it, _noDetails: true };
 
           const ck = keyPlace(detailsId);
           const cached = readCache(ck);
@@ -365,9 +461,7 @@ export default function PlacesFilterApp() {
           try {
             const res = await fetch(
               `/api/maps/place/${encodeURIComponent(detailsId)}`,
-              {
-                cache: 'no-store',
-              }
+              { cache: 'no-store' }
             );
             if (!res.ok)
               throw new Error(`Place details failed (${res.status})`);
@@ -399,32 +493,9 @@ export default function PlacesFilterApp() {
       }
 
       // prune excluded after details
-      updated = updated.filter(
-        (u) => !u._excluded && !hasExcludedType(u.types)
-      );
+      updated = updated.filter((u) => !hasExcludedType(u.types));
 
-      // compute distances once if missing
-      const coords = updated.filter((u) => u.lat && u.lng);
-      if (coords.length) {
-        const avg = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
-        const center = {
-          lat: avg(coords.map((c) => c.lat)),
-          lng: avg(coords.map((c) => c.lng)),
-        };
-        updated = updated.map((u) =>
-          typeof u.distanceMiles === 'number' || !u.lat || !u.lng
-            ? u
-            : {
-                ...u,
-                distanceMiles: haversineMiles(center, {
-                  lat: u.lat,
-                  lng: u.lng,
-                }),
-              }
-        );
-      }
-
-      if (!abort) setItems(updated);
+      setItems(updated);
       hydratingRef.current = false;
     })();
 
@@ -433,7 +504,7 @@ export default function PlacesFilterApp() {
     };
   }, [items, cityDecoded]);
 
-  /* ---------- Client filtering (search + price/rating/distance) ---------- */
+  /* ---------- client filtering ---------- */
   const maxDistanceSelectedMiles = useMemo(() => {
     if (!filters.distance.length) return null;
     const nums = filters.distance
@@ -455,7 +526,7 @@ export default function PlacesFilterApp() {
     return items.filter((item) => {
       if (hasExcludedType(item.types)) return false;
 
-      const matchesSearch = item.name
+      const matchesSearch = (item.name || '')
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
 
@@ -585,7 +656,7 @@ export default function PlacesFilterApp() {
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <div className="flex items-center space-x-1">
-                      {[...Array(rating)].map((_, i) => (
+                      {Array.from({ length: rating }).map((_, i) => (
                         <Star
                           key={i}
                           className="w-3 h-3 fill-yellow-400 text-yellow-400"
@@ -614,65 +685,78 @@ export default function PlacesFilterApp() {
             </h1>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6">
-            {loading ? (
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-6">
+            {initialLoading ? (
               <div className="text-center text-gray-500">Loading…</div>
             ) : err ? (
               <div className="text-center text-red-600">Error: {err}</div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200"
-                  >
-                    <div className="aspect-[4/3] bg-gray-200 overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        loading="lazy"
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <div className="flex items-start justify-between mb-2">
-                        <h3 className="font-semibold text-gray-900 flex-1">
-                          {item.name}
-                        </h3>
-                        {item.priceTag && (
-                          <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full ml-2">
-                            {item.priceTag}
-                          </span>
-                        )}
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200"
+                    >
+                      <div className="aspect-[4/3] bg-gray-200 overflow-hidden">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                        />
                       </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center space-x-1">
-                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                          <span className="text-gray-700 font-medium">
-                            {typeof item.rating === 'number'
-                              ? item.rating.toFixed(1)
-                              : '—'}
-                          </span>
+                      <div className="p-4">
+                        <div className="flex items-start justify-between mb-2">
+                          <h3 className="font-semibold text-gray-900 flex-1">
+                            {item.name}
+                          </h3>
+                          {item.priceTag && (
+                            <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full ml-2">
+                              {item.priceTag}
+                            </span>
+                          )}
                         </div>
-                        <div className="flex items-center text-gray-600">
-                          <MapPin className="w-3 h-3 mr-1" />
-                          <span
-                            className="text-xs truncate max-w-[180px]"
-                            title={item.address}
-                          >
-                            {item.address || '—'}
-                          </span>
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center space-x-1">
+                            <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                            <span className="text-gray-700 font-medium">
+                              {typeof item.rating === 'number'
+                                ? item.rating.toFixed(1)
+                                : '—'}
+                            </span>
+                          </div>
+                          <div className="flex items-center text-gray-600">
+                            <MapPin className="w-3 h-3 mr-1" />
+                            <span
+                              className="text-xs truncate max-w-[180px]"
+                              title={item.address}
+                            >
+                              {item.address || '—'}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-                {!filteredItems.length && (
-                  <div className="col-span-full text-center text-gray-500">
-                    No places matched your filters.
-                  </div>
-                )}
-              </div>
+                  ))}
+
+                  {!filteredItems.length && (
+                    <div className="col-span-full text-center text-gray-500">
+                      No places matched your filters.
+                    </div>
+                  )}
+                </div>
+
+                {/* Sentinel + status */}
+                <div ref={sentinelRef} className="h-10" />
+                <div className="mt-4 text-center text-sm text-gray-500">
+                  {loadingMore
+                    ? 'Loading more…'
+                    : canLoadMoreRef.current
+                      ? 'Scroll to load more'
+                      : 'No more results'}
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -680,3 +764,7 @@ export default function PlacesFilterApp() {
     </div>
   );
 }
+
+/* ======================================================================= *
+ * END page.js
+ * ======================================================================= */
