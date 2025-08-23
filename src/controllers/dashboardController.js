@@ -16,7 +16,6 @@ async function getCityInfo(city) {
     phrases.push(curr);
   }
   data.languagePhrases = phrases;
-  console.log(phrases);
   return data;
 }
 
