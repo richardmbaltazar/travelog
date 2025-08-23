@@ -28,14 +28,21 @@ export async function GET(request) {
 export async function POST(request) {
   const authHeader = request.headers.get('Authorization') || '';
   try {
-    const { title, destination, startDate, endDate, travelerIds } =
-      await request.json();
+    const {
+      title,
+      destination,
+      startDate,
+      endDate,
+      planner = [],
+      travelerIds = [],
+    } = await request.json();
     const data = await postTrips(
       authHeader,
       title,
       destination,
       startDate,
       endDate,
+      planner,
       travelerIds
     );
     return new Response(JSON.stringify({ trip: data }), {
@@ -56,8 +63,15 @@ export async function POST(request) {
 export async function PATCH(request) {
   const authHeader = request.headers.get('Authorization') || '';
   try {
-    const { tripId, title, destination, startDate, endDate, travelerIds } =
-      await request.json();
+    const {
+      tripId,
+      title,
+      destination,
+      startDate,
+      endDate,
+      planner,
+      travelerIds,
+    } = await request.json();
     const data = await patchTrip(
       authHeader,
       tripId,
@@ -65,6 +79,7 @@ export async function PATCH(request) {
       destination,
       startDate,
       endDate,
+      planner,
       travelerIds
     );
     return new Response(JSON.stringify({ trip: data }), {

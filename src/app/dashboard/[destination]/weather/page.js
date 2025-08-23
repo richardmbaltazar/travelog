@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   Cloud,
   CloudRain,
-  Sun,
   CloudSnow,
+  CloudFog,
+  Sun,
   Wind,
   Droplets,
   Eye,
@@ -15,14 +16,18 @@ import {
   Calendar,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
+import {
+  getCurrentWeatherWithCache,
+  getForecastWeatherWithCache,
+} from '@/lib/cityDataCache';
 
-const WeatherApp = ({ onClose }) => {
+const WeatherApp = () => {
   const [currentWeather, setCurrentWeather] = useState(null);
   const [forecast, setForecast] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const router = useRouter();
-  const { destination } = useParams(); //use `destination` from URL params
+  const { destination } = useParams();
 
   // Remove loader if it survived to this page
   useEffect(() => {
@@ -30,77 +35,94 @@ const WeatherApp = ({ onClose }) => {
     if (el) el.remove();
   }, []);
 
-  //decode the destination name for display purposes
-  const decodedDestination = decodeURIComponent(destination);
+  // decode the destination name for display purposes
+  const decodedDestination = useMemo(
+    () =>
+      decodeURIComponent(
+        Array.isArray(destination) ? destination[0] : destination || ''
+      ),
+    [destination]
+  );
 
   useEffect(() => {
     const fetchWeather = async () => {
-      if (!destination) return; //if no destination is provided, do nothing
+      const dest = Array.isArray(destination) ? destination[0] : destination;
+      if (!dest) return;
 
       setLoading(true);
+      setError('');
 
       try {
-        //fetch current weather data using `destination`
-        const weatherRes = await fetch(`/api/weather/${destination}/current`);
-        const weatherData = await weatherRes.json();
+        // current weather (accept body even if HTTP 500)
+        const weatherData = await getCurrentWeatherWithCache(dest);
 
-        if (!weatherRes.ok) {
-          throw new Error(
-            weatherData.message || 'Failed to fetch weather data'
-          );
-        }
+        // normalize a couple fields (without changing your render structure)
+        const normalizedCurrent = {
+          ...weatherData.current,
+          visibility_miles: weatherData.current?.vis_miles ?? null,
+          // lower-cased condition for icon matching
+          conditionText: String(
+            weatherData.current?.condition?.text || ''
+          ).toLowerCase(),
+        };
 
-        setCurrentWeather(weatherData.current);
+        setCurrentWeather(normalizedCurrent);
 
-        //fetch forecast data using `destination`
-        const forecastRes = await fetch(
-          `/api/weather/${destination}/forecast/7`
-        );
-        const forecastData = await forecastRes.json();
+        // forecast (accept body even if HTTP 500)
+        const forecastData = await getForecastWeatherWithCache(dest, 7);
+        const days = Array.isArray(forecastData?.forecast?.forecastday)
+          ? forecastData.forecast.forecastday.slice(0, 7)
+          : [];
+        setForecast(days);
 
-        if (!forecastRes.ok) {
-          throw new Error(
-            forecastData.message || 'Failed to fetch forecast data'
-          );
-        }
-
-        setForecast(forecastData.forecast.forecastday.slice(0, 7));
         setLoading(false);
       } catch (err) {
-        setError(err.message);
+        setError(err?.message || 'Failed to fetch weather');
         setLoading(false);
       }
     };
 
     fetchWeather();
-  }, [destination]); //trigger fetch when `destination` changes
+  }, [destination]);
 
-  if (loading) {
-    return <p>Loading...</p>;
-  }
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p className="text-red-500">{error}</p>;
 
-  if (error) {
-    return <p>{error}</p>;
-  }
+  /**
+   * Return the right icon based on either:
+   *  - a descriptive text (e.g., "Fog", "Light rain", "Partly Cloudy")
+   *  - OR the controller’s icon hint string ('sunny'|'partly-cloudy'|'cloudy'|'rain'|'snow')
+   */
+  const getWeatherIcon = (textOrHint = '', size = 'w-6 h-6') => {
+    const s = String(textOrHint).toLowerCase().trim();
+    const cls = size;
 
-  const getWeatherIcon = (condition, size = 'w-6 h-6') => {
-    const iconClass = `${size}`;
-    const iconColor = 'text-blue-600';
+    // 1) Respect the controller's canonical hints first
+    if (s === 'snow') return <CloudSnow className={`${cls} text-blue-300`} />;
+    if (s === 'rain') return <CloudRain className={`${cls} text-blue-600`} />;
+    if (s === 'cloudy' || s === 'partly-cloudy')
+      return <Cloud className={`${cls} text-gray-500`} />;
+    if (s === 'sunny') return <Sun className={`${cls} text-amber-500`} />;
 
-    switch (condition) {
-      case 'sunny':
-        return <Sun className={`${iconClass} text-amber-500`} />;
-      case 'partly-cloudy':
-        return <Cloud className={`${iconClass} ${iconColor}`} />;
-      case 'cloudy':
-        return <Cloud className={`${iconClass} text-gray-500`} />;
-      case 'rain':
-        return <CloudRain className={`${iconClass} ${iconColor}`} />;
-      case 'snow':
-        return <CloudSnow className={`${iconClass} text-blue-300`} />;
-      default:
-        return <Sun className={`${iconClass} text-amber-500`} />;
+    // 2) Fall back to keyword detection from descriptive texts
+    if (/(snow|blizzard|flurries|sleet)/i.test(s)) {
+      return <CloudSnow className={`${cls} text-blue-300`} />;
     }
+    if (/(rain|drizzle|shower|thunder|storm)/i.test(s)) {
+      return <CloudRain className={`${cls} text-blue-600`} />;
+    }
+    if (/(fog|mist|haze|smoke)/i.test(s)) {
+      return <CloudFog className={`${cls} text-gray-400`} />;
+    }
+    if (/(overcast|cloud)/i.test(s)) {
+      return <Cloud className={`${cls} text-gray-500`} />;
+    }
+    if (/(sunny|clear)/i.test(s)) {
+      return <Sun className={`${cls} text-amber-500`} />;
+    }
+
+    // 3) Unknown → neutral cloud (safer than "sunny")
+    return <Cloud className={`${cls} text-gray-500`} />;
   };
 
   const formatDate = (dateString) => {
@@ -122,7 +144,9 @@ const WeatherApp = ({ onClose }) => {
       <div className="relative w-full max-w-[500px] md:max-w-[600px] lg:max-w-[700px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] overflow-y-auto">
         {/* Close Button */}
         <button
-          onClick={() => router.push(`/dashboard/${destination}`)} // Ensure dynamic routing with `destination`
+          onClick={() =>
+            router.push(`/dashboard/${encodeURIComponent(decodedDestination)}`)
+          }
           className="absolute top-1 right-2 z-10 p-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition-all duration-200"
         >
           <X className="w-4 h-4 text-gray-600" />
@@ -136,8 +160,7 @@ const WeatherApp = ({ onClose }) => {
                 <MapPin className="w-4 h-4 text-gray-500" />
                 <h2 className="text-lg font-semibold text-gray-900">
                   {decodedDestination}
-                </h2>{' '}
-                {/* Use decoded name */}
+                </h2>
               </div>
               <div className="flex items-center space-x-2 text-sm text-gray-600">
                 <Calendar className="w-4 h-4" />
@@ -151,7 +174,7 @@ const WeatherApp = ({ onClose }) => {
               </div>
             </div>
             <div className="flex flex-col items-center">
-              {getWeatherIcon(currentWeather?.condition?.icon, 'w-12 h-12')}
+              {getWeatherIcon(currentWeather?.conditionText, 'w-12 h-12')}
             </div>
           </div>
 
@@ -205,7 +228,7 @@ const WeatherApp = ({ onClose }) => {
                 </span>
               </div>
               <p className="text-sm font-semibold text-gray-900 mt-1">
-                {currentWeather?.visibility_miles} mi
+                {currentWeather?.visibility_miles ?? '-'} mi
               </p>
             </div>
 
@@ -217,7 +240,7 @@ const WeatherApp = ({ onClose }) => {
                 </span>
               </div>
               <p className="text-sm font-semibold text-gray-900 mt-1">
-                {currentWeather?.uv || 0}
+                {currentWeather?.uv ?? 0}
               </p>
             </div>
           </div>
@@ -235,18 +258,22 @@ const WeatherApp = ({ onClose }) => {
                 className="flex items-center justify-between py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all duration-200"
               >
                 <div className="flex items-center space-x-4 flex-1">
-                  {getWeatherIcon(day.day.condition.icon, 'w-6 h-6')}
+                  {getWeatherIcon(
+                    day?.day?.condition?.icon || day?.day?.condition?.text,
+                    'w-6 h-6'
+                  )}
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-gray-900 min-w-[70px]">
                         {formatDate(day.date)}
                       </span>
                       <span className="text-xs text-gray-600">
-                        {day.day.condition.text}
+                        {day?.day?.condition?.text}
                       </span>
                     </div>
-                    {day.day.chance_of_rain > 30 && (
+                    {Number(day?.day?.chance_of_rain || 0) > 30 && (
                       <div className="flex items-center mt-1">
+                        <Droplets className="w-3 h-3" />
                         <Droplets className="w-3 h-3" />
                         <span className="text-xs text-blue-600 font-medium">
                           {day.day.chance_of_rain}%
@@ -257,10 +284,10 @@ const WeatherApp = ({ onClose }) => {
                 </div>
                 <div className="flex items-center space-x-2 ml-4">
                   <span className="text-sm font-semibold text-gray-900">
-                    {Math.round(day.day.maxtemp_f)}°
+                    {Math.round(day?.day?.maxtemp_f || 0)}°
                   </span>
                   <span className="text-sm text-gray-500">
-                    {Math.round(day.day.mintemp_f)}°
+                    {Math.round(day?.day?.mintemp_f || 0)}°
                   </span>
                 </div>
               </div>

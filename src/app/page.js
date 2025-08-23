@@ -22,57 +22,28 @@ import {
 import BurgerMenu from '@/components/layout/burgerMenu';
 import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getIdToken } from '@/utils/getIdToken';
 
-const mockItineraries = [
-  {
-    name: 'Japan Trip',
-    icon: <Building className="w-8 h-8" />,
-    color: 'from-[#E67E50] to-[#D86A47]',
-    duration: '10 days',
-    travelers: 2,
-    date: 'March 2024',
-  },
-  {
-    name: 'Italy 2024',
-    icon: <Coffee className="w-8 h-8" />,
-    color: 'from-[#BC8CF2] to-[#A073E8]',
-    duration: '14 days',
-    travelers: 4,
-    date: 'June 2024',
-  },
-  {
-    name: 'Summer in NYC',
-    icon: <Building className="w-8 h-8" />,
-    color: 'from-[#6EC5F8] to-[#3CA1DA]',
-    duration: '5 days',
-    travelers: 2,
-    date: 'July 2024',
-  },
-  {
-    name: 'Paris Adventure',
-    icon: <Camera className="w-8 h-8" />,
-    color: 'from-[#C6F755] to-[#A8D946]',
-    duration: '7 days',
-    travelers: 3,
-    date: 'September 2024',
-  },
-  {
-    name: 'Hiking in Yosemite',
-    icon: <Mountain className="w-8 h-8" />,
-    color: 'from-[#A2DBFA] to-[#6EC5F8]',
-    duration: '4 days',
-    travelers: 2,
-    date: 'October 2024',
-  },
-  {
-    name: 'Beach Days',
-    icon: <Waves className="w-8 h-8" />,
-    color: 'from-[#E67E50] to-[#BC8CF2]',
-    duration: '6 days',
-    travelers: 5,
-    date: 'August 2024',
-  },
+// Cycle through these to keep the same visual style as the original mock cards
+const CARD_COLORS = [
+  'from-[#E67E50] to-[#D86A47]',
+  'from-[#BC8CF2] to-[#A073E8]',
+  'from-[#6EC5F8] to-[#3CA1DA]',
+  'from-[#C6F755] to-[#A8D946]',
+  'from-[#A2DBFA] to-[#6EC5F8]',
+  'from-[#E67E50] to-[#BC8CF2]',
 ];
+
+const ICON_COMPONENTS = [Building, Coffee, Building, Camera, Mountain, Waves];
+
+function destKeyForStats(val) {
+  if (!val) return null;
+  if (typeof val === 'string') return val.trim();
+  if (val.name) return String(val.name).trim();
+  if (val._id) return String(val._id).trim();
+  if (val.country) return String(val.country).trim();
+  return null;
+}
 
 export default function Home() {
   const [user, loading] = useAuthState(auth);
@@ -81,14 +52,33 @@ export default function Home() {
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  // real itineraries from API (mapped to original card shape)
+  const [itineraries, setItineraries] = useState([]);
+
+  // dynamic stats for the header cards
+  const [stats, setStats] = useState({ total: 0, countries: 0, thisYear: 0 });
+
   useEffect(() => {
     if (!loading && !user) {
       router.push('/sign-in');
     }
   }, [user, loading, router]);
   // To get the Firebase token, uncomment these lines:
-  // const idToken = auth.currentUser.getIdToken(/* forceRefresh */ true);
-  // console.log('TOKEN: ', idToken);
+  //const idToken = auth.currentUser.getIdToken(/* forceRefresh */ true);
+  //console.log('TOKEN: ', idToken);
+
+  //firebase token the loooonnnggg way (but better for testing)
+  useEffect(() => {
+    if (loading || !user) return;
+    auth.currentUser
+      ?.getIdToken?.(true)
+      .then((idToken) => {
+        console.log('TOKEN:', idToken);
+        localStorage.setItem('idToken', idToken);
+        localStorage.setItem('authToken', idToken);
+      })
+      .catch((e) => console.warn('getIdToken failed:', e));
+  }, [loading, user]);
 
   // Remove loader if it survived to this page (for Global Loader) when user clicks the back button
   useEffect(() => {
@@ -96,11 +86,136 @@ export default function Home() {
     if (el) el.remove();
   }, []);
 
-  // Remove loader if it survived to this page (for Global Loader) when user clicks the back button
+  // Use API trips and convert them to the original card fields
   useEffect(() => {
-    const el = document.getElementById('global-loading');
-    if (el) el.remove();
-  }, []);
+    let cancelled = false;
+    const run = async () => {
+      if (loading || !user) return;
+      try {
+        const token = await getIdToken();
+        const res = await fetch('/api/trips', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/json',
+          },
+        });
+        if (!res.ok) {
+          // Keep original UI; just log errors
+          console.error('Failed to load trips', res.status);
+          if (!cancelled) {
+            setItineraries([]);
+            setStats({ total: 0, countries: 0, thisYear: 0 });
+          }
+          return;
+        }
+        const { trips } = await res.json();
+
+        // --- compute accurate stats from raw trips --- //
+        const total = (trips || []).length;
+
+        const countries = new Set(
+          (trips || [])
+            .map((t) => destKeyForStats(t.destination))
+            .filter(Boolean)
+        ).size;
+
+        const year = new Date().getFullYear();
+        const thisYear = (trips || []).filter((t) => {
+          const s = t?.startDate ? new Date(t.startDate) : null;
+          const e = t?.endDate ? new Date(t.endDate) : null;
+          return (
+            (s && s.getFullYear() === year) || (e && e.getFullYear() === year)
+          );
+        }).length;
+
+        if (!cancelled) setStats({ total, countries, thisYear });
+        // --- end stats --- //
+        // Make sure creator (trip.userId) is included in travelerIds
+        try {
+          const toFix = (trips || []).filter((t) => {
+            const owner = t?.userId ? String(t.userId) : null;
+            const arr = Array.isArray(t?.travelerIds)
+              ? t.travelerIds.map(String)
+              : [];
+            return owner && !arr.includes(owner);
+          });
+
+          if (toFix.length) {
+            await Promise.all(
+              toFix.map((t) => {
+                const owner = String(t.userId);
+                const arr = Array.isArray(t.travelerIds)
+                  ? t.travelerIds.map(String)
+                  : [];
+                const next = Array.from(new Set([owner, ...arr]));
+                return fetch('/api/trips', {
+                  method: 'PATCH',
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({ tripId: t._id, travelerIds: next }),
+                }).catch((e) =>
+                  console.warn('backfill travelerIds failed:', e)
+                );
+              })
+            );
+          }
+        } catch (e) {
+          console.warn('travelerIds backfill error:', e);
+        }
+        // End backfill
+
+        // Map backend trips to the original mock card structure
+        const mapped = (trips || []).map((t, idx) => {
+          const Icon = ICON_COMPONENTS[idx % ICON_COMPONENTS.length];
+          const start = t?.startDate ? new Date(t.startDate) : null;
+          const end = t?.endDate ? new Date(t.endDate) : null;
+          const days =
+            start && end
+              ? Math.max(1, Math.round((end - start) / 86400000) + 1)
+              : null;
+
+          // Show correct traveler count immediately (owner + existing travelerIds)
+          const ownerId = t?.userId ? String(t.userId) : null;
+          const rawIds = Array.isArray(t?.travelerIds)
+            ? t.travelerIds.map(String)
+            : [];
+          const merged = ownerId
+            ? Array.from(new Set([ownerId, ...rawIds]))
+            : rawIds;
+          const travelerCount = Math.max(1, merged.length); // guard to at least 1
+
+          return {
+            name: t?.title || 'Untitled Trip',
+            icon: <Icon className="w-8 h-8" />,
+            color: CARD_COLORS[idx % CARD_COLORS.length],
+            duration: days ? `${days} day${days > 1 ? 's' : ''}` : '—',
+            // Travelers = number of unique IDs including creator
+            travelers: travelerCount,
+            date: start
+              ? start.toLocaleString(undefined, {
+                  month: 'long',
+                  year: 'numeric',
+                })
+              : '',
+          };
+        });
+
+        if (!cancelled) setItineraries(mapped);
+      } catch (e) {
+        console.error('Trips load error:', e);
+        if (!cancelled) {
+          setItineraries([]);
+          setStats({ total: 0, countries: 0, thisYear: 0 });
+        }
+      }
+    };
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, user]);
 
   const handleCreateNew = () => {
     router.push('/search');
@@ -149,7 +264,7 @@ export default function Home() {
             </span>
           </div>
           <p className="text-2xl font-bold text-gray-900 mx-0.25">
-            {mockItineraries.length}
+            {stats.total}
           </p>
         </div>
 
@@ -161,7 +276,9 @@ export default function Home() {
               Countries
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900 mx-0.5">5</p>
+          <p className="text-2xl font-bold text-gray-900 mx-0.5">
+            {stats.countries}
+          </p>
         </div>
 
         {/* This Year */}
@@ -172,7 +289,9 @@ export default function Home() {
               This Year
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900 mx-0.5">4</p>
+          <p className="text-2xl font-bold text-gray-900 mx-0.5">
+            {stats.thisYear}
+          </p>
         </div>
       </div>
 
@@ -191,7 +310,7 @@ export default function Home() {
         </button>
 
         {/* Trips */}
-        {mockItineraries.map((itinerary, index) => (
+        {itineraries.map((itinerary, index) => (
           <button
             key={index}
             onClick={() => handleItineraryClick(itinerary)}
