@@ -17,85 +17,10 @@ import {
 } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 
-const mockComments = [
-  {
-    id: 1,
-    author: {
-      name: 'Sarah Johnson',
-      avatar: '/google-logo.png',
-      verified: true,
-    },
-    content:
-      'This destination looks absolutely amazing! I visited here last summer and the experience was unforgettable.',
-    timestamp: '2 hours ago',
-    likes: 24,
-    replies: 3,
-    liked: false,
-    pinned: true,
-  },
-  {
-    id: 2,
-    author: {
-      name: 'Mike Chen',
-      avatar: '/google-logo.png',
-      verified: false,
-    },
-    content:
-      "Thanks for sharing this! I've been looking for authentic travel experiences.",
-    timestamp: '4 hours ago',
-    likes: 12,
-    replies: 1,
-    liked: true,
-    pinned: false,
-  },
-  {
-    id: 3,
-    author: {
-      name: 'Emily Davis',
-      avatar: '/google-logo.png',
-      verified: true,
-    },
-    content: 'Can’t wait to go here next year!',
-    timestamp: '5 hours ago',
-    likes: 7,
-    replies: 0,
-    liked: false,
-    pinned: false,
-  },
-  {
-    id: 4,
-    author: {
-      name: 'David Smith',
-      avatar: '/google-logo.png',
-      verified: false,
-    },
-    content: 'Looks crowded though, anyone been during off season?',
-    timestamp: '6 hours ago',
-    likes: 10,
-    replies: 2,
-    liked: false,
-    pinned: false,
-  },
-  {
-    id: 5,
-    author: {
-      name: 'Linda Perez',
-      avatar: '/google-logo.png',
-      verified: false,
-    },
-    content: 'Great memories here with family!',
-    timestamp: '8 hours ago',
-    likes: 15,
-    replies: 4,
-    liked: true,
-    pinned: false,
-  },
-];
-
 export default function AllCommentsPage() {
   const router = useRouter();
   const { destination } = useParams();
-  const [comments, setComments] = useState(mockComments.slice(0, 3));
+  const [comments, setComments] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [showAddComment, setShowAddComment] = useState(false);
@@ -107,28 +32,140 @@ export default function AllCommentsPage() {
     if (el) el.remove();
   }, []);
 
-  const handleAddComment = () => {
-    if (!newComment.trim()) return;
+  // --- minimal helpers for API sync (added) ---
 
-    const newId = comments.length + 1;
-    const comment = {
-      id: newId,
+  function normalizeCityParam(raw) {
+    try {
+      // handle "San%20Diego" or "San%2520Diego"
+      return decodeURIComponent(decodeURIComponent(raw));
+    } catch {
+      return raw;
+    }
+  }
+
+  const cityForApi = normalizeCityParam(destination);
+  const apiUrl = `/api/comments/${encodeURIComponent(cityForApi)}`;
+
+  const DEFAULT_STARS = 5;
+
+  function getAuthHeader() {
+    if (typeof window === 'undefined') return '';
+    const raw =
+      localStorage.getItem('idToken') ||
+      localStorage.getItem('authToken') ||
+      localStorage.getItem('token') ||
+      '';
+    if (!raw) return '';
+    // If the value already starts with "Bearer ", don't double prefix
+    return raw.startsWith('Bearer ') ? raw : `Bearer ${raw}`;
+  }
+
+  function timeAgo(isoLike) {
+    const d = new Date(isoLike);
+    const diff = Math.max(0, Date.now() - d.getTime());
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins} min${mins > 1 ? 's' : ''} ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+    const days = Math.floor(hrs / 24);
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+  }
+
+  // keep a numeric timestamp (ts) for sorting
+  function toUiComment(c) {
+    const iso = c?.postTime || c?.editTime || new Date().toISOString();
+    return {
+      id: c?._id || c?.id ? String(c._id || c.id) : undefined,
       author: {
-        name: 'You',
+        // Backend returns ObjectId in `user`; we just show a placeholder name
+        name: 'Traveler',
         avatar: '/google-logo.png',
         verified: false,
       },
-      content: newComment.trim(),
-      timestamp: 'Just now',
+      content: c?.content || '',
+      timestamp: timeAgo(iso),
+      ts: new Date(iso).getTime(),
       likes: 0,
       replies: 0,
       liked: false,
       pinned: false,
+      stars: c?.stars ?? DEFAULT_STARS,
     };
+  }
 
-    setComments([comment, ...comments]);
-    setNewComment('');
-    setShowAddComment(false);
+  // Load comments from API on mount (added; keeps mock as initial state)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        if (!res.ok) return; // keep empty quietly
+        const j = await res.json();
+        if (!cancelled && Array.isArray(j?.comments)) {
+          setComments(j.comments.map(toUiComment));
+        }
+      } catch {
+        // no-op
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [apiUrl]); // <— minimal change: depend on apiUrl
+
+  const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+
+    // Require auth (prevents verifyUser errors server-side)
+    const auth = getAuthHeader();
+    if (!auth) {
+      alert('Please sign in first to post a comment.');
+      return;
+    }
+
+    // Try API first (minimal change; same UI flow)
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: auth,
+        },
+        body: JSON.stringify({
+          content: newComment.trim(),
+          stars: DEFAULT_STARS,
+        }),
+      });
+
+      if (res.ok) {
+        const j = await res.json().catch(() => ({}));
+        const created = j?.comment ? toUiComment(j.comment) : null;
+        if (created) {
+          // If the controller didn't return an _id for the pushed subdoc,
+          // do a one-time refresh to get Mongo's generated _id.
+          if (!created.id) {
+            try {
+              const r2 = await fetch(apiUrl, { cache: 'no-store' });
+              if (r2.ok) {
+                const j2 = await r2.json();
+                if (Array.isArray(j2?.comments)) {
+                  setComments(j2.comments.map(toUiComment));
+                }
+              }
+            } catch {}
+          } else {
+            setComments((prev) => [created, ...prev]);
+          }
+          setNewComment('');
+          setShowAddComment(false);
+          return;
+        }
+      }
+      // If API fails or returns unexpected, keep quiet (no local add)
+    } catch {
+      // ignore
+    }
   };
 
   const handleLike = (commentId) => {
@@ -145,14 +182,93 @@ export default function AllCommentsPage() {
     );
   };
 
-  const handleDelete = (commentId) => {
+  const handleDelete = async (commentId) => {
+    // Require auth
+    const auth = getAuthHeader();
+    if (!auth) {
+      alert('Please sign in first to delete your comment.');
+      return;
+    }
+
+    // Call API, but keep existing UI if it fails (minimal behavior change)
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: auth,
+        },
+        body: JSON.stringify({ commentId: String(commentId) }),
+      });
+      // On success, refresh from server so we stay in sync
+      if (res.ok) {
+        try {
+          const r2 = await fetch(apiUrl, { cache: 'no-store' });
+          if (r2.ok) {
+            const j2 = await r2.json();
+            if (Array.isArray(j2?.comments)) {
+              setComments(j2.comments.map(toUiComment));
+              return;
+            }
+          }
+        } catch {}
+      }
+    } catch {
+      // ignore errors to preserve current UX
+    }
     setComments((prev) => prev.filter((comment) => comment.id !== commentId));
   };
 
-  const handleLoadMore = () => {
-    const loaded = comments.length;
-    const more = mockComments.slice(loaded, loaded + 2);
-    setComments((prev) => [...prev, ...more]);
+  // Minimal edit support using prompt; keeps existing button and layout
+  const handleEdit = async (
+    commentId,
+    currentContent,
+    currentStars = DEFAULT_STARS
+  ) => {
+    const next = prompt('Edit your comment:', currentContent);
+    if (next == null || next.trim() === '' || next === currentContent) return;
+
+    // Require auth
+    const auth = getAuthHeader();
+    if (!auth) {
+      alert('Please sign in first to edit your comment.');
+      return;
+    }
+
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: auth,
+        },
+        body: JSON.stringify({
+          commentId: String(commentId),
+          content: next.trim(),
+          stars: currentStars,
+        }),
+      });
+
+      if (res.ok) {
+        // Refresh once to pick up server-updated timestamps/content
+        try {
+          const r2 = await fetch(apiUrl, { cache: 'no-store' });
+          if (r2.ok) {
+            const j2 = await r2.json();
+            if (Array.isArray(j2?.comments)) {
+              setComments(j2.comments.map(toUiComment));
+              return;
+            }
+          }
+        } catch {}
+      }
+    } catch {
+      // ignore and fall back to local update
+    }
+
+    setComments((prev) =>
+      prev.map((c) => (c.id === commentId ? { ...c, content: next.trim() } : c))
+    );
   };
 
   const filteredComments = comments.filter((comment) => {
@@ -164,8 +280,9 @@ export default function AllCommentsPage() {
     return matchesSearch;
   });
 
+  // >>> sort "recent" by newest first using numeric ts
   const sortedComments = [...filteredComments].sort((a, b) => {
-    if (filterType === 'recent') return b.id - a.id;
+    if (filterType === 'recent') return (b.ts || 0) - (a.ts || 0);
     if (filterType === 'popular') return b.likes - a.likes;
     return 0;
   });
@@ -284,7 +401,12 @@ export default function AllCommentsPage() {
                     </button>
                   </div>
                   <div className="flex items-center gap-4 text-gray-400">
-                    <button className="hover:text-gray-600">
+                    <button
+                      onClick={() =>
+                        handleEdit(comment.id, comment.content, comment.stars)
+                      }
+                      className="hover:text-gray-600"
+                    >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button className="hover:text-gray-600">
@@ -302,17 +424,6 @@ export default function AllCommentsPage() {
             </div>
           </div>
         ))}
-
-        {comments.length < mockComments.length && (
-          <div className="max-w-2xl mx-auto px-4 pb-8">
-            <button
-              onClick={handleLoadMore}
-              className="w-full py-3 bg-white border border-gray-200 rounded-xl text-gray-600 font-medium hover:bg-gray-50 transition-colors"
-            >
-              Load More Comments
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Add Comment Floating Button */}

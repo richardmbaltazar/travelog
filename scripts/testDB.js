@@ -158,25 +158,30 @@ async function updateTravelData() {
   }
 }
 
+function fixImageLink(url) {
+  if (!url || !url.includes('/thumb/')) return url;
+
+  let fixed = url.replace('/thumb', '');
+  let parts = fixed.split('/');
+  // remove the last segment (size spec like 330px-...)
+  parts.splice(parts.length - 1, 1);
+
+  return parts.join('/');
+}
+
 async function main() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
-
-    // const cities = await loadCitiesFromFile('./src/data/descriptions.json');
-
-    // for (const city of cities) {
-    //   await updateCityData(city);
-    // }
-
-    await updateTravelData();
-
-    await Country.updateMany(
-      {},
-      {
-        $unset: { transportation: '' },
+    const cities = await City.find({});
+    for (let city of cities) {
+      const newImage = fixImageLink(city.image);
+      if (newImage !== city.image) {
+        city.image = newImage;
+        await city.save();
+        console.log(`Updated: ${city.city}`);
       }
-    );
+    }
   } catch (err) {
     console.error('Error:', err);
   } finally {

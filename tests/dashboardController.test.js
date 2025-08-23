@@ -5,9 +5,9 @@ jest.unstable_mockModule('@/lib/mongoose', async () => ({
   connectDB: mockConnectDB,
 }));
 
-const mockGetCurrentWeather = jest.fn();
+const mockGetWeatherForecast = jest.fn();
 jest.unstable_mockModule('@/controllers/weatherController', async () => ({
-  getCurrentWeather: mockGetCurrentWeather,
+  getWeatherForecast: mockGetWeatherForecast,
 }));
 
 const mockGetPhrasesLanguageName = jest.fn();
@@ -55,7 +55,7 @@ describe('getAllDestinationInfo', () => {
       lean: async () => ({ ...mockCountry }),
     });
 
-    mockGetCurrentWeather.mockResolvedValueOnce(mockWeather);
+    mockGetWeatherForecast.mockResolvedValueOnce(mockWeather);
     mockGetPhrasesLanguageName.mockResolvedValueOnce(mockPhrases);
 
     const result = await controller.getAllDestinationInfo('Paris');
@@ -63,7 +63,7 @@ describe('getAllDestinationInfo', () => {
     expect(mockConnectDB).toHaveBeenCalled();
     expect(mockCityFindOne).toHaveBeenCalledWith({ city: 'Paris' });
     expect(mockCountryFindOne).toHaveBeenCalledWith({ country: 'France' });
-    expect(mockGetCurrentWeather).toHaveBeenCalledWith('Paris');
+    expect(mockGetWeatherForecast).toHaveBeenCalledWith('Paris', 1);
     expect(mockGetPhrasesLanguageName).toHaveBeenCalledWith('French');
 
     expect(result).toEqual(
@@ -98,7 +98,7 @@ describe('getAllDestinationInfo', () => {
       lean: async () => ({ ...mockCountry }),
     });
 
-    mockGetCurrentWeather.mockResolvedValueOnce(mockWeather);
+    mockGetWeatherForecast.mockResolvedValueOnce(mockWeather);
     mockGetPhrasesLanguageName
       .mockResolvedValueOnce(mockPhrasesEnglish)
       .mockResolvedValueOnce(mockPhrasesFrench);
