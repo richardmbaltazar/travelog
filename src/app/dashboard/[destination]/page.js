@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { auth } from '@/lib/firebase';
@@ -27,8 +28,6 @@ import {
   Menu,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-
-// cached dashboard fetch
 import { getDashboardWithCache } from '@/lib/cityDataCache';
 
 // --- Global loader helpers (copied design) ---
@@ -92,12 +91,16 @@ export default function DashboardPage() {
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [weatherError, setWeatherError] = useState(null);
 
+  // Precomputed CTA href (so CTA can be a Link)
+  const [planHref, setPlanHref] = useState(null);
+
   // remote fallback
   const REMOTE_FALLBACK =
     'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
 
+  // Auth gate (keep programmatic redirect)
   useEffect(() => {
-    if (!authLoading && !user) router.push('/');
+    if (!authLoading && !user) router.replace('/');
   }, [user, authLoading, router]);
 
   // Remove global loader if it survived to this page
@@ -111,6 +114,21 @@ export default function DashboardPage() {
     showGlobalLoader();
     requestAnimationFrame(() => router.push(href));
   };
+
+  // Compute plan href from localStorage
+  useEffect(() => {
+    const start = localStorage.getItem('travelogStartDate');
+    const end = localStorage.getItem('travelogEndDate');
+    if (start && end) {
+      setPlanHref(
+        `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
+          start
+        )}&end=${encodeURIComponent(end)}`
+      );
+    } else {
+      setPlanHref(null);
+    }
+  }, [citySlug]);
 
   const truncate = (text, maxLength) =>
     text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
@@ -386,12 +404,16 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200/50">
         <div className="flex justify-between items-center px-6 py-2">
-          <button
+          <Link
+            href="/"
+            onClick={showGlobalLoader}
             className="p-2 mt-2 mb-3 rounded-full hover:bg-gray-100"
-            onClick={() => navigateWithLoader('/')}
+            aria-label="Back"
+            prefetch
           >
             <ArrowLeft className="w-6 h-6 text-gray-700" />
-          </button>
+          </Link>
+
           <button
             onClick={() => setIsMenuOpen(true)}
             className="w-12 h-12 bg-gradient-to-r from-[#3CA1DA] to-[#6EC5F8] text-white rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
@@ -427,10 +449,12 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Weather Card */}
-        <button
-          onClick={() => navigateWithLoader(`/dashboard/${citySlug}/weather`)}
-          className="w-full bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6 transition-all duration-200 transform hover:scale-105 text-left"
+        {/* Weather Card (as Link) */}
+        <Link
+          href={`/dashboard/${citySlug}/weather`}
+          onClick={showGlobalLoader}
+          className="w-full block bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6 transition-all duration-200 transform hover:scale-105"
+          prefetch
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -465,7 +489,7 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-        </button>
+        </Link>
       </div>
 
       {/* Quick Actions (Pastel) */}
@@ -478,14 +502,16 @@ export default function DashboardPage() {
             const Icon = action.icon;
             const c = action.colors;
             return (
-              <button
+              <Link
                 key={idx}
-                onClick={() => navigateWithLoader(action.href)}
+                href={action.href}
+                onClick={showGlobalLoader}
                 className={`${action.size} group rounded-2xl ${c.bg} border ${c.border} p-6 shadow-sm flex flex-col justify-between transition-all duration-200 transform-gpu hover:scale-105 hover:shadow-md ${c.hoverBg} ${c.hoverBorder}`}
+                prefetch
               >
                 <Icon className={`w-6 h-6 ${c.icon}`} />
                 <h3 className="font-semibold text-gray-800">{action.title}</h3>
-              </button>
+              </Link>
             );
           })}
         </div>
@@ -498,17 +524,30 @@ export default function DashboardPage() {
           {additionalFeatures.map((feature, idx) => {
             const Icon = feature.icon;
             const c = feature.colors;
-            return (
-              <button
+            const href = feature.href;
+            return href ? (
+              <Link
                 key={idx}
-                onClick={() => feature.href && navigateWithLoader(feature.href)}
+                href={href}
+                onClick={showGlobalLoader}
                 className={`group ${c.bg} border ${c.border} p-4 rounded-xl flex items-center space-x-3 transition-all duration-200 transform-gpu hover:scale-105 hover:shadow-md ${c.hoverBg} ${c.hoverBorder}`}
+                prefetch
               >
                 <Icon className={`w-5 h-5 ${c.icon}`} />
                 <span className="text-sm font-medium text-gray-800">
                   {feature.title}
                 </span>
-              </button>
+              </Link>
+            ) : (
+              <div
+                key={idx}
+                className={`group ${c.bg} border ${c.border} p-4 rounded-xl flex items-center space-x-3`}
+              >
+                <Icon className={`w-5 h-5 ${c.icon}`} />
+                <span className="text-sm font-medium text-gray-800">
+                  {feature.title}
+                </span>
+              </div>
             );
           })}
         </div>
@@ -516,25 +555,38 @@ export default function DashboardPage() {
 
       {/* CTA */}
       <div className="px-6 mb-8">
-        <button
-          onClick={handleGoToPlan}
-          className="w-full bg-white border-2 border-[#4EB6E9] text-[#4EB6E9] py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
-        >
-          Create My Trip Plan
-        </button>
+        {planHref ? (
+          <Link
+            href={planHref}
+            onClick={showGlobalLoader}
+            className="w-full block text-center bg-white border-2 border-[#4EB6E9] text-[#4EB6E9] py-4 rounded-2xl font-semibold text-lg shadow-xl transition-all duration-200 transform hover:scale-105"
+            prefetch
+          >
+            Create My Trip Plan
+          </Link>
+        ) : (
+          <button
+            onClick={() => alert('Missing trip data!')}
+            className="w-full bg-white border-2 border-[#4EB6E9] text-[#4EB6E9] py-4 rounded-2xl font-semibold text-lg shadow-xl"
+          >
+            Create My Trip Plan
+          </button>
+        )}
       </div>
 
       {/* Reviews (API-driven, design copied) */}
       <div className="px-6 mb-8">
         <div className="flex justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
-          <button
-            onClick={() => navigateWithLoader(`/dashboard/${citySlug}/reviews`)}
+          <Link
+            href={`/dashboard/${citySlug}/reviews`}
+            onClick={showGlobalLoader}
             className="text-sm font-medium hover:underline"
             style={{ color: brandBlue }}
+            prefetch
           >
             View All
-          </button>
+          </Link>
         </div>
         <div className="space-y-4">
           {[...reviews]
