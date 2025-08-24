@@ -10,7 +10,7 @@ export async function GET(req) {
   const authHeader = req.headers.get('authorization') || '';
 
   try {
-    const user = getUserInfo(authHeader);
+    const user = await getUserInfo(authHeader);
 
     return new Response(JSON.stringify(user), {
       status: 200,
@@ -34,7 +34,7 @@ export async function POST(req) {
   const authHeader = req.headers.get('authorization') || '';
 
   try {
-    syncUserInfo(authHeader);
+    await syncUserInfo(authHeader);
     return new Response(
       JSON.stringify({ message: 'User successfully synced!' }),
       {
@@ -59,7 +59,7 @@ export async function PATCH(req) {
   const body = await req.json();
 
   try {
-    updateUserInfo(authHeader, body);
+    await updateUserInfo(authHeader, body);
     return new Response(
       JSON.stringify({ message: 'User successfully updated!' }),
       {
