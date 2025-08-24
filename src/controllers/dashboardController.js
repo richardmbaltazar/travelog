@@ -1,13 +1,13 @@
 import { connectDB } from '@/lib/mongoose';
 import { getPhrasesLanguageName } from './languagePhraseController';
 import { getCurrentWeather } from './weatherController';
-import { getPlaceDetails } from './mapsController';
 import City from '@/models/City';
 import Country from '@/models/Country';
 import Trip from '@/models/Trip';
 import * as ics from 'ics';
 import * as fs from 'fs';
 import path from 'path';
+import { getCachedPlaceDetails } from './mapsController';
 
 async function getCityInfo(city) {
   const data = await City.findOne({ city: city }).lean();
@@ -79,7 +79,7 @@ export async function generateTripPlan(city) {
     for (let j = 0; j < plans.length; j++) {
       const plan = plans[j];
       const placeId = plan.placeId || '';
-      const placeDetail = await getPlaceDetails(placeId); // Assuming this function fetches place details
+      const placeDetail = await getCachedPlaceDetails(placeId);
       const startDate = plan.startTime ? new Date(plan.startTime) : new Date();
       const endDate = plan.endTime ? new Date(plan.endTime) : new Date();
       const tripStart = [

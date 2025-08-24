@@ -49,8 +49,10 @@ export async function callSearchText(
 }
 
 export async function getPlaceDetails(placeId) {
+  console.log(placeId);
   const encodedAddress = encodeURIComponent(placeId);
   const url = `https://places.googleapis.com/v1/places/${placeId}`;
+  console.log(url);
 
   const response = await fetch(url, {
     method: 'GET',
@@ -70,6 +72,7 @@ export async function getPlaceDetails(placeId) {
   }
 
   const data = await response.json();
+  console.log(data);
   return data;
 }
 

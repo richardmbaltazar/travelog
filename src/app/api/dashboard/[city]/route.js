@@ -40,7 +40,7 @@ export async function POST(request, { params }) {
     return new Response(
       JSON.stringify({ message: err.message || 'Server error' }),
       {
-        status: 500,
+        status: err.status || 500,
         headers: { 'Content-Type': 'application/json' },
       }
     );
