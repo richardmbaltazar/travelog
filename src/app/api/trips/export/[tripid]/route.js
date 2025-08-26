@@ -1,4 +1,4 @@
-import { generateTripPlan } from "@/controllers/tripsController";
+import { generateTripPlan } from '@/controllers/tripsController';
 
 export async function GET(request, { params }) {
   const { tripid } = await params;

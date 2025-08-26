@@ -1,6 +1,4 @@
-import {
-  getAllDestinationInfo,
-} from '@/controllers/dashboardController';
+import { getAllDestinationInfo } from '@/controllers/dashboardController';
 
 export async function GET(request, { params }) {
   const { city } = await params;
