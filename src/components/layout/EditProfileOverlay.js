@@ -1,10 +1,32 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
-import { Camera, ChevronLeft, Lock, ChevronDown } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ChevronLeft, Lock, ChevronDown } from 'lucide-react';
+import { getIdToken } from '@/utils/getIdToken';
 
-export default function EditProfileOverlay({ onClose, user }) {
+// same color/initial helper as menu
+function letterAndColor(name, email) {
+  const base = (name && name.trim()) || email || 'User';
+  const letter = base.trim().charAt(0).toUpperCase() || 'U';
+  const palette = [
+    '#F4511E',
+    '#D81B60',
+    '#8E24AA',
+    '#3949AB',
+    '#1E88E5',
+    '#039BE5',
+    '#00897B',
+    '#43A047',
+    '#7CB342',
+    '#F9A825',
+  ];
+  const key = (email || name || 'user').toLowerCase();
+  const hash = Array.from(key).reduce((a, c) => a + c.charCodeAt(0), 0);
+  const color = palette[hash % palette.length];
+  return { letter, color };
+}
+
+export default function EditProfileOverlay({ onClose, user, onSaved }) {
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -15,33 +37,83 @@ export default function EditProfileOverlay({ onClose, user }) {
     birth: '',
     gender: '',
   });
+  const [saving, setSaving] = useState(false);
 
-  const [profileImage, setProfileImage] = useState('/google-logo.png');
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) return;
+        const res = await fetch('/api/user', {
+          headers: { Authorization: `${token}` },
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!mounted) return;
+
+        const first = data?.name?.split(' ')?.[0] || '';
+        const last = data?.name?.split(' ')?.slice(1)?.join(' ') || '';
+        setFormData((prev) => ({
+          ...prev,
+          firstName: first,
+          lastName: last,
+          email: data?.email || prev.email,
+        }));
+      } catch {}
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // const reader = new FileReader();
-      // reader.onload = (e) => {
-      //   setProfileImage(e.target.result);
-      // };
-      // reader.readAsDataURL(file);
-      console.log('Image uploaded:', file);
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const token = await getIdToken();
+      if (!token) return;
+
+      // Build name for API
+      const computedName =
+        [formData.firstName?.trim(), formData.lastName?.trim()]
+          .filter(Boolean)
+          .join(' ') ||
+        formData.username?.trim() ||
+        '';
+
+      const payload = { email: formData.email, name: computedName };
+
+      // PATCH user API
+      await fetch('/api/user', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      onSaved?.({ email: payload.email, name: payload.name });
+      onClose();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleSave = () => {
-    console.log('Profile saved:', formData);
-    onClose();
-  };
+  const previewName =
+    [formData.firstName, formData.lastName].filter(Boolean).join(' ') ||
+    formData.username ||
+    user?.displayName ||
+    '';
+  const { letter, color } = letterAndColor(previewName, formData.email);
 
   return (
     <div
@@ -50,35 +122,24 @@ export default function EditProfileOverlay({ onClose, user }) {
         background: 'linear-gradient(135deg, #E57373 0%, #BA68C8 100%)',
       }}
     >
+      {/* Header with centered avatar */}
       <div className="relative pt-12 pb-8">
-        <div className="absolute top-12 left-6">
-          <button
-            className="p-2 text-white/80 hover:text-white transition-colors"
-            onClick={onClose}
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-        </div>
+        <button
+          className="absolute top-12 left-6 p-2 text-white/80 hover:text-white transition-colors"
+          onClick={onClose}
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
 
-        <div className="flex justify-center">
-          <div className="relative">
-            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg">
-              <Image
-                src={profileImage}
-                alt="Profile"
-                fill
-                className="object-cover rounded-full"
-              />
+        <div className="w-full flex items-center justify-center">
+          <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg">
+            <div
+              className="w-full h-full rounded-full flex items-center justify-center text-white font-semibold text-2xl select-none"
+              style={{ backgroundColor: color }}
+              aria-label="Profile avatar"
+            >
+              {letter}
             </div>
-            <label className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-blue-700 transition-colors">
-              <Camera className="w-4 h-4 text-white" />
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-              />
-            </label>
           </div>
         </div>
       </div>
@@ -129,7 +190,7 @@ export default function EditProfileOverlay({ onClose, user }) {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
               </div>
               <input
                 type="text"
@@ -169,7 +230,7 @@ export default function EditProfileOverlay({ onClose, user }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
             </div>
           </div>
 
@@ -188,7 +249,7 @@ export default function EditProfileOverlay({ onClose, user }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
             </div>
           </div>
 
@@ -205,9 +266,10 @@ export default function EditProfileOverlay({ onClose, user }) {
           <div className="text-center pt-6">
             <button
               type="submit"
+              disabled={saving}
               className="px-8 py-2 border border-blue-600 text-blue-600 rounded-full text-lg hover:bg-blue-50 transition-colors"
             >
-              Save
+              {saving ? 'Saving…' : 'Save'}
             </button>
           </div>
         </form>
