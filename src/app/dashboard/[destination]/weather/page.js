@@ -15,7 +15,8 @@ import {
   MapPin,
   Calendar,
 } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import {
   getCurrentWeatherWithCache,
   getForecastWeatherWithCache,
@@ -26,8 +27,10 @@ const WeatherApp = () => {
   const [forecast, setForecast] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const router = useRouter();
+
   const { destination } = useParams();
+  const searchParams = useSearchParams();
+  const tripId = searchParams.get('tripId') || '';
 
   // Remove loader if it survived to this page
   useEffect(() => {
@@ -43,6 +46,12 @@ const WeatherApp = () => {
       ),
     [destination]
   );
+
+  // build back href preserving tripId
+  const backHref = useMemo(() => {
+    const base = `/dashboard/${encodeURIComponent(decodedDestination)}`;
+    return tripId ? `${base}?tripId=${encodeURIComponent(tripId)}` : base;
+  }, [decodedDestination, tripId]);
 
   useEffect(() => {
     const fetchWeather = async () => {
@@ -142,15 +151,14 @@ const WeatherApp = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto bg-white">
       <div className="relative w-full max-w-[500px] md:max-w-[600px] lg:max-w-[700px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] overflow-y-auto">
-        {/* Close Button */}
-        <button
-          onClick={() =>
-            router.push(`/dashboard/${encodeURIComponent(decodedDestination)}`)
-          }
+        {/* Close Link (preserves tripId) */}
+        <Link
+          href={backHref}
           className="absolute top-1 right-2 z-10 p-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition-all duration-200"
+          aria-label="Close"
         >
           <X className="w-4 h-4 text-gray-600" />
-        </button>
+        </Link>
 
         {/* Header Section */}
         <div className="p-6 bg-blue-50">
@@ -259,7 +267,7 @@ const WeatherApp = () => {
               >
                 <div className="flex items-center space-x-4 flex-1">
                   {getWeatherIcon(
-                    day?.day?.condition?.icon || day?.day?.condition?.text,
+                    day?.day?.condition?.text || day?.day?.condition?.icon,
                     'w-6 h-6'
                   )}
                   <div className="flex-1">

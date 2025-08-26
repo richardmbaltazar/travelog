@@ -15,16 +15,20 @@ import {
   TrendingUp,
   Star,
 } from 'lucide-react';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
 export default function AllCommentsPage() {
-  const router = useRouter();
   const { destination } = useParams();
   const [comments, setComments] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [showAddComment, setShowAddComment] = useState(false);
   const [newComment, setNewComment] = useState('');
+
+  // preserve tripId from the URL
+  const searchParams = useSearchParams();
+  const tripId = searchParams.get('tripId') || '';
 
   // Remove loader if it survived to this page
   useEffect(() => {
@@ -293,12 +297,12 @@ export default function AllCommentsPage() {
         <div className="max-w-2xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-4">
-              <button
-                onClick={() => router.push(`/dashboard/${destination}`)}
+              <Link
+                href={`/dashboard/${destination}?tripId=${encodeURIComponent(tripId)}`}
                 className="p-2 hover:bg-gray-100 rounded-xl"
               >
                 <ArrowLeft className="w-5 h-5 text-gray-600" />
-              </button>
+              </Link>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">
                   All Comments

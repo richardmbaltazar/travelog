@@ -1,99 +1,41 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Plus, Clock, Info, X } from 'lucide-react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { Calendar as BigCalendar, momentLocalizer } from 'react-big-calendar';
 import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
 import moment from 'moment';
 import { parseISO } from 'date-fns';
+import { getIdToken } from '@/utils/getIdToken';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(BigCalendar);
 
-const activities = [
-  {
-    id: 1,
-    name: 'Museum Visit',
-    duration: '2 hours',
-    type: 'culture',
-    color: 'bg-orange-100 border-orange-300 text-orange-800',
-    tailwindColor: 'bg-orange-100 text-orange-800',
-  },
-  {
-    id: 2,
-    name: 'Local Restaurant',
-    duration: '1.5 hours',
-    type: 'food',
-    color: 'bg-red-100 border-red-300 text-red-800',
-    tailwindColor: 'bg-red-100 text-red-800',
-  },
-  {
-    id: 3,
-    name: 'City Walking Tour',
-    duration: '3 hours',
-    type: 'sightseeing',
-    color: 'bg-blue-100 border-blue-300 text-blue-800',
-    tailwindColor: 'bg-blue-100 text-blue-800',
-  },
-  {
-    id: 4,
-    name: 'Beach Time',
-    duration: '4 hours',
-    type: 'leisure',
-    color: 'bg-cyan-100 border-cyan-300 text-cyan-800',
-    tailwindColor: 'bg-cyan-100 text-cyan-800',
-  },
-  {
-    id: 5,
-    name: 'Shopping District',
-    duration: '2 hours',
-    type: 'shopping',
-    color: 'bg-purple-100 border-purple-300 text-purple-800',
-    tailwindColor: 'bg-purple-100 text-purple-800',
-  },
-  {
-    id: 6,
-    name: 'Sunset Viewpoint',
-    duration: '1 hour',
-    type: 'nature',
-    color: 'bg-yellow-100 border-yellow-300 text-yellow-800',
-    tailwindColor: 'bg-yellow-100 text-yellow-800',
-  },
-  {
-    id: 7,
-    name: 'Local Market',
-    duration: '2 hours',
-    type: 'culture',
-    color: 'bg-green-100 border-green-300 text-green-800',
-    tailwindColor: 'bg-green-100 text-green-800',
-  },
-  {
-    id: 8,
-    name: 'Coffee Shop',
-    duration: '1 hour',
-    type: 'food',
-    color: 'bg-amber-100 border-amber-300 text-amber-800',
-    tailwindColor: 'bg-amber-100 text-amber-800',
-  },
-];
+// ---- Time helpers: store UTC ISO; read with new Date(iso) ----
+const toUtcIso = (d) => (d instanceof Date ? d : new Date(d)).toISOString();
 
-function CustomToolbar({ label, onNavigate, date }) {
+// ---- ID helpers ----
+const normalizePlaceId = (v) =>
+  typeof v === 'string' ? v.replace(/^places\//, '') : v;
+const looksLikePlaceId = (v) =>
+  typeof v === 'string' &&
+  v.length >= 10 &&
+  v.indexOf('|') === -1 &&
+  /^[A-Za-z0-9_-]+$/.test(v);
+
+function CustomToolbar({ onNavigate, date }) {
   const monthLabel = new Date(date).toLocaleString('default', {
     month: 'long',
   });
   const dayLabel = `Day ${new Date(date).getDate()}`;
-
   return (
     <div className="flex flex-col items-center justify-center gap-1 text-gray-800 text-sm mb-4">
-      {/* Month Row */}
       <div className="flex items-center gap-2">
         <span className="text-base font-bold">{monthLabel}</span>
       </div>
-
-      {/* Day Row */}
       <div className="flex items-center gap-4 text-gray-600">
         <button
           onClick={() => onNavigate('PREV')}
@@ -117,8 +59,10 @@ export default function PlanGeneratorPage() {
   const router = useRouter();
   const { destination } = useParams();
   const searchParams = useSearchParams();
+
   const start = searchParams.get('start');
   const end = searchParams.get('end');
+  const tripId = searchParams.get('tripId') || '';
 
   const [events, setEvents] = useState([]);
   const [dragItem, setDragItem] = useState(null);
@@ -129,20 +73,193 @@ export default function PlanGeneratorPage() {
     start ? parseISO(start + 'T00:00:00') : new Date()
   );
 
-  // Remove loader if it survived to this page
+  // Activities loaded from this trip's planner
+  const [activities, setActivities] = useState([]);
+  const [loadingActivities, setLoadingActivities] = useState(true);
+
+  // Raw planner from backend (so we can seed calendar on load)
+  const [originalPlanner, setOriginalPlanner] = useState([]);
+
+  // Track which activities are currently scheduled (frontend-only “inPlanner”)
+  const [scheduledIds, setScheduledIds] = useState(new Set());
+
+  // Saving state for Done button
+  const [saving, setSaving] = useState(false);
+
+  // Remove any global loader that survived
   useEffect(() => {
     const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
 
+  // Load planner by listing trips, then picking the matching tripId
+  useEffect(() => {
+    let abort = false;
+    (async () => {
+      if (!tripId) {
+        console.warn('[Plan] No tripId in URL.');
+        setActivities([]);
+        setOriginalPlanner([]);
+        setLoadingActivities(false);
+        return;
+      }
+
+      setLoadingActivities(true);
+      try {
+        const token = await getIdToken();
+        const res = await fetch('/api/trips', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`Trip fetch failed (${res.status})`);
+
+        const data = await res.json();
+        const trips = Array.isArray(data) ? data : data?.trips || [];
+
+        const tripDoc = trips.find((t) => t._id === tripId || t.id === tripId);
+
+        if (!tripDoc) {
+          if (!abort) {
+            setActivities([]);
+            setOriginalPlanner([]);
+          }
+          return;
+        }
+
+        const rawPlanner = Array.isArray(tripDoc.planner)
+          ? tripDoc.planner
+          : [];
+
+        // Store the raw planner so we can pre-seed the calendar
+        setOriginalPlanner(rawPlanner);
+
+        // normalize to draggable activities (default duration 1 hour; type food)
+        const base = rawPlanner.map((p) => ({
+          id: normalizePlaceId(p.placeId),
+          placeId: normalizePlaceId(p.placeId),
+          name:
+            p.name ||
+            p.displayName?.text ||
+            p.place?.displayName?.text ||
+            p.place?.name ||
+            '',
+          type: 'food',
+          durationLabel: '1 hour',
+          tailwindColor: 'bg-red-100 text-red-800',
+        }));
+
+        // hydrate names if still missing
+        const needHydration = base.filter(
+          (a) =>
+            (!a.name || a.name.trim().length === 0) &&
+            looksLikePlaceId(a.placeId)
+        );
+        if (needHydration.length) {
+          await Promise.all(
+            needHydration.map(async (a) => {
+              try {
+                const r = await fetch(
+                  `/api/maps/place/${encodeURIComponent(a.placeId)}`,
+                  { cache: 'no-store' }
+                );
+                if (!r.ok) return;
+                const j = await r.json();
+                const place = j?.place || j;
+                a.name =
+                  place?.displayName?.text ||
+                  place?.name ||
+                  place?.formattedAddress ||
+                  a.name ||
+                  '';
+              } catch {}
+            })
+          );
+        }
+
+        const cleaned = base.filter((a) => a.name && a.name.trim().length > 0);
+        if (!abort) setActivities(cleaned);
+      } catch (e) {
+        console.warn(e);
+        if (!abort) {
+          setActivities([]);
+          setOriginalPlanner([]);
+        }
+      } finally {
+        if (!abort) setLoadingActivities(false);
+      }
+    })();
+    return () => {
+      abort = true;
+    };
+  }, [tripId]);
+
+  // Seed calendar events from saved planner (inPlanner=true) once planner & activities are ready
+  useEffect(() => {
+    if (!originalPlanner.length) {
+      setEvents([]);
+      setScheduledIds(new Set());
+      return;
+    }
+
+    const byId = new Map(
+      activities.map((a) => [normalizePlaceId(a.placeId), a])
+    );
+    const seeded = [];
+    const scheduled = new Set();
+
+    for (const p of originalPlanner) {
+      if (!p?.inPlanner) continue;
+      if (!p?.startTime || !p?.endTime) continue;
+
+      const pid = normalizePlaceId(p.placeId);
+      const src = byId.get(pid);
+
+      const title =
+        src?.name ||
+        p.name ||
+        p.displayName?.text ||
+        p.place?.displayName?.text ||
+        p.place?.name ||
+        'Activity';
+
+      const activity = src || {
+        id: pid,
+        placeId: pid,
+        name: title,
+        type: 'food',
+        tailwindColor: 'bg-red-100 text-red-800',
+      };
+
+      seeded.push({
+        title,
+        start: new Date(p.startTime),
+        end: new Date(p.endTime),
+        activity,
+        tailwindColor: activity.tailwindColor,
+      });
+      scheduled.add(pid);
+    }
+
+    setEvents(seeded);
+    setScheduledIds(scheduled);
+  }, [originalPlanner, activities]);
+
+  // helper: recompute which placeIds are scheduled based on current events
+  const recomputeScheduled = (evts) => {
+    const s = new Set(
+      evts
+        .map((e) => normalizePlaceId(e.activity?.placeId))
+        .filter((x) => looksLikePlaceId(x))
+    );
+    setScheduledIds(s);
+  };
+
+  // default every dropped item to exactly 1 hour + mark as scheduled (frontend)
   const handleDropFromOutside = ({ start }) => {
     if (dragItem) {
-      const [durationValue] = dragItem.duration.split(' ');
-      const durationHours = parseFloat(durationValue);
-      const end = new Date(start.getTime() + durationHours * 60 * 60 * 1000);
-
-      setEvents((prev) => [
-        ...prev,
+      const end = new Date(start.getTime() + 60 * 60 * 1000);
+      const next = [
+        ...events,
         {
           title: dragItem.name,
           start,
@@ -150,39 +267,37 @@ export default function PlanGeneratorPage() {
           activity: dragItem,
           tailwindColor: dragItem.tailwindColor,
         },
-      ]);
+      ];
+      setEvents(next);
+      recomputeScheduled(next);
       setDragItem(null);
     }
   };
 
   const handleEventResize = ({ event, start, end }) => {
-    setEvents((prev) =>
-      prev.map((e) => (e === event ? { ...e, start, end } : e))
-    );
+    const next = events.map((e) => (e === event ? { ...e, start, end } : e));
+    setEvents(next);
   };
 
   const handleEventDrop = ({ event, start, end }) => {
-    setEvents((prev) =>
-      prev.map((e) => (e === event ? { ...e, start, end } : e))
-    );
+    const next = events.map((e) => (e === event ? { ...e, start, end } : e));
+    setEvents(next);
   };
 
   const eventStyleGetter = (event) => {
-    const tailwindColors = {
-      food: '#FEE2E2', // red-100
-      culture: '#FFEDD5', // orange-100
-      sightseeing: '#DBEAFE', // blue-100
-      leisure: '#CFFAFE', // cyan-100
-      shopping: '#EDE9FE', // purple-100
-      nature: '#FEF9C3', // yellow-100
+    const colors = {
+      food: '#FEE2E2',
+      culture: '#FFEDD5',
+      sightseeing: '#DBEAFE',
+      leisure: '#CFFAFE',
+      shopping: '#EDE9FE',
+      nature: '#FEF9C3',
     };
-
-    const backgroundColor = tailwindColors[event.activity?.type] || '#E5E7EB'; // fallback gray-200
-
+    const backgroundColor = colors[event.activity?.type] || '#E5E7EB';
     return {
       style: {
         backgroundColor,
-        color: '#1F2937', // text-gray-800
+        color: '#1F2937',
         borderRadius: '0.75rem',
         padding: '0.5rem',
         fontSize: '0.75rem',
@@ -195,73 +310,144 @@ export default function PlanGeneratorPage() {
     };
   };
 
-  const EventWithDelete = ({ event }) => {
-    return (
-      <div className="relative h-full w-full px-2 py-1">
-        {/* Close Button in Top Right */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setEvents((prev) => prev.filter((ev) => ev !== event));
-          }}
-          className="absolute top-[-15] right-0 bg-white text-red-500 rounded-full w-4 h-4 text-xs flex items-center justify-center shadow-sm hover:bg-red-100 z-10"
-        >
-          ×
-        </button>
+  const EventWithDelete = ({ event }) => (
+    <div className="relative h-full w-full px-2 py-1">
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          const next = events.filter((ev) => ev !== event);
+          setEvents(next);
+          recomputeScheduled(next);
+        }}
+        className="absolute top-[-15] right-0 bg-white text-red-500 rounded-full w-4 h-4 text-xs flex items-center justify-center shadow-sm hover:bg-red-100 z-10"
+      >
+        ×
+      </button>
+      <span className="text-sm font-medium text-gray-800">{event.title}</span>
+    </div>
+  );
 
-        {/* Event Title */}
-        <span className="text-sm font-medium text-gray-800">{event.title}</span>
-      </div>
-    );
-  };
+  // Build planner array + PATCH on Done, then go home
+  const handleDone = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      // Map scheduled events by placeId (pick earliest start / latest end if multiple)
+      const byId = new Map();
+      for (const ev of events) {
+        const pid = normalizePlaceId(ev.activity?.placeId || '');
+        if (!looksLikePlaceId(pid)) continue;
+        const cur = byId.get(pid);
+        if (!cur) {
+          byId.set(pid, { start: ev.start, end: ev.end });
+        } else {
+          byId.set(pid, {
+            start: cur.start < ev.start ? cur.start : ev.start,
+            end: cur.end > ev.end ? cur.end : ev.end,
+          });
+        }
+      }
 
-  const handleDone = () => {
-    console.log('Scheduled Events:', events);
+      // Start from all known activities → default to inPlanner:false
+      const baseMap = new Map();
+      for (const a of activities) {
+        const pid = normalizePlaceId(a.placeId);
+        if (looksLikePlaceId(pid)) {
+          baseMap.set(pid, {
+            placeId: pid,
+            inPlanner: false,
+          });
+        }
+      }
+
+      // Overlay scheduled ones with true + UTC ISO times
+      for (const [pid, span] of byId.entries()) {
+        baseMap.set(pid, {
+          placeId: pid,
+          inPlanner: true,
+          startTime: toUtcIso(span.start),
+          endTime: toUtcIso(span.end),
+        });
+      }
+
+      const planner = Array.from(baseMap.values());
+
+      // If we have a tripId, save; otherwise just bounce home
+      if (tripId) {
+        const token = await getIdToken();
+        const res = await fetch('/api/trips', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ tripId, planner }),
+        });
+
+        if (!res.ok) {
+          const msg = await res.text().catch(() => '');
+          console.error('[Plan] PATCH failed:', res.status, msg);
+          // stay on page if save failed
+          setSaving(false);
+          return;
+        }
+      } else {
+        console.warn(
+          '[Plan] Missing tripId; skipping PATCH and returning home.'
+        );
+      }
+
+      router.push('/');
+      router.refresh?.();
+    } catch (err) {
+      console.error('[Plan] Save error:', err);
+      setSaving(false);
+    }
   };
 
   const handleClearAll = () => {
     setEvents([]);
+    setScheduledIds(new Set());
     setShowClearConfirm(false);
   };
 
   function formatTripDuration(startDateStr, endDateStr) {
+    if (!startDateStr || !endDateStr) return '—';
     const startDate = parseISO(startDateStr);
     const endDate = parseISO(endDateStr);
-
     const sameYear = startDate.getFullYear() === endDate.getFullYear();
     const sameMonth = sameYear && startDate.getMonth() === endDate.getMonth();
-
     if (sameYear && sameMonth) {
-      // Jan 5–12, 2025
       return `${startDate.toLocaleDateString('en-US', { month: 'short' })} ${startDate.getDate()}–${endDate.getDate()}, ${startDate.getFullYear()}`;
     }
-
     if (sameYear) {
-      // Jan 29 – Feb 3, 2025
-      const startStr = startDate.toLocaleDateString('en-US', {
+      const s = startDate.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
       });
-      const endStr = endDate.toLocaleDateString('en-US', {
+      const e = endDate.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
       });
-      return `${startStr} – ${endStr}, ${startDate.getFullYear()}`;
+      return `${s} – ${e}, ${startDate.getFullYear()}`;
     }
-
-    // Dec 30, 2025 – Jan 2, 2026
-    const startStr = startDate.toLocaleDateString('en-US', {
+    const s = startDate.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     });
-    const endStr = endDate.toLocaleDateString('en-US', {
+    const e = endDate.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     });
-    return `${startStr} – ${endStr}`;
+    return `${s} – ${e}`;
   }
+
+  const backHref = useMemo(() => {
+    const base = `/dashboard/${destination}`;
+    return tripId ? `${base}?tripId=${encodeURIComponent(tripId)}` : base;
+  }, [destination, tripId]);
 
   return (
     <div className="min-h-screen flex flex-row relative bg-gray-50">
@@ -272,7 +458,7 @@ export default function PlanGeneratorPage() {
       </div>
 
       <button
-        onClick={() => router.push(`/dashboard/${destination}`)}
+        onClick={() => router.push(backHref)}
         className="absolute top-4 left-4 z-30 p-2 bg-white shadow-md rounded-xl"
       >
         <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -285,30 +471,47 @@ export default function PlanGeneratorPage() {
         <Info className="w-5 h-5 text-blue-700" />
       </button>
 
+      {/* Sidebar */}
       <div className="w-2/5 sm:w-2/5 bg-white pt-20 p-4 overflow-y-auto max-h-screen">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-4">
           <Plus className="w-4 h-4 text-blue-500" /> Activities
         </h2>
-        <div className="space-y-3">
-          {activities.map((activity) => (
-            <div
-              key={activity.id}
-              draggable
-              onDragStart={() => setDragItem(activity)}
-              className={`p-3 rounded-xl border-2 border-dashed cursor-move text-xs hover:shadow-md ${activity.color}`}
-            >
-              <div className="flex justify-between mb-1">
-                <h3 className="font-semibold text-gray-800">{activity.name}</h3>
-                <Clock className="w-4 h-4 opacity-60" />
-              </div>
-              <p className="text-[10px] opacity-75 text-gray-700">
-                {activity.duration}
-              </p>
-            </div>
-          ))}
-        </div>
+
+        {loadingActivities ? (
+          <p className="text-xs text-gray-500">Loading your saved places…</p>
+        ) : !activities.length ? (
+          <p className="text-xs text-gray-500">
+            You haven&apos;t added any activities yet. Go to Food &amp; or
+            Places to Visit and tap “Add to trip.”
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {activities.map((activity) => {
+              const pid = normalizePlaceId(activity.placeId);
+              const isScheduled = scheduledIds.has(pid);
+              return (
+                <div
+                  key={activity.id}
+                  draggable
+                  onDragStart={() => setDragItem(activity)}
+                  className={`p-3 rounded-xl border-2 border-dashed cursor-move text-xs hover:shadow-md ${activity.tailwindColor}`}
+                  title={isScheduled ? 'Scheduled' : 'Drag into calendar'}
+                >
+                  <div className="flex justify-between mb-1">
+                    <h3 className="font-semibold text-gray-800">
+                      {activity.name} {isScheduled ? '• (inPlanner)' : ''}
+                    </h3>
+                    <Clock className="w-4 h-4 opacity-60" />
+                  </div>
+                  <p className="text-[10px] opacity-75 text-gray-700">1 hour</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
+      {/* Calendar */}
       <div className="w-3/5 sm:w-3/5 pt-20 p-4 flex flex-col">
         <DnDCalendar
           selectable
@@ -340,18 +543,21 @@ export default function PlanGeneratorPage() {
           <button
             onClick={() => setShowClearConfirm(true)}
             className="px-4 py-2 border border-red-300 rounded-xl text-red-600 hover:bg-gray-50"
+            disabled={saving}
           >
             Clear All
           </button>
           <button
             onClick={handleDone}
-            className="px-4 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600"
+            className="px-4 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600 disabled:opacity-60"
+            disabled={saving}
           >
-            Done
+            {saving ? 'Saving…' : 'Save'}
           </button>
         </div>
       </div>
 
+      {/* Tips modal */}
       {showTips && (
         <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-40">
           <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 relative">
@@ -379,6 +585,7 @@ export default function PlanGeneratorPage() {
         </div>
       )}
 
+      {/* Clear confirm */}
       {showClearConfirm && (
         <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-40">
           <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 relative">
@@ -402,7 +609,11 @@ export default function PlanGeneratorPage() {
                 Cancel
               </button>
               <button
-                onClick={handleClearAll}
+                onClick={() => {
+                  setEvents([]);
+                  setScheduledIds(new Set());
+                  setShowClearConfirm(false);
+                }}
                 className="flex-1 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600"
               >
                 Confirm

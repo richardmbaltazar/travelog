@@ -1,12 +1,18 @@
-/* ======================================================================= *
- * FILE: app/(your-segment)/[destination]/places/page.js  (or similar)
- * PURPOSE: Infinite scroll + hydrate, but NEVER call details with fake IDs
- * ======================================================================= */
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Filter, MapPin, Star, DollarSign } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
+import {
+  Search,
+  Filter,
+  MapPin,
+  Star,
+  DollarSign,
+  Plus,
+  Check,
+  Loader2,
+} from 'lucide-react';
+import { useParams, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { getIdToken } from '@/utils/getIdToken';
 
 /* ---------- helpers: slug ----------- */
@@ -16,7 +22,7 @@ const safeDecodeSlug = (s = '') => {
     let cur = decodeURIComponent(prev);
     while (cur !== prev) {
       prev = cur;
-      cur = decodeURIComponent(prev);
+      cur = decodeURIComponent(cur);
     }
     return cur;
   } catch {
@@ -67,8 +73,10 @@ const googlePriceToDollar = (v) => {
 
 const FALLBACK_IMG =
   'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/512px-No_image_available.svg.png';
+
 const buildPhotoUrl = (photoName) =>
   photoName ? `/api/maps/img/${encodeURIComponent(photoName)}` : FALLBACK_IMG;
+
 const metersToMiles = (m) => (typeof m === 'number' ? m / 1609.344 : null);
 const bucketStars = (r) =>
   typeof r !== 'number'
@@ -100,37 +108,71 @@ const hasExcludedType = (types) =>
   Array.isArray(types) &&
   types.some((t) => EXCLUDE_TYPES.has(String(t).toLowerCase()));
 
-/* ---------- utilities to unwrap + keying ---------- */
-// Your backend sometimes returns DB docs like { place: {...} }.
-// asPlace unwraps that to the actual Google place object.
-const asPlace = (x) => (x && x.place ? x.place : x);
-
-// A *React/UI key* that can fall back to a synthetic key.
-// DO NOT use this for the details endpoint!
-const deriveKey = (pLike) => {
-  const p = asPlace(pLike);
-  return (
-    p?.id ||
-    p?.placeId ||
-    `${p?.displayName?.text || p?.title || p?.name || ''}|${
-      p?.formattedAddress || p?.shortFormattedAddress || p?.vicinity || ''
-    }`
-  );
-};
-
-// Real Google place IDs are URL-safe (letters, digits, _ and -) and do not contain '|'
+/* ---------- id utils ---------- */
 const looksLikePlaceId = (v) =>
   typeof v === 'string' &&
   v.length >= 10 &&
   v.indexOf('|') === -1 &&
   /^[A-Za-z0-9_-]+$/.test(v);
 
+const normalizePlaceId = (v) =>
+  typeof v === 'string' ? v.replace(/^places\//, '') : v;
+
+/** Extract a usable Google Place ID from a place object (or its photo). */
+function derivePlaceIdFromPlace(p) {
+  const a = p?.placeId || p?.id || p?.name;
+  if (a && looksLikePlaceId(normalizePlaceId(a))) return normalizePlaceId(a);
+  const photoName = p?.photos?.[0]?.name;
+  if (typeof photoName === 'string') {
+    const m = photoName.match(/^places\/([^/]+)/);
+    if (m?.[1] && looksLikePlaceId(m[1])) return m[1];
+  }
+  return null;
+}
+
+/** Extract place id back from our proxied image URL `/api/maps/img/<encoded>` */
+function derivePlaceIdFromImgUrl(url) {
+  try {
+    const prefix = '/api/maps/img/';
+    const idx = url.indexOf(prefix);
+    if (idx === -1) return null;
+    const enc = url.slice(idx + prefix.length).split('?')[0];
+    const decoded = decodeURIComponent(enc);
+    const m = decoded.match(/^places\/([^/]+)/);
+    if (m?.[1] && looksLikePlaceId(m[1])) return m[1];
+  } catch {}
+  return null;
+}
+
+/* ---------- unwrap + keying ---------- */
+const asPlace = (x) => (x && x.place ? x.place : x);
+const deriveKey = (pLike) => {
+  const p = asPlace(pLike);
+  return (
+    p?.id ||
+    p?.placeId ||
+    p?.name ||
+    `${p?.displayName?.text || p?.title || p?.name || ''}|${p?.formattedAddress || p?.shortFormattedAddress || p?.vicinity || ''}`
+  );
+};
+
+/* ---------- token helper ---------- */
+async function getTokenSafe() {
+  try {
+    const t = await getIdToken();
+    return t || null;
+  } catch {
+    return null;
+  }
+}
+
 /* ---------- component ---------- */
 const ACTIVITY_QUERY = 'things to do';
 
 export default function PlacesFilterApp() {
-  const router = useRouter();
   const { destination } = useParams();
+  const searchParams = useSearchParams();
+  const tripId = searchParams.get('tripId') || '';
 
   const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = useMemo(() => safeDecodeSlug(raw), [raw]);
@@ -139,31 +181,24 @@ export default function PlacesFilterApp() {
     [cityDecoded]
   );
 
-  // client filters (local only; backend uses uid+city+activity for paging)
   const [filters, setFilters] = useState({
     price: [],
     distance: [],
     rating: [],
   });
   const [searchTerm, setSearchTerm] = useState('');
-  const handleFilterChange = (category, value) => {
-    setFilters((prev) => ({
-      ...prev,
-      [category]: prev[category].includes(value)
-        ? prev[category].filter((x) => x !== value)
-        : [...prev[category], value],
-    }));
-  };
-  const clearAllFilters = () =>
-    setFilters({ price: [], distance: [], rating: [] });
 
-  // networking state
   const [items, setItems] = useState([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [err, setErr] = useState('');
 
-  // infinite scroll machinery
+  const [plannerSet, setPlannerSet] = useState(new Set());
+  const [addingMap, setAddingMap] = useState({});
+  const [toast, setToast] = useState('');
+
+  const loggedIdsRef = useRef(new Set());
+
   const scrollRef = useRef(null);
   const sentinelRef = useRef(null);
   const idsRef = useRef(new Set());
@@ -180,27 +215,67 @@ export default function PlacesFilterApp() {
     if (el) el.remove();
   }, []);
 
-  // map raw → card item
+  /* ---- load planner for this trip ---- */
+  useEffect(() => {
+    let abort = false;
+    (async () => {
+      if (!tripId) return;
+      const token = await getTokenSafe();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      try {
+        const r = await fetch('/api/trips', { headers, cache: 'no-store' });
+        if (!r.ok) throw new Error(`Trips list failed (${r.status})`);
+        const data = await r.json();
+        const trips = Array.isArray(data) ? data : data?.trips || [];
+        const trip = trips.find((t) => t._id === tripId || t.id === tripId);
+        if (trip && !abort) {
+          const ids = new Set(
+            (trip.planner || []).map((p) => normalizePlaceId(p.placeId))
+          );
+          setPlannerSet(ids);
+        }
+      } catch (e) {
+        console.warn('[Places] /api/trips error', e);
+      }
+    })();
+    return () => {
+      abort = true;
+    };
+  }, [tripId]);
+
+  /* ---- map raw → card item ---- */
   const toItem = (pLike, existing) => {
     const p = asPlace(pLike);
-    const realPlaceId = p?.id || p?.placeId || existing?.placeId || null;
+    let placeId =
+      derivePlaceIdFromPlace(p) ||
+      derivePlaceIdFromImgUrl(existing?.image || '') ||
+      null;
+
     const photoRef = p?.photos?.[0]?.name || null;
     const initialImage = photoRef ? buildPhotoUrl(photoRef) : FALLBACK_IMG;
 
+    if (!placeId && photoRef) {
+      placeId = derivePlaceIdFromImgUrl(buildPhotoUrl(photoRef)) || null;
+    }
+    placeId = placeId ? normalizePlaceId(placeId) : null;
+
+    // NEW: derive a display price tag if we didn't have one
+    const derivedPrice =
+      existing?.priceTag ??
+      googlePriceToDollar(
+        p?.priceLevel ?? p?.priceRange ?? p?.price ?? p?.currentPrice ?? null
+      );
+
     return {
-      // React/dedupe key
       id: deriveKey(p),
-
-      // Real Google place id used for details endpoint
-      placeId: realPlaceId,
-
+      placeId,
       name: p?.displayName?.text || p?.title || p?.name || 'Unknown',
       address:
         p?.formattedAddress || p?.shortFormattedAddress || p?.vicinity || '',
       image: existing?.image || initialImage,
       rating:
         typeof p?.rating === 'number' ? p.rating : (existing?.rating ?? null),
-      priceTag: existing?.priceTag ?? '$',
+      priceTag: derivedPrice,
       distanceMiles:
         typeof p?.distanceMeters === 'number'
           ? metersToMiles(p.distanceMeters)
@@ -222,15 +297,16 @@ export default function PlacesFilterApp() {
     };
   };
 
-  // backend fetch — same route each time; backend advances nextPageToken if query unchanged
+  /* ---- backend fetch ---- */
   async function fetchPage() {
+    const token = await getIdToken();
     const res = await fetch(
       `/api/maps/activities/${encodeURIComponent(cityDecoded)}`,
       {
         cache: 'no-store',
         headers: {
           activityType: ACTIVITY_QUERY,
-          authorization: `Bearer ${await getIdToken()}`,
+          authorization: `Bearer ${token}`,
         },
       }
     );
@@ -248,7 +324,7 @@ export default function PlacesFilterApp() {
     return Array.isArray(data?.places) ? data.places : [];
   }
 
-  // load more (initial & subsequent)
+  /* ---- load more ---- */
   const loadMore = async (isInitial = false) => {
     if (fetchingRef.current) return;
     if (!isInitial && !canLoadMoreRef.current) return;
@@ -260,7 +336,6 @@ export default function PlacesFilterApp() {
 
     try {
       const rawPlaces = await fetchPage();
-
       if (rawPlaces.length === 0) {
         canLoadMoreRef.current = false;
       }
@@ -286,7 +361,6 @@ export default function PlacesFilterApp() {
 
       setItems([...byId.values()]);
 
-      // If page returned items but none were added (dupes/excluded), try a couple more pages
       if (rawPlaces.length > 0 && added === 0) {
         emptyPagesRef.current += 1;
         if (emptyPagesRef.current < 3) {
@@ -301,6 +375,7 @@ export default function PlacesFilterApp() {
       }
     } catch (e) {
       setErr(e?.message || 'Failed to load places');
+      console.warn('[Places] loadMore error', e);
     } finally {
       fetchingRef.current = false;
       setInitialLoading(false);
@@ -308,7 +383,7 @@ export default function PlacesFilterApp() {
     }
   };
 
-  // reset when query (uid+city+activity) changes
+  /* ---- reset when query changes ---- */
   useEffect(() => {
     if (!cityDecoded) return;
     idsRef.current = new Set();
@@ -320,7 +395,7 @@ export default function PlacesFilterApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queryKey]);
 
-  // IntersectionObserver for infinite scroll
+  /* ---- observers ---- */
   useEffect(() => {
     const root = scrollRef.current;
     const target = sentinelRef.current;
@@ -341,7 +416,6 @@ export default function PlacesFilterApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialLoading, loadingMore, queryKey]);
 
-  // onScroll fallback
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -358,200 +432,123 @@ export default function PlacesFilterApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialLoading, loadingMore, queryKey]);
 
-  /* ---------- hydration (details) ---------- */
-  const eqItem = (a, b) =>
-    a &&
-    b &&
-    a.id === b.id &&
-    a.placeId === b.placeId &&
-    a.image === b.image &&
-    a.priceTag === b.priceTag &&
-    a.rating === b.rating &&
-    a.lat === b.lat &&
-    a.lng === b.lng &&
-    a.distanceMiles === b.distanceMiles &&
-    a.name === b.name &&
-    a.address === b.address;
-
-  const hydratingRef = useRef(false);
-
-  useEffect(() => {
-    let abort = false;
-
-    const needsHydration = items.some((it) => {
-      const imageMissing =
-        (!it.image || it.image === FALLBACK_IMG) && !it._noPhoto;
-      const metaMissing =
-        it.priceTag == null ||
-        typeof it.rating !== 'number' ||
-        !it.lat ||
-        !it.lng ||
-        !Array.isArray(it.types) ||
-        !it.address ||
-        !it.name;
-      return imageMissing || metaMissing;
-    });
-
-    if (!items.length || !needsHydration || hydratingRef.current) return;
-    hydratingRef.current = true;
-
-    const chunk = (arr, n) =>
-      Array.from({ length: Math.ceil(arr.length / n) }, (_, i) =>
-        arr.slice(i * n, i * n + n)
-      );
-
-    async function hydrateBatch(batch) {
-      return Promise.all(
-        batch.map(async (it) => {
-          // ✨ ONLY call details if we truly have a Google Place ID
-          const detailsId = it.placeId;
-          if (!looksLikePlaceId(detailsId)) {
-            return { ...it, _noDetails: true };
-          }
-
-          const needImage = !it.image || it.image === FALLBACK_IMG;
-
-          const readFromPlace = (place) => {
-            const photoRef = place?.photos?.[0]?.name || null;
-            const photoUrl =
-              needImage && photoRef ? buildPhotoUrl(photoRef) : it.image;
-            const types = Array.isArray(place?.types)
-              ? place.types
-              : it.types || [];
-
-            return {
-              ...it,
-              name:
-                place?.displayName?.text ||
-                place?.title ||
-                it.name ||
-                'Unknown',
-              address:
-                place?.formattedAddress ||
-                place?.shortFormattedAddress ||
-                place?.vicinity ||
-                it.address ||
-                '',
-              image: photoRef ? photoUrl : it.image || FALLBACK_IMG,
-              _noPhoto: photoRef ? false : it._noPhoto || true,
-              rating:
-                typeof place?.rating === 'number'
-                  ? place.rating
-                  : (it.rating ?? null),
-              priceTag:
-                googlePriceToDollar(place?.priceLevel) ?? it.priceTag ?? '$',
-              lat:
-                place?.location?.latitude ??
-                place?.location?.lat ??
-                it.lat ??
-                null,
-              lng:
-                place?.location?.longitude ??
-                place?.location?.lng ??
-                it.lng ??
-                null,
-              types,
-            };
-          };
-
-          const ck = keyPlace(detailsId);
-          const cached = readCache(ck);
-          if (cached) return readFromPlace(cached);
-
-          try {
-            const res = await fetch(
-              `/api/maps/place/${encodeURIComponent(detailsId)}`,
-              { cache: 'no-store' }
-            );
-            if (!res.ok)
-              throw new Error(`Place details failed (${res.status})`);
-            const j = await res.json();
-            const place = j?.place || j;
-            writeCache(ck, place);
-            return readFromPlace(place);
-          } catch {
-            return { ...it, _detailsError: true };
-          }
-        })
-      );
+  /* ---------- Add to planner ---------- */
+  const addToPlanner = async (placeId) => {
+    if (!tripId) {
+      setToast('Missing trip — go back and Search again');
+      return;
+    }
+    const pid = normalizePlaceId(placeId);
+    if (!looksLikePlaceId(pid)) {
+      setToast('Invalid place id');
+      return;
+    }
+    const token = await getTokenSafe();
+    if (!token) {
+      setToast('Please sign in to save places');
+      return;
+    }
+    if (plannerSet.has(pid)) {
+      setToast('Already in this trip');
+      return;
     }
 
-    (async () => {
-      const batches = chunk(items, 6);
-      let updated = items.slice();
+    setAddingMap((m) => ({ ...m, [pid]: true }));
+    try {
+      const body = { tripId, placeId: pid };
+      const res = await fetch('/api/trips/plan', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok)
+        throw new Error(payload?.message || `Failed to add (${res.status})`);
 
-      for (const part of batches) {
-        if (abort) break;
-        const hydrated = await hydrateBatch(part);
-        for (let i = 0; i < part.length; i++) {
-          const idx = updated.findIndex((x) => x.id === part[i].id);
-          if (idx >= 0 && !eqItem(updated[idx], hydrated[i])) {
-            updated[idx] = hydrated[i];
-          }
-        }
-        await new Promise((r) => setTimeout(r, 0));
+      const tripDoc = payload?.trip || payload;
+      const newSet = new Set(
+        (tripDoc?.planner || []).map((p) => normalizePlaceId(p.placeId))
+      );
+      setPlannerSet(newSet);
+      setToast('Added to trip');
+    } catch (e) {
+      console.warn('[Places] addToPlanner error', e);
+      setToast(e?.message || 'Error adding to trip');
+    } finally {
+      setAddingMap((m) => {
+        const n = { ...m };
+        delete n[pid];
+        return n;
+      });
+      setTimeout(() => setToast(''), 1400);
+    }
+  };
+
+  /* ---------- filters + search (FIX) ---------- */
+  const filteredItems = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+
+    // distance tags like "< 5mi"
+    const distanceThresholds = (filters.distance || [])
+      .map((d) => {
+        const m = String(d).match(/<\s*(\d+)/);
+        return m ? parseFloat(m[1]) : null;
+      })
+      .filter((n) => typeof n === 'number' && !Number.isNaN(n));
+
+    const hasDistanceFilter = distanceThresholds.length > 0;
+    const priceSet = new Set(filters.price || []);
+    const ratingMins = filters.rating || [];
+
+    return (items || []).filter((it) => {
+      // search
+      if (term) {
+        const nameOk = (it.name || '').toLowerCase().includes(term);
+        const addrOk = (it.address || '').toLowerCase().includes(term);
+        const typesOk =
+          Array.isArray(it.types) &&
+          it.types.some((t) => String(t).toLowerCase().includes(term));
+        if (!(nameOk || addrOk || typesOk)) return false;
       }
 
-      // prune excluded after details
-      updated = updated.filter((u) => !hasExcludedType(u.types));
+      // price (exact match among selected)
+      if (priceSet.size > 0 && !priceSet.has(it.priceTag || '$')) return false;
 
-      setItems(updated);
-      hydratingRef.current = false;
-    })();
+      // distance (matches if within ANY selected threshold)
+      if (hasDistanceFilter) {
+        const miles =
+          typeof it.distanceMiles === 'number' ? it.distanceMiles : null;
+        if (miles == null) return false;
+        const within = distanceThresholds.some((th) => miles <= th);
+        if (!within) return false;
+      }
 
-    return () => {
-      abort = true;
-    };
-  }, [items, cityDecoded]);
+      // rating (treat each checkbox as "at least X★"; keep if matches ANY)
+      if (ratingMins.length > 0) {
+        const r = typeof it.rating === 'number' ? it.rating : null;
+        if (r == null) return false;
+        const ok = ratingMins.some((min) => r >= min);
+        if (!ok) return false;
+      }
 
-  /* ---------- client filtering ---------- */
-  const maxDistanceSelectedMiles = useMemo(() => {
-    if (!filters.distance.length) return null;
-    const nums = filters.distance
-      .map((d) => {
-        const m = d.match(/<\s*(\d+)\s*mi/i);
-        return m ? parseInt(m[1], 10) : null;
-      })
-      .filter((n) => typeof n === 'number');
-    return nums.length ? Math.max(...nums) : null;
-  }, [filters.distance]);
-
-  const selectedRatingBuckets = useMemo(
-    () => new Set(filters.rating),
-    [filters.rating]
-  );
-  const priceSelected = useMemo(() => new Set(filters.price), [filters.price]);
-
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      if (hasExcludedType(item.types)) return false;
-
-      const matchesSearch = (item.name || '')
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-
-      const tag = item.priceTag || '$';
-      const matchesPrice = priceSelected.size === 0 || priceSelected.has(tag);
-
-      const bucket = bucketStars(item.rating);
-      const matchesRating =
-        selectedRatingBuckets.size === 0 ||
-        (bucket != null && selectedRatingBuckets.has(bucket));
-
-      const matchesDistance =
-        maxDistanceSelectedMiles == null ||
-        (typeof item.distanceMiles === 'number' &&
-          item.distanceMiles <= maxDistanceSelectedMiles);
-
-      return matchesSearch && matchesPrice && matchesRating && matchesDistance;
+      return true;
     });
-  }, [
-    items,
-    searchTerm,
-    priceSelected,
-    selectedRatingBuckets,
-    maxDistanceSelectedMiles,
-  ]);
+  }, [items, filters, searchTerm]);
+
+  /* ---------- UI ---------- */
+  const handleFilterChange = (category, value) => {
+    setFilters((prev) => ({
+      ...prev,
+      [category]: prev[category].includes(value)
+        ? prev[category].filter((x) => x !== value)
+        : [...prev[category], value],
+    }));
+  };
+  const clearAllFilters = () =>
+    setFilters({ price: [], distance: [], rating: [] });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -673,13 +670,20 @@ export default function PlacesFilterApp() {
         {/* Main */}
         <div className="flex-[3] flex flex-col">
           <div className="bg-white border-b border-gray-200 px-6 py-4 relative">
-            <button
-              onClick={() => router.push(`/dashboard/${citySlug}`)}
-              className="absolute left-6 top-1/2 -translate-y-1/2 text-lg font-bold"
-              aria-label="Back"
-            >
-              &lt;
-            </button>
+            {/* Back via Link, preserving tripId if present */}
+            <div className="absolute left-6 top-1/2 -translate-y-1/2">
+              <Link
+                href={
+                  tripId
+                    ? `/dashboard/${citySlug}?tripId=${encodeURIComponent(tripId)}`
+                    : `/dashboard/${citySlug}`
+                }
+                aria-label="Back"
+                className="text-lg font-bold"
+              >
+                &lt;
+              </Link>
+            </div>
             <h1 className="text-xl font-semibold text-gray-900 text-center">
               Places {cityDecoded ? `in ${cityDecoded}` : ''}
             </h1>
@@ -692,53 +696,126 @@ export default function PlacesFilterApp() {
               <div className="text-center text-red-600">Error: {err}</div>
             ) : (
               <>
+                {toast && (
+                  <div className="fixed bottom-4 right-4 bg-black text-white text-sm px-3 py-2 rounded-lg shadow-md">
+                    {toast}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200"
-                    >
-                      <div className="aspect-[4/3] bg-gray-200 overflow-hidden">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <div className="p-4">
-                        <div className="flex items-start justify-between mb-2">
-                          <h3 className="font-semibold text-gray-900 flex-1">
-                            {item.name}
-                          </h3>
-                          {item.priceTag && (
-                            <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full ml-2">
-                              {item.priceTag}
-                            </span>
-                          )}
+                  {filteredItems.map((item) => {
+                    const pid = normalizePlaceId(item.placeId);
+                    const isAdded = pid && plannerSet.has(pid);
+                    const isAdding = !!addingMap[pid];
+                    const canAdd =
+                      !!tripId &&
+                      pid &&
+                      looksLikePlaceId(pid) &&
+                      !isAdded &&
+                      !isAdding;
+
+                    if (!loggedIdsRef.current.has(item.id + ':card')) {
+                      let reason = 'ok';
+                      if (!tripId) reason = 'missing tripId';
+                      else if (!pid) reason = 'missing placeId';
+                      else if (!looksLikePlaceId(pid))
+                        reason = 'bad placeId format';
+                      else if (isAdded) reason = 'already added';
+                      else if (isAdding) reason = 'adding';
+
+                      loggedIdsRef.current.add(item.id + ':card');
+                    }
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200"
+                      >
+                        <div className="aspect-[4/3] bg-gray-200 overflow-hidden">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                          />
                         </div>
-                        <div className="flex items-center justify-between text-sm">
-                          <div className="flex items-center space-x-1">
-                            <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                            <span className="text-gray-700 font-medium">
-                              {typeof item.rating === 'number'
-                                ? item.rating.toFixed(1)
-                                : '—'}
-                            </span>
+                        <div className="p-4">
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="font-semibold text-gray-900 flex-1">
+                              {item.name}
+                            </h3>
+                            {item.priceTag && (
+                              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full ml-2">
+                                {item.priceTag}
+                              </span>
+                            )}
                           </div>
-                          <div className="flex items-center text-gray-600">
-                            <MapPin className="w-3 h-3 mr-1" />
-                            <span
-                              className="text-xs truncate max-w-[180px]"
-                              title={item.address}
+                          <div className="flex items-center justify-between text-sm mb-3">
+                            <div className="flex items-center space-x-1">
+                              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                              <span className="text-gray-700 font-medium">
+                                {typeof item.rating === 'number'
+                                  ? item.rating.toFixed(1)
+                                  : '—'}
+                              </span>
+                            </div>
+                            <div className="flex items-center text-gray-600">
+                              <MapPin className="w-3 h-3 mr-1" />
+                              <span
+                                className="text-xs truncate max-w-[180px]"
+                                title={item.address}
+                              >
+                                {item.address || '—'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex">
+                            <button
+                              onClick={() => addToPlanner(pid)}
+                              disabled={!canAdd}
+                              className={
+                                'inline-flex items-center gap-2 text-xs px-3 py-2 rounded-lg border transition ' +
+                                (isAdded
+                                  ? 'bg-green-50 text-green-700 border-green-200 cursor-default'
+                                  : isAdding
+                                    ? 'text-blue-700 border-blue-200 bg-blue-50 cursor-wait'
+                                    : canAdd
+                                      ? 'text-blue-700 border-blue-200 hover:bg-blue-50'
+                                      : 'text-gray-400 border-gray-200 cursor-not-allowed')
+                              }
+                              title={
+                                !tripId
+                                  ? 'No trip in URL — go back to Search to create one'
+                                  : !pid
+                                    ? 'Missing place id'
+                                    : isAdded
+                                      ? 'Already in this trip'
+                                      : ''
+                              }
                             >
-                              {item.address || '—'}
-                            </span>
+                              {isAdded ? (
+                                <>
+                                  <Check className="w-4 h-4" />
+                                  In trip
+                                </>
+                              ) : isAdding ? (
+                                <>
+                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                  Adding…
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="w-4 h-4" />
+                                  Add to trip
+                                </>
+                              )}
+                            </button>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
 
                   {!filteredItems.length && (
                     <div className="col-span-full text-center text-gray-500">
@@ -764,7 +841,3 @@ export default function PlacesFilterApp() {
     </div>
   );
 }
-
-/* ======================================================================= *
- * END page.js
- * ======================================================================= */

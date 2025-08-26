@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Filter, MapPin, Star, DollarSign } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { getIdToken } from '@/utils/getIdToken';
 
 /* ---------- helpers: slug + tiny cache ----------- */
@@ -12,7 +13,7 @@ const safeDecodeSlug = (s = '') => {
     let cur = decodeURIComponent(prev);
     while (cur !== prev) {
       prev = cur;
-      cur = decodeURIComponent(prev);
+      cur = decodeURIComponent(cur);
     }
     return cur;
   } catch {
@@ -120,8 +121,9 @@ const looksLikePlaceId = (v) =>
   /^[A-Za-z0-9_-]+$/.test(v);
 
 export default function HotelFilterApp() {
-  const router = useRouter();
   const { destination } = useParams();
+  const searchParams = useSearchParams(); // ⬅️ get query params
+  const tripId = searchParams.get('tripId') || ''; // ⬅️ read tripId
 
   // city + slug
   const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
@@ -721,13 +723,20 @@ export default function HotelFilterApp() {
         {/* Main */}
         <div className="flex-[3] flex flex-col">
           <div className="bg-white border-b border-gray-200 px-6 py-4 relative">
-            <button
-              onClick={() => router.push(`/dashboard/${citySlug}`)}
-              className="absolute left-6 top-1/2 -translate-y-1/2 text-lg font-bold"
-              aria-label="Back"
-            >
-              &lt;
-            </button>
+            {/* ⬇️ Replaced button + router.push with Link and preserved tripId in the URL */}
+            <div className="absolute left-6 top-1/2 -translate-y-1/2">
+              <Link
+                href={
+                  tripId
+                    ? `/dashboard/${citySlug}?tripId=${encodeURIComponent(tripId)}`
+                    : `/dashboard/${citySlug}`
+                }
+                aria-label="Back"
+                className="text-lg font-bold"
+              >
+                &lt;
+              </Link>
+            </div>
             <h1 className="text-xl font-semibold text-gray-900 text-center">
               Hotels {cityDecoded ? `in ${cityDecoded}` : ''}
             </h1>
