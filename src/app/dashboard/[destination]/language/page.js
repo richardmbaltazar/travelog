@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { Montserrat } from 'next/font/google';
 import { getDashboardWithCache } from '@/lib/cityDataCache';
 
@@ -136,8 +137,9 @@ const buildSlugCandidates = (slug) => {
 };
 
 export default function LanguagePage() {
-  const router = useRouter();
   const { destination } = useParams(); // e.g. "San%20Diego"
+  const searchParams = useSearchParams();
+  const tripId = searchParams.get('tripId') || '';
   const city = useMemo(
     () =>
       (Array.isArray(destination) ? destination[0] : destination)
@@ -338,12 +340,12 @@ export default function LanguagePage() {
         </div>
 
         {/* Close -> go back to the previous page */}
-        <button
-          onClick={() => router.back()}
+        <Link
+          href={`/dashboard/${destination}?tripId=${encodeURIComponent(tripId)}`}
           className="absolute bottom-[-25px] right-2 text-md text-black hover:text-black"
         >
           Close
-        </button>
+        </Link>
       </div>
     </div>
   );

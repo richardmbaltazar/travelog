@@ -102,6 +102,8 @@ export async function DELETE(request) {
   const { tripId } = await request.json();
   try {
     const trip = await deleteTrip(authHeader, tripId);
+    // return something on successful deletion
+    return new Response(null, { status: 204 });
   } catch (err) {
     return new Response(
       JSON.stringify({ message: err.message || 'Server error' }),

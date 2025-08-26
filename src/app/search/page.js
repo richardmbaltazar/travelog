@@ -1,21 +1,24 @@
 'use client';
 
 import { useState } from 'react';
-import { usePlaneTransition } from '@/components/layout/PlaneTransition';
-import { FaPlane, FaArrowLeft } from 'react-icons/fa';
-import { HiChevronRight } from 'react-icons/hi';
+import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import BurgerMenu from '@/components/layout/burgerMenu';
-import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { Menu } from 'lucide-react';
+import { FaPlane, FaArrowLeft } from 'react-icons/fa';
+import { HiChevronRight } from 'react-icons/hi';
 import { motion } from 'framer-motion';
+import BurgerMenu from '@/components/layout/burgerMenu';
+import EditProfileOverlay from '@/components/layout/EditProfileOverlay';
+import { usePlaneTransition } from '@/components/layout/PlaneTransition';
+import { getIdToken } from '@/utils/getIdToken';
+
+import citiesData from '@/data/cities.json';
 
 const brandBlue = '#4EB6E9';
 
-// Mount a loader outside React so it persists across route change/transition
+/* ---------- global loader ----------- */
 function showGlobalLoader() {
   if (typeof document === 'undefined') return;
   if (document.getElementById('global-loading')) return;
@@ -39,46 +42,161 @@ function showGlobalLoader() {
   `;
 
   const style = document.createElement('style');
-  style.innerHTML = `
-    @keyframes global-spin { to { transform: rotate(360deg); } }
-  `;
+  style.innerHTML = `@keyframes global-spin { to { transform: rotate(360deg); } }`;
 
   el.appendChild(style);
   el.appendChild(spinner);
   document.body.appendChild(el);
 }
+function hideGlobalLoader() {
+  if (typeof document === 'undefined') return;
+  const el = document.getElementById('global-loading');
+  if (el) el.remove();
+}
+
+/* ---------- city resolver (from local JSON) ----------- */
+function normalize(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\bcity\b/g, '')
+    .trim();
+}
+
+function alias(input) {
+  // quick common shorthands
+  const n = normalize(input);
+  const map = {
+    nyc: 'new york',
+    la: 'los angeles',
+    sf: 'san francisco',
+    hk: 'hong kong',
+    hcmc: 'ho chi minh',
+    saigon: 'ho chi minh',
+  };
+  return map[n] || input;
+}
+
+/** Returns { id, cityName } if found, else null */
+function findCityByName(toInput) {
+  if (!toInput) return null;
+  const withAlias = alias(toInput);
+
+  // Flatten/normalize the data list once
+  const list = Array.isArray(citiesData) ? citiesData : [];
+  const normInput = normalize(withAlias);
+
+  // 1) exact normalized match
+  let found = list.find((c) => normalize(c.city) === normInput);
+
+  // 2) starts-with / contains
+  if (!found) {
+    found = list.find((c) => normalize(c.city).startsWith(normInput));
+  }
+  if (!found) {
+    found = list.find((c) => normalize(c.city).includes(normInput));
+  }
+
+  if (!found) return null;
+
+  const id = (found?._id && (found._id.$oid || found._id)) || found.id || null;
+
+  return id ? { id: String(id), cityName: found.city } : null;
+}
 
 export default function SearchPage() {
+  // You can change these defaults to anything present in cities.json
   const [from, setFrom] = useState('New York');
-  const [to, setTo] = useState('California');
+  const [to, setTo] = useState('San Diego');
   const [startDate, setStartDate] = useState('2025-01-05');
   const [endDate, setEndDate] = useState('2025-01-16');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [user] = useAuthState(auth);
-  const router = useRouter();
 
   const { startPlaneTransition } = usePlaneTransition();
 
-  const handleSearch = () => {
-    const destinationEncoded = encodeURIComponent(to.trim());
-    localStorage.setItem('travelogStartDate', startDate);
-    localStorage.setItem('travelogEndDate', endDate);
+  // Next.js Link target; updated after we create the trip
+  const [nextHref, setNextHref] = useState('#');
 
-    // Paint global loader first, then start the plane transition on next frame
-    showGlobalLoader();
-    requestAnimationFrame(() => {
-      startPlaneTransition(`/dashboard/${destinationEncoded}`);
-    });
+  const handleSearchClick = async (e) => {
+    e.preventDefault();
+
+    try {
+      if (!user) {
+        alert('Please sign in first.');
+        return;
+      }
+
+      showGlobalLoader();
+
+      const idToken = await getIdToken();
+      if (!idToken) throw new Error('Missing auth token');
+
+      // Resolve destination against local cities.json
+      const match = findCityByName(to);
+      const destinationId = match?.id || null;
+      const displayCity = match?.cityName || to?.trim() || 'Trip';
+
+      // Build title and create the trip
+      const title = `${displayCity} (${startDate} → ${endDate})`;
+
+      const res = await fetch('/api/trips', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          title,
+          destination: destinationId,
+          startDate,
+          endDate,
+          planner: [],
+          travelerIds: [],
+        }),
+      });
+
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j?.message || `Create trip failed (${res.status})`);
+      }
+
+      const data = await res.json();
+      const tripId = data?.tripId ?? data?.id ?? data?.trip?._id ?? data?._id;
+
+      // Persist dates for downstream pages that might still read from localStorage
+      localStorage.setItem('travelogStartDate', startDate);
+      localStorage.setItem('travelogEndDate', endDate);
+
+      // Build target URL (consistent with your “View” page)
+      const citySlug = encodeURIComponent(displayCity);
+      const href = `/dashboard/${citySlug}/plan?start=${startDate}&end=${endDate}&tripId=${encodeURIComponent(
+        String(tripId || '')
+      )}`;
+
+      setNextHref(href);
+
+      // Plane animation then navigate (keeping Link instead of router)
+      requestAnimationFrame(() => {
+        startPlaneTransition(href);
+        window.location.href = href;
+      });
+    } catch (err) {
+      hideGlobalLoader();
+      alert(err?.message || 'Could not create trip');
+    }
   };
 
   return (
     <div className="relative min-h-screen bg-[#fefaf6] font-sans overflow-hidden">
       {/* === Top Bar === */}
       <div className="flex justify-between items-center px-4 pt-6">
-        <button onClick={() => router.push('/')} className="text-xl text-black">
+        <Link href="/" className="text-xl text-black">
           <FaArrowLeft />
-        </button>
+        </Link>
+
         <button
           onClick={() => setIsMenuOpen(true)}
           className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
@@ -203,16 +321,16 @@ export default function SearchPage() {
             </div>
           </div>
 
-          {/* Search CTA */}
-          <motion.button
-            onClick={handleSearch}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full text-white font-bold py-3 rounded-full text-lg"
+          {/* Search CTA (Link; we intercept to create trip first) */}
+          <Link
+            href={nextHref || '#'}
+            onClick={handleSearchClick}
+            className="block text-center w-full text-white font-bold py-3 rounded-full text-lg"
             style={{ backgroundColor: brandBlue }}
+            prefetch={false}
           >
             Search
-          </motion.button>
+          </Link>
         </div>
       </motion.div>
 

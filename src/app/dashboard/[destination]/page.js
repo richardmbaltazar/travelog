@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { auth } from '@/lib/firebase';
 import { useAuthState } from 'react-firebase-hooks/auth';
@@ -26,6 +26,7 @@ import {
   User,
   BookOpen,
   Menu,
+  X,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getDashboardWithCache } from '@/lib/cityDataCache';
@@ -64,7 +65,20 @@ function showGlobalLoader() {
 export default function DashboardPage() {
   const router = useRouter();
   const { destination } = useParams();
+  const searchParams = useSearchParams();
   const [user, authLoading] = useAuthState(auth);
+
+  // tripId from URL
+  const tripId = searchParams.get('tripId') || '';
+
+  // Helper to append tripId to any internal href
+  const withTrip = useMemo(() => {
+    return (href) => {
+      if (!tripId) return href;
+      const hasQuery = href.includes('?');
+      return `${href}${hasQuery ? '&' : '?'}tripId=${encodeURIComponent(tripId)}`;
+    };
+  }, [tripId]);
 
   // Canonical decoded city (for display / fetching)
   const decodedCity = useMemo(
@@ -81,6 +95,9 @@ export default function DashboardPage() {
   // sheet/menu state
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
+
+  // NEW: hero expand state
+  const [heroOpen, setHeroOpen] = useState(false);
 
   // city & weather state
   const [cityData, setCityData] = useState(null);
@@ -115,20 +132,19 @@ export default function DashboardPage() {
     requestAnimationFrame(() => router.push(href));
   };
 
-  // Compute plan href from localStorage
+  // Compute plan href from localStorage (+ keep tripId)
   useEffect(() => {
     const start = localStorage.getItem('travelogStartDate');
     const end = localStorage.getItem('travelogEndDate');
     if (start && end) {
-      setPlanHref(
-        `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
-          start
-        )}&end=${encodeURIComponent(end)}`
-      );
+      const base = `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
+        start
+      )}&end=${encodeURIComponent(end)}`;
+      setPlanHref(withTrip(base));
     } else {
       setPlanHref(null);
     }
-  }, [citySlug]);
+  }, [citySlug, withTrip]);
 
   const truncate = (text, maxLength) =>
     text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
@@ -399,6 +415,26 @@ export default function DashboardPage() {
     }
   };
 
+  // (optional) lock page scroll when modal open
+  useEffect(() => {
+    if (!heroOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [heroOpen]);
+
+  // (optional) close on Escape
+  useEffect(() => {
+    if (!heroOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setHeroOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [heroOpen]);
+
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
@@ -423,9 +459,14 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Hero Section */}
+      {/* Hero Section (click to expand) */}
       <div className="relative px-6 pt-8 pb-6">
-        <div className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6">
+        <button
+          type="button"
+          onClick={() => setHeroOpen(true)}
+          className="relative w-full h-64 rounded-3xl overflow-hidden shadow-2xl mb-6 text-left cursor-pointer focus:outline-none focus:ring-4 focus:ring-sky-300"
+          aria-label="Open city overview"
+        >
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10" />
           <Image
             src={heroSrc}
@@ -447,11 +488,11 @@ export default function DashboardPage() {
                   : truncate(heroSummary, 150)}
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Weather Card (as Link) */}
         <Link
-          href={`/dashboard/${citySlug}/weather`}
+          href={withTrip(`/dashboard/${citySlug}/weather`)}
           onClick={showGlobalLoader}
           className="w-full block bg-gradient-to-r from-[#6EC5F8] to-[#3CA1DA] rounded-2xl p-6 text-white shadow-lg mb-6 transition-all duration-200 transform hover:scale-105"
           prefetch
@@ -504,7 +545,7 @@ export default function DashboardPage() {
             return (
               <Link
                 key={idx}
-                href={action.href}
+                href={withTrip(action.href)}
                 onClick={showGlobalLoader}
                 className={`${action.size} group rounded-2xl ${c.bg} border ${c.border} p-6 shadow-sm flex flex-col justify-between transition-all duration-200 transform-gpu hover:scale-105 hover:shadow-md ${c.hoverBg} ${c.hoverBorder}`}
                 prefetch
@@ -524,7 +565,7 @@ export default function DashboardPage() {
           {additionalFeatures.map((feature, idx) => {
             const Icon = feature.icon;
             const c = feature.colors;
-            const href = feature.href;
+            const href = feature.href && withTrip(feature.href);
             return href ? (
               <Link
                 key={idx}
@@ -579,7 +620,7 @@ export default function DashboardPage() {
         <div className="flex justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
           <Link
-            href={`/dashboard/${citySlug}/reviews`}
+            href={withTrip(`/dashboard/${citySlug}/reviews`)}
             onClick={showGlobalLoader}
             className="text-sm font-medium hover:underline"
             style={{ color: brandBlue }}
@@ -629,6 +670,80 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+
+      {/* Hero Dialog (expanded description) */}
+      <AnimatePresence>
+        {heroOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[60] bg-black/60"
+              onClick={() => setHeroOpen(false)}
+            />
+
+            {/* Dialog */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="hero-dialog-title"
+            >
+              <div className="relative w-full max-w-3xl bg-white rounded-3xl overflow-hidden shadow-2xl">
+                {/* Close */}
+                <button
+                  type="button"
+                  onClick={() => setHeroOpen(false)}
+                  className="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/60 text-white hover:bg-black/70"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                {/* Image header */}
+                <div className="relative h-64 sm:h-80">
+                  <Image
+                    src={heroSrc}
+                    alt={`${decodedCity} header`}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-14 text-white">
+                    <h2
+                      id="hero-dialog-title"
+                      className="text-2xl sm:text-3xl font-bold"
+                    >
+                      {decodedCity}
+                      {cityData?.country ? `, ${cityData.country}` : ''}
+                    </h2>
+                  </div>
+                </div>
+
+                {/* Full description */}
+                <div className="p-6 max-h-[55vh] overflow-y-auto">
+                  {cityLoading ? (
+                    <p className="text-gray-500">Loading city overview…</p>
+                  ) : cityError ? (
+                    <p className="text-gray-500">No summary available.</p>
+                  ) : (
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                      {heroSummary}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* BurgerMenu and EditProfileOverlay*/}
       <AnimatePresence>
