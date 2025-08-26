@@ -83,34 +83,36 @@ function findCityByName(toInput) {
   if (!toInput) return null;
   const withAlias = alias(toInput);
 
-  // Flatten/normalize the data list once
   const list = Array.isArray(citiesData) ? citiesData : [];
   const normInput = normalize(withAlias);
 
-  // 1) exact normalized match
   let found = list.find((c) => normalize(c.city) === normInput);
-
-  // 2) starts-with / contains
-  if (!found) {
-    found = list.find((c) => normalize(c.city).startsWith(normInput));
-  }
-  if (!found) {
-    found = list.find((c) => normalize(c.city).includes(normInput));
-  }
-
+  if (!found) found = list.find((c) => normalize(c.city).startsWith(normInput));
+  if (!found) found = list.find((c) => normalize(c.city).includes(normInput));
   if (!found) return null;
 
   const id = (found?._id && (found._id.$oid || found._id)) || found.id || null;
-
   return id ? { id: String(id), cityName: found.city } : null;
 }
 
+/* ---------- local date helpers (avoid UTC off-by-one) ----------- */
+const toLocalDateInput = (d) => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+const today = new Date();
+const tomorrow = new Date(today);
+tomorrow.setDate(today.getDate() + 1);
+
 export default function SearchPage() {
-  // You can change these defaults to anything present in cities.json
-  const [from, setFrom] = useState('New York');
+  // FROM is fixed + not editable now
+  const FROM_LABEL = 'Home';
+
   const [to, setTo] = useState('San Diego');
-  const [startDate, setStartDate] = useState('2025-01-05');
-  const [endDate, setEndDate] = useState('2025-01-16');
+  const [startDate, setStartDate] = useState(toLocalDateInput(today)); // today
+  const [endDate, setEndDate] = useState(toLocalDateInput(tomorrow)); // tomorrow
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [user] = useAuthState(auth);
@@ -248,16 +250,10 @@ export default function SearchPage() {
             style={{ borderColor: `${brandBlue}4D` }}
           />
 
-          {/* From */}
+          {/* From (fixed, not editable) */}
           <div className="mt-10">
             <p className="text-xs font-semibold text-gray-500 mb-1">FROM</p>
-            <input
-              type="text"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              className="w-full text-xl font-bold bg-transparent focus:outline-none"
-              placeholder="Enter origin"
-            />
+            <div className="w-full text-xl font-bold">{FROM_LABEL}</div>
           </div>
 
           {/* Plane divider */}
@@ -290,7 +286,7 @@ export default function SearchPage() {
             />
           </div>
 
-          {/* Dates */}
+          {/* Dates (defaults: today/tomorrow; still editable) */}
           <div>
             <p
               className="text-sm font-semibold mb-2"

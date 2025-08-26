@@ -347,11 +347,6 @@ export default function PrepPage() {
 
         setCurrencyInfo({
           exchangeRate: Number(data.currency?.exchangeRate) || 1,
-          paymentMethods: {
-            cash: { accepted: 'Widely used', icon: <Wallet /> },
-            card: { accepted: 'Major cities only', icon: <CreditCard /> },
-            mobile: { accepted: 'Limited', icon: <Smartphone /> },
-          },
         });
 
         setLastUpdated(new Date().toLocaleString());
@@ -605,29 +600,6 @@ export default function PrepPage() {
                   </span>
                 </div>
               )}
-            </div>
-
-            <div>
-              <h4 className="font-semibold text-gray-800 mb-2">
-                Payment Methods
-              </h4>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {currencyInfo &&
-                  Object.entries(currencyInfo.paymentMethods).map(
-                    ([method, { accepted, icon }]) => (
-                      <div
-                        key={method}
-                        className="border border-gray-200 rounded-lg p-4 text-center"
-                      >
-                        <div className="flex justify-center mb-2 text-gray-700">
-                          {icon}
-                        </div>
-                        <div className="font-medium capitalize">{method}</div>
-                        <div className="text-sm text-gray-500">{accepted}</div>
-                      </div>
-                    )
-                  )}
-              </div>
             </div>
           </div>
         )}

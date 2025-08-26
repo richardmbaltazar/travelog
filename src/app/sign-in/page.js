@@ -27,6 +27,20 @@ export default function LoginPage() {
   const [signInUserWithEmailAndPassword] = useSignInWithEmailAndPassword(auth);
   const [signInWithGoogle] = useSignInWithGoogle(auth);
 
+  // shared sync helper
+  const syncUserToApi = async () => {
+    const token = await getIdToken();
+    if (!token) return;
+    try {
+      await fetch(`/api/user/`, {
+        method: 'POST',
+        headers: {
+          Authorization: `${token}`,
+        },
+      });
+    } catch (_) {}
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoggingIn(true);
@@ -37,12 +51,7 @@ export default function LoginPage() {
       if (userCred) {
         setStatusMessage('Login successful!');
         setStatusType('success');
-        await fetch(`/api/user/`, {
-          method: 'POST',
-          headers: {
-            Authorization: `${await getIdToken()}`,
-          },
-        });
+        await syncUserToApi();
         setTimeout(() => router.push('/'), 600);
       } else {
         setStatusMessage('Invalid email or password.');

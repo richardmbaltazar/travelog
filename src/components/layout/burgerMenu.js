@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { useAuthState, useSignOut } from 'react-firebase-hooks/auth';
@@ -11,14 +12,71 @@ import {
   FaSignOutAlt,
 } from 'react-icons/fa';
 import { HiChevronRight } from 'react-icons/hi';
-import Image from 'next/image';
+import { getIdToken } from '@/utils/getIdToken';
 
-export default function BurgerMenu({ onClose, onEditProfile }) {
+// Stable letter+color avatar (like Google’s)
+function letterAndColor(name, email) {
+  const base = (name && name.trim()) || email || 'User';
+  const letter = base.trim().charAt(0).toUpperCase() || 'U';
+  const palette = [
+    '#F4511E',
+    '#D81B60',
+    '#8E24AA',
+    '#3949AB',
+    '#1E88E5',
+    '#039BE5',
+    '#00897B',
+    '#43A047',
+    '#7CB342',
+    '#F9A825',
+  ];
+  const key = (email || name || 'user').toLowerCase();
+  const hash = Array.from(key).reduce((a, c) => a + c.charCodeAt(0), 0);
+  const color = palette[hash % palette.length];
+  return { letter, color };
+}
+
+// accept optional overrides; we’ll still fetch DB profile
+export default function BurgerMenu({ onClose, onEditProfile, name, email }) {
   const [user, loading] = useAuthState(auth);
   const [signOut] = useSignOut(auth);
   const router = useRouter();
 
-  if (loading || !user) return null;
+  // pull from /api/user so menu always reflects DB edits
+  const [profile, setProfile] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) return;
+        const res = await fetch('/api/user', {
+          headers: { Authorization: `${token}` },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) setProfile(data);
+      } catch {}
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, user]);
+
+  if (loading) return null;
+  if (!user && !name && !email && !profile) return null;
+
+  const displayEmail = email || profile?.email || user?.email || '';
+  const emailLocal = displayEmail ? displayEmail.split('@')[0] : '';
+  const displayName =
+    profile?.name ||
+    name ||
+    user?.displayName ||
+    user?.providerData?.[0]?.displayName ||
+    emailLocal ||
+    'Username';
+
+  const { letter, color } = letterAndColor(displayName, displayEmail);
 
   return (
     <div className="fixed inset-0 z-40">
@@ -38,31 +96,19 @@ export default function BurgerMenu({ onClose, onEditProfile }) {
         {/* User Info */}
         <div className="flex items-center gap-4 mt-10 mb-6">
           <div className="relative w-[64px] h-[64px]">
-            <Image
-              src="/google-logo.png"
-              alt="Avatar"
-              width={64}
-              height={64}
-              className="rounded-full border border-gray-200 object-cover"
-            />
-            {/* Pencil Icon */}
-            <button
-              onClick={() => {
-                onClose();
-                onEditProfile();
-              }}
-              className="absolute -bottom-1 -right-1 bg-white border border-gray-200 rounded-full p-1 hover:shadow"
+            <div
+              className="w-[68px] h-[68px] rounded-full border border-gray-200 flex items-center justify-center text-white font-semibold text-2xl select-none"
+              style={{ backgroundColor: color }}
+              aria-label="Account avatar"
             >
-              <FaEdit className="text-blue-500 text-xs" />
-            </button>
+              {letter}
+            </div>
           </div>
 
           <div className="flex flex-col justify-center">
-            <p className="text-base font-semibold truncate">
-              {user.displayName || 'Username'}
-            </p>
+            <p className="text-base font-semibold truncate">{displayName}</p>
             <p className="text-sm text-gray-500 truncate max-w-[160px]">
-              {user.email}
+              {displayEmail}
             </p>
             <button
               onClick={() => {
