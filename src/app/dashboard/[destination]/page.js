@@ -30,7 +30,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { getDashboardWithCache } from '@/lib/cityDataCache';
 
-// --- Global loader helpers ---
+// --- Global loader helpers (copied design) ---
 const brandBlue = '#4EB6E9';
 
 function showGlobalLoader() {
@@ -108,6 +108,12 @@ export default function DashboardPage() {
     const el = document.getElementById('global-loading');
     if (el) el.remove();
   }, []);
+
+  // Navigate with loader (copied design)
+  const navigateWithLoader = (href) => {
+    showGlobalLoader();
+    requestAnimationFrame(() => router.push(href));
+  };
 
   // Compute plan href from localStorage
   useEffect(() => {
@@ -204,6 +210,55 @@ export default function DashboardPage() {
     };
   }, [decodedCity]);
 
+  // --- Reviews from API (preserved functionality) ---
+  const [reviews, setReviews] = useState([]);
+
+  function timeAgo(isoLike) {
+    const d = new Date(isoLike);
+    const diff = Math.max(0, Date.now() - d.getTime());
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins} min${mins > 1 ? 's' : ''} ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+    const days = Math.floor(hrs / 24);
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!decodedCity) return;
+      try {
+        const res = await fetch(
+          `/api/comments/${encodeURIComponent(decodedCity)}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return;
+        const j = await res.json();
+        if (!Array.isArray(j?.comments) || cancelled) return;
+
+        const mapped = j.comments.map((c) => {
+          const iso = c?.postTime || c?.editTime || new Date().toISOString();
+          return {
+            id: c?._id || c?.id ? String(c._id || c.id) : undefined,
+            name: 'Traveler', // backend stores ObjectId in `user`
+            rating: typeof c?.stars === 'number' ? c.stars : 5,
+            comment: c?.content || '',
+            date: timeAgo(iso),
+            ts: new Date(iso).getTime(),
+          };
+        });
+
+        setReviews(mapped);
+      } catch {}
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [decodedCity]);
+
   // Derived
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -238,7 +293,7 @@ export default function DashboardPage() {
         ? `${Math.round(weather.tempC)}°C`
         : '—';
 
-  // Pastel palette helpers
+  // Pastel palette helpers (copied design)
   const pastel = {
     orange: {
       bg: 'bg-orange-50',
@@ -330,24 +385,19 @@ export default function DashboardPage() {
     },
   ];
 
-  const reviews = [
-    {
-      id: 1,
-      name: 'Sarah Mitchell',
-      rating: 5,
-      comment:
-        'Absolutely stunning destination! The beaches were pristine and the local culture was fascinating.',
-      date: '2 days ago',
-    },
-    {
-      id: 2,
-      name: 'Mike Chen',
-      rating: 4,
-      comment:
-        'Great food scene and amazing weather. Perfect for a weekend getaway!',
-      date: '1 week ago',
-    },
-  ];
+  const handleGoToPlan = () => {
+    const start = localStorage.getItem('travelogStartDate');
+    const end = localStorage.getItem('travelogEndDate');
+
+    if (start && end) {
+      const href = `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
+        start
+      )}&end=${encodeURIComponent(end)}`;
+      navigateWithLoader(href);
+    } else {
+      alert('Missing trip data!');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -524,7 +574,7 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Reviews */}
+      {/* Reviews (API-driven, design copied) */}
       <div className="px-6 mb-8">
         <div className="flex justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900">Traveler Reviews</h2>
@@ -539,33 +589,44 @@ export default function DashboardPage() {
           </Link>
         </div>
         <div className="space-y-4">
-          {[...reviews].map((review) => (
-            <div
-              key={review.id}
-              className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
-            >
-              <div className="flex items-start space-x-4">
-                <User className="w-6 h-6 mt-1" style={{ color: brandBlue }} />
-                <div className="flex-1">
-                  <div className="flex justify-between mb-2">
-                    <h4 className="font-semibold text-gray-900">
-                      {review.name}
-                    </h4>
-                    <div className="flex space-x-1">
-                      {[...Array(review.rating)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className="w-4 h-4 text-yellow-400 fill-current"
-                        />
-                      ))}
+          {[...reviews]
+            .sort((a, b) => b.rating - a.rating || b.ts - a.ts)
+            .slice(0, 2)
+            .map((review) => (
+              <div
+                key={review.id || Math.random()}
+                className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
+              >
+                <div className="flex items-start space-x-4">
+                  <User className="w-6 h-6 mt-1" style={{ color: brandBlue }} />
+                  <div className="flex-1">
+                    <div className="flex justify-between mb-2">
+                      <h4 className="font-semibold text-gray-900">
+                        {review.name}
+                      </h4>
+                      <div className="flex space-x-1">
+                        {[...Array(review.rating)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className="w-4 h-4 text-yellow-400 fill-current"
+                          />
+                        ))}
+                      </div>
                     </div>
+                    <p className="text-gray-600 text-sm mb-2">
+                      {review.comment}
+                    </p>
+                    <p className="text-gray-400 text-xs">{review.date}</p>
                   </div>
-                  <p className="text-gray-600 text-sm mb-2">{review.comment}</p>
-                  <p className="text-gray-400 text-xs">{review.date}</p>
                 </div>
               </div>
+            ))}
+
+          {decodedCity && reviews.length === 0 && (
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-sm text-gray-500">
+              No reviews yet. Be the first to post one!
             </div>
-          ))}
+          )}
         </div>
       </div>
 
