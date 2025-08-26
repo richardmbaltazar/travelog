@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import {
   FileText,
   CreditCard,
@@ -21,11 +22,14 @@ import {
   Globe,
 } from 'lucide-react';
 
-import { getDashboardWithCache } from '@/lib/cityDataCache';
+import { getPrepWithCache } from '@/lib/cityDataCache';
 
 export default function PrepPage() {
   const { destination } = useParams();
-  const router = useRouter();
+
+  // preserve tripId from the URL
+  const searchParams = useSearchParams();
+  const tripId = searchParams.get('tripId') || '';
 
   // decode any %2520-style double encodes
   const safeDecodeSlug = (s = '') => {
@@ -45,6 +49,11 @@ export default function PrepPage() {
   const raw = Array.isArray(destination) ? destination[0] : (destination ?? '');
   const cityDecoded = safeDecodeSlug(raw);
   const citySlug = encodeURIComponent(cityDecoded);
+
+  // build back href preserving tripId
+  const backHref = tripId
+    ? `/dashboard/${citySlug}?tripId=${encodeURIComponent(tripId)}`
+    : `/dashboard/${citySlug}`;
 
   const [activeTab, setActiveTab] = useState('documents');
   const [showExchangeCalc, setShowExchangeCalc] = useState(false);
@@ -212,7 +221,7 @@ export default function PrepPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await getDashboardWithCache(cityDecoded);
+        const data = await getPrepWithCache(cityDecoded);
         if (cancelled) return;
 
         // ---- Documents (support both shapes) ----
@@ -332,8 +341,8 @@ export default function PrepPage() {
           city: data.city || cityDecoded,
           currency: currencyCode,
           currencySymbol,
-          flag: flagEmoji, // keep emoji fallback
-          countryCode: iso2, // normalized ISO2 if known
+          flag: flagEmoji,
+          countryCode: iso2,
         });
 
         setCurrencyInfo({
@@ -368,6 +377,7 @@ export default function PrepPage() {
         return 'text-gray-600 bg-gray-50';
     }
   };
+
   const getStatusIcon = (status) => {
     switch (status) {
       case 'required':
@@ -391,12 +401,15 @@ export default function PrepPage() {
   return (
     <div className="w-full min-h-screen bg-[#fefaf6] px-4 py-6">
       <div className="w-full max-w-screen-sm mx-auto bg-white px-4 py-5 sm:px-6 rounded-2xl shadow-lg border border-gray-100">
-        <button
-          onClick={() => router.push(`/dashboard/${citySlug}`)}
+        {/* Back Link preserving tripId */}
+        <Link
+          href={backHref}
           className="flex items-center text-sm text-blue-600 hover:underline mb-4"
+          aria-label="Back to Dashboard"
+          prefetch
         >
           <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
-        </button>
+        </Link>
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
@@ -489,7 +502,9 @@ export default function PrepPage() {
                           </h4>
                         )}
                         <span
-                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}
+                          className={`shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
+                            doc.status
+                          )}`}
                         >
                           {getStatusIcon(doc.status)}
                           <span className="ml-1 capitalize">

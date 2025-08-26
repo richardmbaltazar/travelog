@@ -1,6 +1,6 @@
 import { connectDB } from '@/lib/mongoose';
 import { getPhrasesLanguageName } from './languagePhraseController';
-import { getCurrentWeather } from './weatherController';
+import { getWeatherForecast } from './weatherController';
 import City from '@/models/City';
 import Country from '@/models/Country';
 import Trip from '@/models/Trip';
@@ -11,7 +11,7 @@ import { getCachedPlaceDetails } from './mapsController';
 
 async function getCityInfo(city) {
   const data = await City.findOne({ city: city }).lean();
-  const weather = await getCurrentWeather(city);
+  const weather = await getWeatherForecast(city, 1);
   data.weather = weather;
 
   const phrases = [];

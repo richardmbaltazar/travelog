@@ -26,3 +26,14 @@ prettier_format:
   only:
     - merge_requests
     - branches
+
+jest_testing:
+  stage: test
+  image: node:20
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - yarn test
+  only:
+    - merge_requests
+    - branches
