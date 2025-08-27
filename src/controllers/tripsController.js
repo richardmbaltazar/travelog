@@ -15,6 +15,8 @@ import * as ics from 'ics';
 import * as fs from 'fs';
 import path from 'path';
 import { getCachedPlaceDetails } from './mapsController';
+import { getCityInfo, getCountryInfo } from './dashboardController';
+import City from '@/models/City';
 
 export async function getTrips(authHeader) {
   await connectDB();
@@ -167,59 +169,59 @@ function getICSConfig(
 
 export async function generateTripPlan(tripId) {
   await connectDB();
-  const trip = await Trip.find({ _id: tripId }).lean();
-  const cityInfo = await getCityInfo(trip[0].destination || '');
+  const tripInfo = await Trip.findById(tripId).lean(); // Example trip ID
+  const city = await City.findById(tripInfo.destination).lean();
+  const cityInfo = await getCityInfo(city.city || '');
   const countryInfo = await getCountryInfo(cityInfo.country);
-  const tripInfo = await Trip.find({ destination: cityInfo['_id'] }).lean(); // Example trip ID
+  console.log(tripInfo);
   let trips = [];
-  for (let i = 0; i < tripInfo.length; i++) {
-    const tripInfoTemp = tripInfo[i];
-    const plans = tripInfoTemp['planner'] || [];
-    for (let j = 0; j < plans.length; j++) {
-      const plan = plans[j];
-      const placeId = plan.placeId || '';
-      const placeDetail = await getCachedPlaceDetails(placeId);
-      const startDate = plan.startTime ? new Date(plan.startTime) : new Date();
-      const endDate = plan.endTime ? new Date(plan.endTime) : new Date();
-      const tripStart = [
-        startDate.getUTCFullYear(),
-        startDate.getUTCMonth() + 1,
-        startDate.getUTCDate(),
-        startDate.getUTCHours(),
-        startDate.getUTCMinutes(),
-      ];
-      const tripEnd = [
-        endDate.getUTCFullYear(),
-        endDate.getUTCMonth() + 1,
-        endDate.getUTCDate(),
-        endDate.getUTCHours(),
-        endDate.getUTCMinutes(),
-      ];
-      const tripTitle = `placeIdTitle`; // Placeholder for placeId title
-      const geoLat = placeDetail.location.latitude; // Placeholder for latitude
-      const geoLon = placeDetail.location.longitude; // Placeholder for longitude
-      const tripDescription = tripInfoTemp.notes || ``;
-      const tripLocation = `${city}, ${countryInfo.country}`;
-      const trip = await getICSConfig(
-        tripStart,
-        tripEnd,
-        tripTitle,
-        tripDescription,
-        tripLocation,
-        geoLat,
-        geoLon
-      );
-      trips.push(trip);
-    }
+  const plans = tripInfo.planner || [];
+  for (let j = 0; j < plans.length; j++) {
+    const plan = plans[j];
+    const placeId = plan.placeId || '';
+    const placeDetail = (await getCachedPlaceDetails(placeId)).place;
+    const startDate = plan.startTime ? new Date(plan.startTime) : new Date();
+    const endDate = plan.endTime ? new Date(plan.endTime) : new Date();
+    const tripStart = [
+      startDate.getUTCFullYear(),
+      startDate.getUTCMonth() + 1,
+      startDate.getUTCDate(),
+      startDate.getUTCHours(),
+      startDate.getUTCMinutes(),
+    ];
+    const tripEnd = [
+      endDate.getUTCFullYear(),
+      endDate.getUTCMonth() + 1,
+      endDate.getUTCDate(),
+      endDate.getUTCHours(),
+      endDate.getUTCMinutes(),
+    ];
+    const tripTitle = `placeIdTitle`; // Placeholder for placeId title
+    const geoLat = placeDetail.location.latitude || 0; // Placeholder for latitude
+    const geoLon = placeDetail.location.longitude || 0; // Placeholder for longitude
+    const tripDescription = tripInfo.notes || ``;
+    const tripLocation = `${city.city}, ${countryInfo.country}`;
+    const trip = await getICSConfig(
+      tripStart,
+      tripEnd,
+      tripTitle,
+      tripDescription,
+      tripLocation,
+      geoLat,
+      geoLon
+    );
+    trips.push(trip);
   }
+  console.log(trips);
   const { error, value } = await ics.createEvents(trips);
+  console.log(value);
   const icsDir = path.resolve(process.cwd(), './src/controllers/tempICSs');
 
   if (error) {
     console.error(error);
     throw new Error('Failed to create ICS event: ' + error);
   }
-  fs.writeFileSync(icsDir + `/${city}.ics`, value);
+  fs.writeFileSync(icsDir + `/${city.city}.ics`, value);
 
   return {
     icsFilePath: icsDir,
