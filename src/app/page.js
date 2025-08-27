@@ -542,9 +542,22 @@ export default function Home() {
     <div className="min-h-screen bg-[#fefaf6] px-4 py-6 font-sans relative">
       {/* Header */}
       <div className="relative flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-800">My Itineraries</h1>
-          <p className="text-gray-600 text-sm mt-1">Plan your next adventure</p>
+        <div className="flex flex-row">
+          <div aria-hidden className="pointer-events-none mr-2">
+            <Image
+              src="/logo.png"
+              alt="Travelog logo"
+              width={100}
+              height={100}
+              priority
+            />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold text-gray-800">Itineraries</h1>
+            <p className="text-gray-600 text-sm mt-1">
+              Plan your next adventure
+            </p>
+          </div>
         </div>
 
         <button
@@ -553,20 +566,6 @@ export default function Home() {
         >
           <Menu className="w-6 h-6" />
         </button>
-
-        {/* centered logo */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2"
-        >
-          <Image
-            src="/logo.png"
-            alt="Travelog logo"
-            width={100}
-            height={100}
-            priority
-          />
-        </div>
       </div>
 
       {/* Quick Stats */}
