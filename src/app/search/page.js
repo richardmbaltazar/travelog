@@ -174,7 +174,7 @@ export default function SearchPage() {
 
       // Build target URL (consistent with your “View” page)
       const citySlug = encodeURIComponent(displayCity);
-      const href = `/dashboard/${citySlug}/plan?start=${startDate}&end=${endDate}&tripId=${encodeURIComponent(
+      const href = `/dashboard/${citySlug}?tripId=${encodeURIComponent(
         String(tripId || '')
       )}`;
 
@@ -222,10 +222,10 @@ export default function SearchPage() {
         >
           <div className="flex items-center gap-3">
             <Image
-              src="/logo.png"
+              src="/logo-whitebg.png"
               alt="Travelog Logo"
-              width={48}
-              height={48}
+              width={64}
+              height={64}
               className="object-contain rounded-full"
             />
             <h1 className="text-2xl font-bold tracking-wide text-white">

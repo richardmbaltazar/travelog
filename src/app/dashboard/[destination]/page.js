@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getDashboardWithCache } from '@/lib/cityDataCache';
+import { getIdToken } from '@/utils/getIdToken';
 
 // --- Global loader helpers (copied design) ---
 const brandBlue = '#4EB6E9';
@@ -70,6 +71,59 @@ export default function DashboardPage() {
 
   // tripId from URL
   const tripId = searchParams.get('tripId') || '';
+  const [tripTitle, setTripTitle] = useState('');
+  const [tripTitleLoading, setTripTitleLoading] = useState(false);
+
+  // Canonical decoded city (for display / fetching)
+  const decodedCity = useMemo(
+    () => decodeURIComponent(String(destination || '')).trim(),
+    [destination]
+  );
+
+  // Resolve and show trip title in header
+  useEffect(() => {
+    let abort = false;
+    (async () => {
+      // default/fallback from local storage (if we can)
+      const fallback = () => {
+        try {
+          const start = localStorage.getItem('travelogStartDate');
+          const end = localStorage.getItem('travelogEndDate');
+          if (start && end) return `${decodedCity} (${start} → ${end})`;
+        } catch {}
+        return decodedCity || '';
+      };
+
+      if (!tripId) {
+        if (!abort) setTripTitle(fallback());
+        return;
+      }
+
+      try {
+        setTripTitleLoading(true);
+        const token = await getIdToken().catch(() => null);
+        const res = await fetch('/api/trips', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: 'no-store',
+        });
+        if (!res.ok) {
+          if (!abort) setTripTitle(fallback());
+          return;
+        }
+        const data = await res.json();
+        const trips = Array.isArray(data) ? data : data?.trips || [];
+        const doc = trips.find((t) => t._id === tripId || t.id === tripId);
+        if (!abort) setTripTitle(doc?.title || fallback());
+      } catch {
+        if (!abort) setTripTitle(fallback());
+      } finally {
+        if (!abort) setTripTitleLoading(false);
+      }
+    })();
+    return () => {
+      abort = true;
+    };
+  }, [tripId, decodedCity]);
 
   // Helper to append tripId to any internal href
   const withTrip = useMemo(() => {
@@ -79,12 +133,6 @@ export default function DashboardPage() {
       return `${href}${hasQuery ? '&' : '?'}tripId=${encodeURIComponent(tripId)}`;
     };
   }, [tripId]);
-
-  // Canonical decoded city (for display / fetching)
-  const decodedCity = useMemo(
-    () => decodeURIComponent(String(destination || '')).trim(),
-    [destination]
-  );
 
   // Canonical slug (for URLs only)
   const citySlug = useMemo(
@@ -439,7 +487,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-white">
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200/50">
-        <div className="flex justify-between items-center px-6 py-2">
+        <div className="flex items-center px-6 py-2 gap-3">
           <Link
             href="/"
             onClick={showGlobalLoader}
@@ -449,6 +497,22 @@ export default function DashboardPage() {
           >
             <ArrowLeft className="w-6 h-6 text-gray-700" />
           </Link>
+
+          {/* Centered trip title */}
+          <div className="flex-1 text-center">
+            {tripTitle ? (
+              <span
+                className="inline-block max-w-[60vw] truncate text-sm sm:text-base font-semibold text-gray-800"
+                title={tripTitle}
+              >
+                {tripTitle}
+              </span>
+            ) : (
+              <span className="inline-block text-sm sm:text-base text-gray-400 select-none">
+                {tripTitleLoading ? 'Loading trip…' : decodedCity}
+              </span>
+            )}
+          </div>
 
           <button
             onClick={() => setIsMenuOpen(true)}
