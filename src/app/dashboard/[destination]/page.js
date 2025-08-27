@@ -289,6 +289,64 @@ export default function DashboardPage() {
     return `${days} day${days > 1 ? 's' : ''} ago`;
   }
 
+  // minimal: letter avatar helper used for review owner profile
+  function letterAndColor(name, seed) {
+    const base = (name && name.trim()) || seed || 'User';
+    const letter = base.charAt(0).toUpperCase() || 'U';
+    const palette = [
+      '#F4511E',
+      '#D81B60',
+      '#8E24AA',
+      '#3949AB',
+      '#1E88E5',
+      '#039BE5',
+      '#00897B',
+      '#43A047',
+      '#7CB342',
+      '#F9A825',
+    ];
+    const key = (seed || name || 'user').toLowerCase();
+    const hash = Array.from(key).reduce((a, c) => a + c.charCodeAt(0), 0);
+    const color = palette[hash % palette.length];
+    return { letter, color };
+  }
+  function LetterAvatar({ name, seed, size = 48 }) {
+    const { letter, color } = letterAndColor(name, seed);
+    return (
+      <div
+        className="rounded-full border border-gray-200 flex items-center justify-center text-white font-semibold select-none mt-1"
+        style={{ width: size, height: size, backgroundColor: color }}
+        aria-label={`${name}'s avatar`}
+      >
+        {letter}
+      </div>
+    );
+  }
+
+  // read likes saved in comments page to rank here
+  const likesStorageKey = `commentLikes:${decodedCity}:${user?.uid || 'anon'}`;
+  function loadLikedIds() {
+    if (typeof window === 'undefined') return new Set();
+    try {
+      const raw = localStorage.getItem(likesStorageKey);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  }
+  function applyLocalLikes(list) {
+    const liked = loadLikedIds();
+    return list.map((r) => {
+      const isLiked = r.id && liked.has(r.id);
+      const base = Number.isFinite(r.likes) ? r.likes : 0;
+      return {
+        ...r,
+        liked: isLiked,
+        likes: isLiked ? Math.max(1, base) : base,
+      };
+    });
+  }
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -304,24 +362,29 @@ export default function DashboardPage() {
 
         const mapped = j.comments.map((c) => {
           const iso = c?.postTime || c?.editTime || new Date().toISOString();
+          const ownerName = c?.user?.name || 'Traveler';
+          const ownerSeed = c?.user?.uid || ownerName;
           return {
             id: c?._id || c?.id ? String(c._id || c.id) : undefined,
-            name: 'Traveler', // backend stores ObjectId in `user`
+            name: ownerName, // reflect username
+            seed: ownerSeed, // reflect profile via letter+color
             rating: typeof c?.stars === 'number' ? c.stars : 5,
             comment: c?.content || '',
             date: timeAgo(iso),
             ts: new Date(iso).getTime(),
+            likes: 0,
+            liked: false,
           };
         });
 
-        setReviews(mapped);
+        setReviews(applyLocalLikes(mapped));
       } catch {}
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [decodedCity]);
+  }, [decodedCity, likesStorageKey]);
 
   // Derived
   const today = new Date().toLocaleDateString('en-US', {
@@ -695,7 +758,9 @@ export default function DashboardPage() {
         </div>
         <div className="space-y-4">
           {[...reviews]
-            .sort((a, b) => b.rating - a.rating || b.ts - a.ts)
+            .sort(
+              (a, b) => b.likes - a.likes || b.rating - a.rating || b.ts - a.ts
+            ) // most liked first
             .slice(0, 2)
             .map((review) => (
               <div
@@ -703,7 +768,12 @@ export default function DashboardPage() {
                 className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"
               >
                 <div className="flex items-start space-x-4">
-                  <User className="w-6 h-6 mt-1" style={{ color: brandBlue }} />
+                  {/* show owner profile avatar (letter+color) */}
+                  <LetterAvatar
+                    name={review.name}
+                    seed={review.seed}
+                    size={48}
+                  />
                   <div className="flex-1">
                     <div className="flex justify-between mb-2">
                       <h4 className="font-semibold text-gray-900">

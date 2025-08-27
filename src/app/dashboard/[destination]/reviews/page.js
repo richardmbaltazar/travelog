@@ -17,6 +17,9 @@ import {
 } from 'lucide-react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { auth } from '@/lib/firebase';
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { getIdToken } from '@/utils/getIdToken';
 
 export default function AllCommentsPage() {
   const { destination } = useParams();
@@ -25,6 +28,31 @@ export default function AllCommentsPage() {
   const [filterType, setFilterType] = useState('all');
   const [showAddComment, setShowAddComment] = useState(false);
   const [newComment, setNewComment] = useState('');
+  const [authUser] = useAuthState(auth);
+  const currentUid = authUser?.uid || null;
+
+  // fetch DB profile for correct display name/seed in composer
+  const [profile, setProfile] = useState(null);
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) return;
+        const res = await fetch('/api/user', {
+          headers: { Authorization: `${token}` },
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (mounted) setProfile(data);
+        }
+      } catch {}
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [currentUid]);
 
   // preserve tripId from the URL
   const searchParams = useSearchParams();
@@ -59,9 +87,7 @@ export default function AllCommentsPage() {
       localStorage.getItem('authToken') ||
       localStorage.getItem('token') ||
       '';
-    if (!raw) return '';
-    // If the value already starts with "Bearer ", don't double prefix
-    return raw.startsWith('Bearer ') ? raw : `Bearer ${raw}`;
+    return raw ? (raw.startsWith('Bearer ') ? raw : `Bearer ${raw}`) : '';
   }
 
   function timeAgo(isoLike) {
@@ -76,15 +102,89 @@ export default function AllCommentsPage() {
     return `${days} day${days > 1 ? 's' : ''} ago`;
   }
 
-  // keep a numeric timestamp (ts) for sorting
+  // safe avatar renderer
+  function Avatar({ name, src, seed, size = 40 }) {
+    const base = (name && name.trim()) || seed || 'User';
+    const letter = base.charAt(0).toUpperCase() || 'U';
+    const palette = [
+      '#F4511E',
+      '#D81B60',
+      '#8E24AA',
+      '#3949AB',
+      '#1E88E5',
+      '#039BE5',
+      '#00897B',
+      '#43A047',
+      '#7CB342',
+      '#F9A825',
+    ];
+    const key = (seed || name || 'user').toLowerCase();
+    const hash = Array.from(key).reduce((a, c) => a + c.charCodeAt(0), 0);
+    const color = palette[hash % palette.length];
+    return (
+      <div
+        className="rounded-full border border-gray-200 flex items-center justify-center text-white font-semibold select-none"
+        style={{ width: size, height: size, backgroundColor: color }}
+        aria-label={`${name}'s avatar`}
+      >
+        {letter}
+      </div>
+    );
+  }
+
+  // persist likes locally per user+city
+  const likesStorageKey = `commentLikes:${cityForApi}:${currentUid || 'anon'}`;
+  function loadLikedIds() {
+    if (typeof window === 'undefined') return new Set();
+    try {
+      const raw = localStorage.getItem(likesStorageKey);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  }
+  function saveLikedIds(set_) {
+    try {
+      localStorage.setItem(likesStorageKey, JSON.stringify([...set_]));
+    } catch {}
+  }
+  function applyLocalLikes(list) {
+    const liked = loadLikedIds();
+    return list.map((c) => {
+      const isLiked = liked.has(c.id);
+      const base = Number.isFinite(c.likes) ? c.likes : 0;
+      return {
+        ...c,
+        liked: isLiked,
+        likes: isLiked ? Math.max(1, base) : base,
+      };
+    });
+  }
+
+  // keep a numeric timestamp (ts) for sorting; include commenter info + uid
   function toUiComment(c) {
     const iso = c?.postTime || c?.editTime || new Date().toISOString();
+    const authorName = c?.user?.name || c?.user?.emailLocal || 'Traveler';
+    const avatar = c?.user?.profilePicture || '/google-logo.png';
+    const commenterUid = c?.user?.uid || null;
+
+    // Use the same seed as Burger/EditProfile for *my* comments: prefer email.
+    const isMe = !!(
+      currentUid &&
+      commenterUid &&
+      String(commenterUid) === String(currentUid)
+    );
+    const mySeedForColor =
+      profile?.email || authUser?.email || currentUid || authorName;
+
     return {
       id: c?._id || c?.id ? String(c._id || c.id) : undefined,
+      userUid: commenterUid,
       author: {
-        // Backend returns ObjectId in `user`; we just show a placeholder name
-        name: 'Traveler',
-        avatar: '/google-logo.png',
+        name: authorName,
+        avatar,
+        // if it's mine, seed with my email so color matches burger/edit profile
+        seed: isMe ? mySeedForColor : commenterUid || authorName,
         verified: false,
       },
       content: c?.content || '',
@@ -104,19 +204,32 @@ export default function AllCommentsPage() {
     (async () => {
       try {
         const res = await fetch(apiUrl, { cache: 'no-store' });
-        if (!res.ok) return; // keep empty quietly
+        if (!res.ok) return;
         const j = await res.json();
         if (!cancelled && Array.isArray(j?.comments)) {
-          setComments(j.comments.map(toUiComment));
+          const mapped = j.comments.map(toUiComment);
+          setComments(applyLocalLikes(mapped));
         }
-      } catch {
-        // no-op
-      }
+      } catch {}
     })();
     return () => {
       cancelled = true;
     };
-  }, [apiUrl]); // <— minimal change: depend on apiUrl
+  }, [apiUrl, likesStorageKey, profile?.email]); // re-evaluate seeds when profile/email arrives
+
+  // If profile email arrives later, update seeds for *my* existing comments (color snap)
+  useEffect(() => {
+    if (!currentUid) return;
+    const email = profile?.email || authUser?.email;
+    if (!email) return;
+    setComments((prev) =>
+      prev.map((c) =>
+        String(c.userUid) === String(currentUid)
+          ? { ...c, author: { ...c.author, seed: email } }
+          : c
+      )
+    );
+  }, [currentUid, profile?.email, authUser?.email]);
 
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
@@ -154,12 +267,13 @@ export default function AllCommentsPage() {
               if (r2.ok) {
                 const j2 = await r2.json();
                 if (Array.isArray(j2?.comments)) {
-                  setComments(j2.comments.map(toUiComment));
+                  const mapped = j2.comments.map(toUiComment);
+                  setComments(applyLocalLikes(mapped));
                 }
               }
             } catch {}
           } else {
-            setComments((prev) => [created, ...prev]);
+            setComments((prev) => applyLocalLikes([created, ...prev]));
           }
           setNewComment('');
           setShowAddComment(false);
@@ -173,13 +287,23 @@ export default function AllCommentsPage() {
   };
 
   const handleLike = (commentId) => {
+    const likedIds = loadLikedIds();
+    const wasLiked = likedIds.has(commentId);
+    if (wasLiked) likedIds.delete(commentId);
+    else likedIds.add(commentId);
+    saveLikedIds(likedIds);
+
     setComments((prev) =>
       prev.map((comment) =>
         comment.id === commentId
           ? {
               ...comment,
-              liked: !comment.liked,
-              likes: comment.liked ? comment.likes - 1 : comment.likes + 1,
+              liked: !wasLiked,
+              likes: Math.max(
+                0,
+                (Number.isFinite(comment.likes) ? comment.likes : 0) +
+                  (wasLiked ? -1 : 1)
+              ),
             }
           : comment
       )
@@ -211,7 +335,8 @@ export default function AllCommentsPage() {
           if (r2.ok) {
             const j2 = await r2.json();
             if (Array.isArray(j2?.comments)) {
-              setComments(j2.comments.map(toUiComment));
+              const mapped = j2.comments.map(toUiComment);
+              setComments(applyLocalLikes(mapped));
               return;
             }
           }
@@ -260,7 +385,8 @@ export default function AllCommentsPage() {
           if (r2.ok) {
             const j2 = await r2.json();
             if (Array.isArray(j2?.comments)) {
-              setComments(j2.comments.map(toUiComment));
+              const mapped = j2.comments.map(toUiComment);
+              setComments(applyLocalLikes(mapped));
               return;
             }
           }
@@ -290,6 +416,13 @@ export default function AllCommentsPage() {
     if (filterType === 'popular') return b.likes - a.likes;
     return 0;
   });
+
+  // current user’s letter avatar (for the “Add Comment” modal)
+  const myName =
+    profile?.name ||
+    authUser?.displayName ||
+    (authUser?.email ? authUser.email.split('@')[0] : 'You');
+  const mySeed = profile?.email || authUser?.email || authUser?.uid || myName;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -356,78 +489,98 @@ export default function AllCommentsPage() {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-        {sortedComments.map((comment) => (
-          <div
-            key={comment.id}
-            className={`bg-white rounded-2xl shadow-sm border p-4 ${
-              comment.pinned ? 'border-blue-300 bg-blue-50' : 'border-gray-200'
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <Image
-                src={comment.author.avatar}
-                alt={comment.author.name}
-                width={40}
-                height={40}
-                className="rounded-full object-cover"
-              />
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <h4 className="font-semibold text-gray-900 text-sm">
-                    {comment.author.name}
-                  </h4>
-                  {comment.author.verified && (
-                    <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                      <Star className="w-2.5 h-2.5 text-white fill-white" />
-                    </div>
-                  )}
-                </div>
-                <p className="text-xs text-gray-500 mb-2">
-                  {comment.timestamp}
-                </p>
-                <p className="text-gray-700 text-sm mb-4">{comment.content}</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <button
-                      onClick={() => handleLike(comment.id)}
-                      className={`flex items-center gap-1 text-sm ${
-                        comment.liked ? 'text-red-600' : 'text-gray-500'
-                      }`}
-                    >
-                      <Heart
-                        className={`w-4 h-4 ${comment.liked ? 'fill-red-500' : ''}`}
-                      />
-                      {comment.likes}
-                    </button>
-                    <button className="flex items-center gap-1 text-sm text-gray-500">
-                      <MessageCircle className="w-4 h-4" />
-                      {comment.replies}
-                    </button>
+        {sortedComments.map((comment) => {
+          const isOwner = !!(
+            currentUid &&
+            comment.userUid &&
+            String(comment.userUid) === String(currentUid)
+          );
+          return (
+            <div
+              key={comment.id}
+              className={`bg-white rounded-2xl shadow-sm border p-4 ${
+                comment.pinned
+                  ? 'border-blue-300 bg-blue-50'
+                  : 'border-gray-200'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <Avatar
+                  name={comment.author.name}
+                  src={comment.author.avatar}
+                  seed={comment.author.seed}
+                />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-semibold text-gray-900 text-sm">
+                      {comment.author.name}
+                    </h4>
+                    {comment.author.verified && (
+                      <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                        <Star className="w-2.5 h-2.5 text-white fill-white" />
+                      </div>
+                    )}
                   </div>
-                  <div className="flex items-center gap-4 text-gray-400">
-                    <button
-                      onClick={() =>
-                        handleEdit(comment.id, comment.content, comment.stars)
-                      }
-                      className="hover:text-gray-600"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
-                    <button className="hover:text-gray-600">
-                      <Flag className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(comment.id)}
-                      className="hover:text-red-500"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                  <p className="text-xs text-gray-500 mb-2">
+                    {comment.timestamp}
+                  </p>
+                  <p className="text-gray-700 text-sm mb-4">
+                    {comment.content}
+                  </p>
+
+                  {/* (Replies removed) */}
+
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => handleLike(comment.id)}
+                        className={`flex items-center gap-1 text-sm ${
+                          comment.liked ? 'text-red-600' : 'text-gray-500'
+                        }`}
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${comment.liked ? 'fill-red-500' : ''}`}
+                        />
+                        {comment.likes}
+                      </button>
+                      <button className="flex items-center gap-1 text-sm text-gray-500">
+                        <MessageCircle className="w-4 h-4" />
+                        {comment.replies}
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-4 text-gray-400">
+                      {isOwner && (
+                        <button
+                          onClick={() =>
+                            handleEdit(
+                              comment.id,
+                              comment.content,
+                              comment.stars
+                            )
+                          }
+                          className="hover:text-gray-600"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button className="hover:text-gray-600">
+                        <Flag className="w-4 h-4" />
+                      </button>
+                      {isOwner && (
+                        <button
+                          onClick={() => handleDelete(comment.id)}
+                          className="hover:text-red-500"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Add Comment Floating Button */}
@@ -457,15 +610,11 @@ export default function AllCommentsPage() {
             <div className="p-6">
               {/* User Info */}
               <div className="flex items-center gap-3 mb-4">
-                <Image
-                  src="/google-logo.png"
-                  alt="Your avatar"
-                  width={40}
-                  height={40}
-                  className="rounded-full object-cover"
-                />
+                <Avatar name={myName} seed={mySeed} />
                 <div>
-                  <p className="font-semibold text-gray-900">You</p>
+                  <p className="font-semibold text-gray-900">
+                    {myName || 'You'}
+                  </p>
                   <p className="text-sm text-gray-500">Commenting publicly</p>
                 </div>
               </div>
