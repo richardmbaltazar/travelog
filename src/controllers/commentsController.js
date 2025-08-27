@@ -20,7 +20,10 @@ await connectDB();
  * @returns {Promise<Array>} - A promise that resolves to an array of comments.
  */
 export async function getComments(city) {
-  const cityData = await City.findOne({ city: city });
+  const cityData = await City.findOne({ city: city }).populate(
+    'comments.user',
+    ['uid', 'name', 'profilePicture']
+  );
   if (!cityData) throw new HTTPError('City not found', 404);
   return cityData.comments || [];
 }

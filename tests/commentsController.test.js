@@ -50,11 +50,13 @@ const mockComment = {
 
 describe('getComments', () => {
   it('returns comments for a city', async () => {
-    mockCityFindOne.mockResolvedValue({
+    const cityDoc = {
       city: 'Paris',
       comments: [mockComment],
-    });
+    };
+    const populateMock = jest.fn().mockResolvedValue(cityDoc);
 
+    mockCityFindOne.mockReturnValue({ populate: populateMock });
     const result = await controller.getComments('Paris');
 
     expect(mockCityFindOne).toHaveBeenCalledWith({ city: 'Paris' });
@@ -62,7 +64,9 @@ describe('getComments', () => {
   });
 
   it('throws if city not found', async () => {
-    mockCityFindOne.mockResolvedValue(null);
+    const populateMock = jest.fn().mockResolvedValue(null);
+
+    mockCityFindOne.mockReturnValue({ populate: populateMock });
     await expect(controller.getComments('Atlantis')).rejects.toThrow(
       'City not found'
     );
