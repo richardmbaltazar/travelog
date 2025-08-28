@@ -75,6 +75,7 @@ deploy:
     - echo "$EC2_SSH_KEY" | tr -d '\r' > id_rsa
     - chmod 600 id_rsa
     - ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
+      docker system prune -af --volumes &&
       cd /home/$EC2_USER/travelog &&
       git pull origin main &&
       docker rm -f travelog || true &&
