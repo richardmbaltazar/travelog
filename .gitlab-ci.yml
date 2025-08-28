@@ -79,15 +79,6 @@ deploy:
     - echo "$EC2_SSH_KEY" | tr -d '\r' > id_rsa
     - chmod 600 id_rsa
     - ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
-      cat <<EOF > /tmp/travelog.env
-      MONGODB_URI=$MONGODB_URI
-      WEATHER_API=$WEATHER_API
-      MAPS_API_KEY=$MAPS_API_KEY
-      CURRENCY_API_KEY=$CURRENCY_API_KEY
-      FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
-      FIREBASE_CLIENT_EMAIL=$FIREBASE_CLIENT_EMAIL
-      FIREBASE_PRIVATE_KEY=$FIREBASE_PRIVATE_KEY
-      EOF
       docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
       docker pull '$CI_REGISTRY_IMAGE:latest' &&
       docker stop travelog || true &&
