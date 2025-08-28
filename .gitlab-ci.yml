@@ -59,7 +59,7 @@ deploy:
     - echo "$EC2_SSH_KEY" | tr -d '\r' > id_rsa
     - chmod 600 id_rsa
     - ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
-      cd /home/$EC2_USER/myapp &&
+      cd /home/$EC2_USER/travelog &&
       git pull origin main &&
       docker stop travelog || true &&
       docker rm travelog || true &&
