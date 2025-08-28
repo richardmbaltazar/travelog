@@ -21,8 +21,8 @@ import {
   RefreshCw,
   Globe,
 } from 'lucide-react';
-
 import { getPrepWithCache } from '@/lib/cityDataCache';
+import travelTips from '@/data/travelTips.json';
 
 export default function PrepPage() {
   const { destination } = useParams();
@@ -217,12 +217,49 @@ export default function PrepPage() {
     return code ? `https://flagcdn.com/w40/${code}.png` : null;
   };
 
+  const findCountryDataset = (countryName = '', iso2 = '') => {
+    try {
+      const list = Array.isArray(travelTips) ? travelTips : [];
+      const bySlug =
+        iso2 &&
+        list.find(
+          (r) =>
+            String(r?.slug || '').toUpperCase() === String(iso2).toUpperCase()
+        );
+      if (bySlug) return bySlug;
+      if (countryName) {
+        const byName = list.find(
+          (r) =>
+            String(r?.country || '').toLowerCase() ===
+            String(countryName).toLowerCase()
+        );
+        if (byName) return byName;
+      }
+    } catch {}
+    return null;
+  };
+
+  const pickInfoArr = (key, dataObj, fallbackRec) => {
+    const arr = Array.isArray(dataObj?.[key]) ? dataObj[key] : null;
+    if (arr && arr.length) return arr;
+    const fb = Array.isArray(fallbackRec?.[key]) ? fallbackRec[key] : [];
+    return fb;
+  };
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const data = await getPrepWithCache(cityDecoded);
         if (cancelled) return;
+
+        const rawCountry = data.country || data.countryName || '';
+        const iso2Guess =
+          (data.countryCode && String(data.countryCode).toUpperCase()) ||
+          iso2FromEmoji(data.flag) ||
+          iso2FromCountryName(rawCountry) ||
+          null;
+        const fallbackCountryRec = findCountryDataset(rawCountry, iso2Guess);
 
         // ---- Documents (support both shapes) ----
         const docs = Array.isArray(data.documentation)
@@ -295,17 +332,53 @@ export default function PrepPage() {
           }
         }
 
-        // ---- Common Scams (always include)
-        mappedDocuments.push({
-          type: 'Common Scams',
-          required: false,
-          status: 'recommended',
-          validityNeeded: 'Stay vigilant',
-          notes:
-            'Beware of fake tickets, overcharging, and street distractions',
-          icon: <ShieldCheck className="w-5 h-5" />,
-          color: 'bg-[#3ca1da]',
-        });
+        // ---- SafetyInfo split: scams vs. other safety ----
+        const safetyArr = pickInfoArr('safetyInfo', data, fallbackCountryRec);
+
+        const matchesScam = (s) => {
+          const c = String(s?.category || '');
+          const d = String(s?.description || '');
+          return (
+            /(scam|fraud|scheme)/i.test(c) || /(scam|fraud|scheme)/i.test(d)
+          );
+        };
+
+        // Common Scams card (no "Validity")
+        const scamItems = safetyArr.filter(matchesScam);
+        if (scamItems.length > 0) {
+          const scamLines = scamItems.map((s) =>
+            s?.category
+              ? `${s.category}: ${s.description}`
+              : String(s.description || '')
+          );
+          mappedDocuments.push({
+            type: 'Common Scams',
+            required: false,
+            status: 'recommended',
+            notes: '',
+            lines: scamLines,
+            icon: <ShieldCheck className="w-5 h-5" />,
+            color: 'bg-[#3ca1da]',
+          });
+        }
+
+        // Safety & Security card (NON-scam items) — placed right after scams
+        const nonScamSafety = safetyArr.filter((s) => !matchesScam(s));
+        if (nonScamSafety.length) {
+          mappedDocuments.push({
+            type: 'Safety & Security',
+            required: false,
+            status: 'recommended',
+            notes: '',
+            lines: nonScamSafety.map((s) =>
+              s?.category
+                ? `${s.category}: ${s.description}`
+                : String(s?.description || '')
+            ),
+            icon: <ShieldCheck className="w-5 h-5" />,
+            color: 'bg-[#fde68a]',
+          });
+        }
 
         // ---- Traveler Tips (optional)
         const tips = Array.isArray(data.tips) ? data.tips : [];
@@ -321,13 +394,54 @@ export default function PrepPage() {
           });
         }
 
+        // ---- Other categories ----
+        const packInfoDoc = (label, arr, color = 'bg-[#eef2ff]') => {
+          const list = Array.isArray(arr) ? arr : [];
+          if (!list.length) return;
+          const lines = list.map((it) =>
+            it?.category
+              ? `${it.category}: ${it.description}`
+              : String(it?.description || '')
+          );
+          mappedDocuments.push({
+            type: label,
+            required: false,
+            status: 'recommended',
+            validityNeeded: '',
+            notes: '',
+            lines,
+            icon: <Info className="w-5 h-5" />,
+            color,
+          });
+        };
+
+        packInfoDoc(
+          'Climate & Natural Hazards',
+          pickInfoArr('climateInfo', data, fallbackCountryRec),
+          'bg-[#fff4e6]'
+        );
+        packInfoDoc(
+          'Health & Vaccines',
+          pickInfoArr('healthInfo', data, fallbackCountryRec),
+          'bg-[#e9f7ef]'
+        );
+        packInfoDoc(
+          'Laws & Culture',
+          pickInfoArr('lawAndCultureInfo', data, fallbackCountryRec),
+          'bg-[#eef7ff]'
+        );
+        packInfoDoc(
+          'Medical Services',
+          pickInfoArr('medicalServices', data, fallbackCountryRec),
+          'bg-[#f3f0ff]'
+        );
+
         setDocuments(mappedDocuments);
 
         // ---- Top header info + robust flag derivation
         const currencyCode = data.currency?.name || 'USD';
         const currencySymbol = data.currency?.symbol || symbolFor(currencyCode);
 
-        const rawCountry = data.country || data.countryName || '—';
         const iso2 =
           (data.countryCode && String(data.countryCode).toUpperCase()) ||
           iso2FromEmoji(data.flag) ||
@@ -337,7 +451,7 @@ export default function PrepPage() {
         const flagEmoji = data.flag || (iso2 ? emojiFromISO2(iso2) : '');
 
         setDestinationData({
-          country: rawCountry,
+          country: rawCountry || '—',
           city: data.city || cityDecoded,
           currency: currencyCode,
           currencySymbol,
@@ -530,13 +644,12 @@ export default function PrepPage() {
 
                     {Array.isArray(doc.lines) && doc.lines.length > 0 ? (
                       <>
-                        <ul className="mt-1 space-y-1">
+                        <ul className="mt-1 space-y-1 list-disc pl-5">
                           {(expanded[i]
                             ? doc.lines
                             : doc.lines.slice(0, 3)
                           ).map((line, j) => (
-                            <li key={j} className="text-sm text-gray-700 flex">
-                              <span className="mt-1 mr-2 inline-block h-1.5 w-1.5 rounded-full bg-gray-400" />
+                            <li key={j} className="text-sm text-gray-700">
                               <span className="leading-5">
                                 {autoLinkAndStrip(line)}
                               </span>
