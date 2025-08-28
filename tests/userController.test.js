@@ -7,9 +7,13 @@ await jest.unstable_mockModule('@/lib/mongoose', async () => ({
 
 const mockGetUser = jest.fn();
 const mockVerifyUser = jest.fn(async () => 'mock-uid');
+const mockGetFirebaseAdmin = jest.fn(() => ({
+  auth: () => ({ getUser: mockGetUser }),
+}));
 await jest.unstable_mockModule('@/lib/firebase-admin', async () => ({
   default: { auth: () => ({ getUser: mockGetUser }) },
   verifyUser: mockVerifyUser,
+  getFirebaseAdmin: mockGetFirebaseAdmin,
 }));
 
 const mockUserFindOne = jest.fn();

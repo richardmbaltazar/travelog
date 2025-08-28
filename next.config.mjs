@@ -1,5 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // productionBrowserSourceMaps: true, // for client
+  // webpack(config, { isServer }) {
+  //   if (isServer) {
+  //     config.devtool = 'source-map'; // enable server source maps
+  //   }
+  //   return config;
+  // },
+
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'upload.wikimedia.org', pathname: '/**' },

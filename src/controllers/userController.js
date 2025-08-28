@@ -1,4 +1,4 @@
-import admin, { verifyUser } from '@/lib/firebase-admin';
+import { getFirebaseAdmin, verifyUser } from '@/lib/firebase-admin';
 import { connectDB } from '@/lib/mongoose';
 import User from '@/models/User';
 
@@ -39,7 +39,7 @@ export async function syncUserInfo(authHeader) {
   const existing = await User.findOne({ uid: uid });
   if (existing) return;
 
-  const fbUser = await admin.auth().getUser(uid);
+  const fbUser = await getFirebaseAdmin().auth().getUser(uid);
 
   if (!fbUser) throw new Error('Could not find user on firebase');
 
