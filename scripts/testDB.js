@@ -169,18 +169,43 @@ function fixImageLink(url) {
   return parts.join('/');
 }
 
+async function loadTravelerTips(filepath) {
+  const fileData = await fs.readFile(filepath, 'utf-8');
+  const tips = JSON.parse(fileData);
+  return tips;
+}
+
+async function updateTravelerTips(tipsData) {
+  const result = await Country.findOneAndUpdate(
+    { country: tipsData.country },
+    {
+      $set: {
+        'tips.climateInfo': tipsData.climateInfo,
+        'tips.healthInfo': tipsData.healthInfo,
+        'tips.lawAndCultureInfo': tipsData.lawAndCultureInfo,
+        'tips.safetyInfo': tipsData.safetyInfo,
+      },
+    },
+    { new: true }
+  );
+  if (result) {
+    console.log(`✅ Updated: ${tipsData.country}`);
+  } else {
+    console.warn(`⚠️ Not found: ${tipsData.country}`);
+  }
+}
+
 async function main() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
-    const cities = await City.find({});
-    for (let city of cities) {
-      const newImage = fixImageLink(city.image);
-      if (newImage !== city.image) {
-        city.image = newImage;
-        await city.save();
-        console.log(`Updated: ${city.city}`);
-      }
+    await Country.updateMany(
+      { tips: { $type: 'array' } },
+      { $set: { tips: {} } }
+    );
+    const tipsData = await loadTravelerTips('./src/data/travelTips.json');
+    for (let country of tipsData) {
+      await updateTravelerTips(country);
     }
   } catch (err) {
     console.error('Error:', err);

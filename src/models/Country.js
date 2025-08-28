@@ -35,6 +35,14 @@ const SimSchema = new mongoose.Schema({
   registrationProcess: String,
 });
 
+const TipsSchema = new mongoose.Schema(
+  {
+    category: String,
+    description: String,
+  },
+  { _id: false }
+);
+
 const CountrySchema = new mongoose.Schema({
   country: {
     type: String,
@@ -66,7 +74,12 @@ const CountrySchema = new mongoose.Schema({
   },
   emergencyInfo: EmergencyInfoSchema,
   essentialApps: [String],
-  tips: [String],
+  tips: {
+    climateInfo: [TipsSchema],
+    healthInfo: [TipsSchema],
+    lawAndCultureInfo: [TipsSchema],
+    safetyInfo: [TipsSchema],
+  },
 });
 
 export default mongoose.models.Country ||
