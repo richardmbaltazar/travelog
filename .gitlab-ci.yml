@@ -84,14 +84,14 @@ deploy:
       docker stop travelog || true &&
       docker rm travelog || true &&
       docker run -d --name travelog -p 3000:3000 \
-        -e MONGODB_URI='$MONGODB_URI' \
-        -e WEATHER_API='$WEATHER_API' \
-        -e MAPS_API_KEY='$MAPS_API_KEY' \
-        -e CURRENCY_API_KEY='$CURRENCY_API_KEY' \
-        -e FIREBASE_PROJECT_ID='$FIREBASE_PROJECT_ID' \
-        -e FIREBASE_CLIENT_EMAIL='$FIREBASE_CLIENT_EMAIL' \
-        -e FIREBASE_PRIVATE_KEY='$FIREBASE_PRIVATE_KEY' \
-        '$CI_REGISTRY_IMAGE:latest'
+      -e MONGODB_URI='$MONGODB_URI' \
+      -e WEATHER_API='$WEATHER_API' \
+      -e MAPS_API_KEY='$MAPS_API_KEY' \
+      -e CURRENCY_API_KEY='$CURRENCY_API_KEY' \
+      -e FIREBASE_PROJECT_ID='$FIREBASE_PROJECT_ID' \
+      -e FIREBASE_CLIENT_EMAIL='$FIREBASE_CLIENT_EMAIL' \
+      -e FIREBASE_PRIVATE_KEY='$FIREBASE_PRIVATE_KEY' \
+      '$CI_REGISTRY_IMAGE:latest'
       "
   only:
     - main
