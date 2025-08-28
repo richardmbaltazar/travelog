@@ -169,11 +169,12 @@ function getICSConfig(
 
 export async function generateTripPlan(tripId) {
   await connectDB();
-  const tripInfo = await Trip.findById(tripId).lean(); // Example trip ID
-  const city = await City.findById(tripInfo.destination).lean();
+  const tripInfo = await Trip.findById(tripId); // Example trip ID
+  if (!tripInfo) throw new Error('Trip not found');
+  const city = await City.findById(tripInfo.destination.toString());
+  console.log(city)
   const cityInfo = await getCityInfo(city.city || '');
   const countryInfo = await getCountryInfo(cityInfo.country);
-  console.log(tripInfo);
   let trips = [];
   const plans = tripInfo.planner || [];
   for (let j = 0; j < plans.length; j++) {
