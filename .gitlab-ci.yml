@@ -76,7 +76,7 @@ deploy:
   script:
     - echo "$EC2_SSH_KEY" | tr -d '\r' > id_rsa
     - chmod 600 id_rsa
-    -  ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
+    - ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
       docker stop travelog || true
       docker rm travelog || true
       docker pull travelog:latest
