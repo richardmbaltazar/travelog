@@ -9,14 +9,15 @@ RUN yarn install --frozen-lockfile --production=false --prefer-offline --no-cach
 COPY . .
 RUN yarn build
 
+# PRODUCTION
 FROM node:20-alpine AS runner
 
-# PRODUCTION
 WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile --production --prefer-offline --no-cache && yarn cache clean
+RUN yarn install --frozen-lockfile --production --prefer-offline --no-cache \
+    && yarn cache clean
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next ./.next
