@@ -1,15 +1,33 @@
 stages:
+  - install
   - lint
   - formatCheck
-  - build
   - test
+  - build
   - deploy
+
+install_dependencies:
+  stage: install
+  image: node:20
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - .yarn/cache
+  script:
+    - yarn install --frozen-lockfile
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1h
+  only:
+    - merge_requests
+    - branches
 
 eslint_check:
   stage: lint
   image: node:20
-  before_script:
-    - yarn install --frozen-lockfile
+  dependencies:
+    - install_dependencies
   script:
     - yarn lint
   only:
@@ -19,8 +37,8 @@ eslint_check:
 prettier_format:
   stage: formatCheck
   image: node:20
-  before_script:
-    - yarn install --frozen-lockfile
+  dependencies:
+    - install_dependencies
   script:
     - yarn format:check
   only:
@@ -30,8 +48,8 @@ prettier_format:
 jest_testing:
   stage: test
   image: node:20
-  before_script:
-    - yarn install --frozen-lockfile
+  dependencies:
+    - install_dependencies
   script:
     - yarn test
   only:
@@ -39,13 +57,30 @@ jest_testing:
     - branches
 
 docker-build:
-  image: docker:latest
+  image: docker:24.0
   stage: build
   services:
-    - docker:dind
+    - docker:24.0-dind
   script:
-    - docker build -t travelog .
+    - docker build --pull -t travelog .
     - docker run --rm travelog echo "Container started successfully"
   only:
     - merge_requests
     - branches
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh
+  script:
+    - echo "$EC2_SSH_KEY" | tr -d '\r' > id_rsa
+    - chmod 600 id_rsa
+    - ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
+      docker stop travelog || true
+      docker rm travelog || true
+      docker pull travelog:latest
+      docker run -d --name travelog -p 3000:3000 travelog:latest
+      "
+  only:
+    - main
