@@ -1,12 +1,10 @@
 stages:
-  - lint
-  - formatCheck
   - test
   - build
   - deploy
 
 eslint_check:
-  stage: lint
+  stage: test
   image: node:20
   before_script:
     - yarn install --frozen-lockfile
@@ -17,7 +15,7 @@ eslint_check:
     - branches
 
 prettier_format:
-  stage: formatCheck
+  stage: test
   image: node:20
   before_script:
     - yarn install --frozen-lockfile
@@ -59,12 +57,11 @@ deploy:
     - echo "$EC2_SSH_KEY" | tr -d '\r' > id_rsa
     - chmod 600 id_rsa
     - ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
-      cd /home/$EC2_USER/travelog &&
-      git pull origin main &&
-      docker stop travelog || true &&
-      docker rm travelog || true &&
-      docker build -t travelog . &&
-      docker run -d --name travelog -p 3000:3000 travelog
+        cd /home/$EC2_USER/travelog &&
+        git pull origin main &&
+        docker rm -f travelog || true &&
+        docker build -t travelog . &&
+        docker run -d --name travelog -p 3000:3000 travelog
       "
   only:
     - main
