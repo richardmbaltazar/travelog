@@ -276,6 +276,15 @@ function ConfirmDeleteModal({
   );
 }
 
+function openTrip(router, trip) {
+  const url = buildPlanHrefForTrip(trip);
+  if (url) router.push(url);
+  else
+    router.push(
+      `/search?tripId=${encodeURIComponent(trip?._id || trip?.id || '')}`
+    );
+}
+
 /* ===================================================== */
 export default function Home() {
   const [user, loading] = useAuthState(auth);
@@ -627,7 +636,17 @@ export default function Home() {
           return (
             <div
               key={card.tripId || index}
-              className="aspect-square bg-white rounded-2xl p-4 shadow-md flex flex-col border border-gray-100 relative overflow-hidden group"
+              role="link"
+              tabIndex={0}
+              aria-label={`Open ${card.name}`}
+              onClick={() => openTrip(router, rawTrip)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openTrip(router, rawTrip);
+                }
+              }}
+              className="aspect-square bg-white rounded-2xl p-4 shadow-md flex flex-col border border-gray-100 relative overflow-hidden group cursor-pointer outline-none focus:ring-4 focus:ring-sky-300 focus:ring-offset-2"
             >
               {/* Gradient Overlay */}
               <div
@@ -671,7 +690,8 @@ export default function Home() {
                   type="button"
                   aria-label="Trip actions"
                   className="w-7 h-7 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white relative z-20"
-                  onClick={() =>
+                  onClick={(e) =>
+                    e.stopPropagation() ||
                     setOpenMenuId((prev) =>
                       prev === card.tripId ? null : card.tripId
                     )
