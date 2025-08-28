@@ -37,3 +37,15 @@ jest_testing:
   only:
     - merge_requests
     - branches
+
+docker-build:
+  image: docker:latest
+  stage: build
+  services:
+    - docker:dind
+  script:
+    - docker build -t travelog .
+    - docker run --rm travelog echo "Container started successfully"
+  only:
+    - merge_requests
+    - branches

@@ -19,7 +19,7 @@ export async function GET(req) {
       },
     });
   } catch (err) {
-    console.err(err);
+    console.error(err);
     return new Response(
       JSON.stringify({ message: err.message || 'Server error' }),
       {

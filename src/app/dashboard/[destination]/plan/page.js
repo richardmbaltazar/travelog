@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Plus, Clock, Info, X } from 'lucide-react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { Calendar as BigCalendar, momentLocalizer } from 'react-big-calendar';
-import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
+import withDragAndDropCJS from 'react-big-calendar/lib/addons/dragAndDrop';
 import moment from 'moment';
 import { parseISO } from 'date-fns';
 import { getIdToken } from '@/utils/getIdToken';
@@ -12,7 +12,14 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 
 const localizer = momentLocalizer(moment);
-const DnDCalendar = withDragAndDrop(BigCalendar);
+
+// ensures works in both dev & prod
+const withDragAndDropFn =
+  typeof withDragAndDropCJS === 'function'
+    ? withDragAndDropCJS
+    : withDragAndDropCJS.default;
+
+const DnDCalendar = withDragAndDropFn(BigCalendar);
 
 // ---- Time helpers: store UTC ISO; read with new Date(iso) ----
 const toUtcIso = (d) => (d instanceof Date ? d : new Date(d)).toISOString();

@@ -12,14 +12,13 @@ import User from '@/models/User';
 import { ObjectId } from 'mongodb';
 import { verifyUser } from '@/lib/firebase-admin';
 
-await connectDB();
-
 /**
  * Fetch comments for a specific city.
  * @param {string} city - The name of the city to fetch comments for.
  * @returns {Promise<Array>} - A promise that resolves to an array of comments.
  */
 export async function getComments(city) {
+  await connectDB();
   const cityData = await City.findOne({ city: city }).populate(
     'comments.user',
     ['uid', 'name', 'profilePicture']
@@ -45,6 +44,7 @@ export async function addComment(
   postTime,
   editTime
 ) {
+  await connectDB();
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
   if (!user) throw new HTTPError('User not found!', 404);
@@ -70,6 +70,7 @@ export async function addComment(
  * @returns {Promise<string>} - A promise that resolves to a success message.
  */
 export async function deleteComment(authHeader, city, commentId) {
+  await connectDB();
   // Check if the user is authenticated
   const uid = await verifyUser(authHeader);
   const user = await User.findOne({ uid: uid });
@@ -114,6 +115,7 @@ export async function editComment(
   stars,
   editTime
 ) {
+  await connectDB();
   // Check if the user is authenticated
   const uid = await verifyUser(authHeader);
 
