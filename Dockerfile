@@ -1,3 +1,4 @@
+# BUILD PIPELINE
 FROM node:20-alpine AS builder
 
 WORKDIR /app
@@ -10,11 +11,12 @@ RUN yarn build
 
 FROM node:20-alpine AS runner
 
+# PRODUCTION
 WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile --production
+RUN yarn install --frozen-lockfile --production --prefer-offline --no-cache
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next ./.next

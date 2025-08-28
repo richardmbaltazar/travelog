@@ -1,8 +1,8 @@
 stages:
   - lint
   - formatCheck
-  - build
   - test
+  - build
   - deploy
 
 eslint_check:
