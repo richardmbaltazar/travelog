@@ -10,6 +10,9 @@ package-lock.json
 !.yarn/versions
 
 coverage
+logs
+*.local
+tests
 
 # Next.js build artifacts
 .next

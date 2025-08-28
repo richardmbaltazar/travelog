@@ -1,7 +1,5 @@
 stages:
   - install
-  - lint
-  - formatCheck
   - test
   - build
   - deploy
@@ -24,7 +22,7 @@ install_dependencies:
     - branches
 
 eslint_check:
-  stage: lint
+  stage: test
   image: node:20
   dependencies:
     - install_dependencies
@@ -35,7 +33,7 @@ eslint_check:
     - branches
 
 prettier_format:
-  stage: formatCheck
+  stage: test
   image: node:20
   dependencies:
     - install_dependencies
@@ -61,9 +59,13 @@ docker-build:
   stage: build
   services:
     - docker:24.0-dind
+  variables:
+    DOCKER_BUILDKIT: 1
   script:
-    - docker build --pull -t travelog .
-    - docker run --rm travelog echo "Container started successfully"
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+    - docker run --rm "$CI_REGISTRY_IMAGE:latest" echo "Image built and pushed successfully"
   only:
     - merge_requests
     - branches
@@ -77,10 +79,20 @@ deploy:
     - echo "$EC2_SSH_KEY" | tr -d '\r' > id_rsa
     - chmod 600 id_rsa
     - ssh -o StrictHostKeyChecking=no -i id_rsa $EC2_USER@$EC2_HOST "
-      docker stop travelog || true
-      docker rm travelog || true
-      docker pull travelog:latest
-      docker run -d --name travelog -p 3000:3000 travelog:latest
+      cat <<EOF > /tmp/travelog.env
+      MONGODB_URI=$MONGODB_URI
+      WEATHER_API=$WEATHER_API
+      MAPS_API_KEY=$MAPS_API_KEY
+      CURRENCY_API_KEY=$CURRENCY_API_KEY
+      FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
+      FIREBASE_CLIENT_EMAIL=$FIREBASE_CLIENT_EMAIL
+      FIREBASE_PRIVATE_KEY=$FIREBASE_PRIVATE_KEY
+      EOF
+      docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
+      docker pull '$CI_REGISTRY_IMAGE:latest' &&
+      docker stop travelog || true &&
+      docker rm travelog || true &&
+      docker run -d --name travelog -p 3000:3000 --env-file /tmp/travelog.env '$CI_REGISTRY_IMAGE:latest'
       "
   only:
     - main
