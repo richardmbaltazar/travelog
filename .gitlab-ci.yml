@@ -1,0 +1,51 @@
+stages:
+  - lint
+  - formatCheck
+  - build
+  - test
+  - deploy
+
+eslint_check:
+  stage: lint
+  image: node:20
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - yarn lint
+  only:
+    - merge_requests
+    - branches
+
+prettier_format:
+  stage: formatCheck
+  image: node:20
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - yarn format:check
+  only:
+    - merge_requests
+    - branches
+
+jest_testing:
+  stage: test
+  image: node:20
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - yarn test
+  only:
+    - merge_requests
+    - branches
+
+docker-build:
+  image: docker:latest
+  stage: build
+  services:
+    - docker:dind
+  script:
+    - docker build -t travelog .
+    - docker run --rm travelog echo "Container started successfully"
+  only:
+    - merge_requests
+    - branches

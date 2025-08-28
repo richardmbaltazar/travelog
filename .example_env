@@ -1,0 +1,13 @@
+# Backend Data
+
+## Weather
+WEATHER_API=
+
+## Google Maps
+MAPS_API_KEY=
+
+## Database
+MONGODB_URI=
+FIREBASE_PROJECT_ID=
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY=
