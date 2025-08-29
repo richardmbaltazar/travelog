@@ -80,50 +80,57 @@ export default function DashboardPage() {
     [destination]
   );
 
-  // Resolve and show trip title in header
+  // Resolve and show trip title in header (no localStorage; wait for auth)
   useEffect(() => {
     let abort = false;
-    (async () => {
-      // default/fallback from local storage (if we can)
-      const fallback = () => {
-        try {
-          const start = localStorage.getItem('travelogStartDate');
-          const end = localStorage.getItem('travelogEndDate');
-          if (start && end) return `${decodedCity} (${start} → ${end})`;
-        } catch {}
-        return decodedCity || '';
-      };
 
-      if (!tripId) {
-        if (!abort) setTripTitle(fallback());
+    (async () => {
+      const fallbackTitle = decodedCity || '';
+
+      // Wait for Firebase auth to resolve
+      if (authLoading) return;
+
+      // If no tripId or no user, just show city name
+      if (!tripId || !user) {
+        if (!abort) setTripTitle(fallbackTitle);
+        return;
+      }
+
+      // Require a token to avoid 500s in /api/trips (verifyUser)
+      const token = await getIdToken().catch(() => null);
+      if (!token) {
+        if (!abort) setTripTitle(fallbackTitle);
         return;
       }
 
       try {
         setTripTitleLoading(true);
-        const token = await getIdToken().catch(() => null);
         const res = await fetch('/api/trips', {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
         });
+
         if (!res.ok) {
-          if (!abort) setTripTitle(fallback());
+          if (!abort) setTripTitle(fallbackTitle);
           return;
         }
+
         const data = await res.json();
         const trips = Array.isArray(data) ? data : data?.trips || [];
-        const doc = trips.find((t) => t._id === tripId || t.id === tripId);
-        if (!abort) setTripTitle(doc?.title || fallback());
+        const doc = trips.find((t) => String(t._id || t.id) === String(tripId));
+
+        if (!abort) setTripTitle(doc?.title || fallbackTitle);
       } catch {
-        if (!abort) setTripTitle(fallback());
+        if (!abort) setTripTitle(fallbackTitle);
       } finally {
         if (!abort) setTripTitleLoading(false);
       }
     })();
+
     return () => {
       abort = true;
     };
-  }, [tripId, decodedCity]);
+  }, [authLoading, user, tripId, decodedCity]);
 
   // Helper to append tripId to any internal href
   const withTrip = useMemo(() => {
@@ -180,19 +187,94 @@ export default function DashboardPage() {
     requestAnimationFrame(() => router.push(href));
   };
 
-  // Compute plan href from localStorage (+ keep tripId)
+  function toYMD(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toISOString().slice(0, 10);
+  }
+
+  // get a readable city name for the URL; fall back to decodedCity
+  function cityNameFromTrip(trip, fallbackName) {
+    // your Trip.destination is an ObjectId string, so use the title prefix
+    if (trip?.title) return trip.title.split(' (')[0].trim();
+    return fallbackName || '';
+  }
+
+  // Compute plan href from tripId (wait for auth + require token)
   useEffect(() => {
-    const start = localStorage.getItem('travelogStartDate');
-    const end = localStorage.getItem('travelogEndDate');
-    if (start && end) {
-      const base = `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
-        start
-      )}&end=${encodeURIComponent(end)}`;
-      setPlanHref(withTrip(base));
-    } else {
-      setPlanHref(null);
-    }
-  }, [citySlug, withTrip]);
+    let abort = false;
+
+    (async () => {
+      if (authLoading) return; // wait for Firebase to be ready
+      if (!user) {
+        // not signed in
+        if (!abort) setPlanHref(null);
+        return;
+      }
+      if (!tripId) {
+        // no tripId in URL
+        if (!abort) setPlanHref(null);
+        return;
+      }
+
+      const token = await getIdToken().catch(() => null);
+      if (!token) {
+        // no token yet → avoid 500 on server
+        if (!abort) setPlanHref(null);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/trips', {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+        if (!res.ok) {
+          console.error('GET /api/trips failed:', res.status);
+          if (!abort) setPlanHref(null);
+          return;
+        }
+
+        const payload = await res.json();
+        const trips = Array.isArray(payload) ? payload : payload?.trips || [];
+        const trip = trips.find(
+          (t) => String(t._id || t.id) === String(tripId)
+        );
+        if (!trip) {
+          if (!abort) setPlanHref(null);
+          return;
+        }
+
+        const cityName = cityNameFromTrip(
+          trip,
+          decodeURIComponent(String(destination || '')).trim()
+        );
+        const citySlugForPlan = encodeURIComponent(cityName);
+
+        const params = new URLSearchParams();
+        const start = toYMD(trip.startDate);
+        const end = toYMD(trip.endDate);
+        if (start) params.set('start', start);
+        if (end) params.set('end', end);
+        params.set('tripId', String(trip._id || trip.id));
+
+        if (!abort) {
+          setPlanHref(
+            `/dashboard/${citySlugForPlan}/plan?${params.toString()}`
+          );
+        }
+      } catch (e) {
+        console.error('planHref build error:', e);
+        if (!abort) setPlanHref(null);
+      }
+    })();
+
+    return () => {
+      abort = true;
+    };
+    // 🔁 recompute when auth becomes ready, user signs in/out, the URL tripId changes, or destination fallback changes
+  }, [authLoading, user, tripId, destination]);
 
   const truncate = (text, maxLength) =>
     text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
@@ -511,20 +593,6 @@ export default function DashboardPage() {
       href: `/dashboard/${citySlug}/language`,
     },
   ];
-
-  const handleGoToPlan = () => {
-    const start = localStorage.getItem('travelogStartDate');
-    const end = localStorage.getItem('travelogEndDate');
-
-    if (start && end) {
-      const href = `/dashboard/${citySlug}/plan?start=${encodeURIComponent(
-        start
-      )}&end=${encodeURIComponent(end)}`;
-      navigateWithLoader(href);
-    } else {
-      alert('Missing trip data!');
-    }
-  };
 
   // (optional) lock page scroll when modal open
   useEffect(() => {
