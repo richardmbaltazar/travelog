@@ -429,6 +429,26 @@ export default function DashboardPage() {
     });
   }
 
+  // fetch DB profile so dashboard avatar seeds match other pages
+  const [profile, setProfile] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) return;
+        const res = await fetch('/api/user', {
+          headers: { Authorization: `${token}` },
+          cache: 'no-store',
+        });
+        if (res.ok && !cancelled) setProfile(await res.json());
+      } catch {}
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -445,11 +465,25 @@ export default function DashboardPage() {
         const mapped = j.comments.map((c) => {
           const iso = c?.postTime || c?.editTime || new Date().toISOString();
           const ownerName = c?.user?.name || 'Traveler';
-          const ownerSeed = c?.user?.uid || ownerName;
+          const commenterUid = c?.user?.uid || null;
+
+          // same seeding rule as other pages:
+          // if it's *my* comment, seed with my email (or uid) so color matches;
+          // otherwise seed with commenter uid (or name).
+          const isMe = !!(
+            user?.uid &&
+            commenterUid &&
+            String(commenterUid) === String(user.uid)
+          );
+          const mySeedForColor =
+            profile?.email || user?.email || user?.uid || ownerName;
+          const seed = isMe ? mySeedForColor : commenterUid || ownerName;
+
           return {
             id: c?._id || c?.id ? String(c._id || c.id) : undefined,
+            userUid: commenterUid, // keep for later re-seeding when profile loads
             name: ownerName, // reflect username
-            seed: ownerSeed, // reflect profile via letter+color
+            seed, // stable avatar seed
             rating: typeof c?.stars === 'number' ? c.stars : 5,
             comment: c?.content || '',
             date: timeAgo(iso),
@@ -466,7 +500,21 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [decodedCity, likesStorageKey]);
+  }, [decodedCity, user?.uid, profile?.email, user?.email]);
+
+  // If profile email arrives later, update seeds for *my* existing comments (color snap)
+  useEffect(() => {
+    if (!user?.uid) return;
+    const email = profile?.email || user?.email;
+    if (!email) return;
+    setReviews((prev) =>
+      prev.map((r) =>
+        r.userUid && String(r.userUid) === String(user.uid)
+          ? { ...r, seed: email }
+          : r
+      )
+    );
+  }, [user?.uid, profile?.email, user?.email]);
 
   // Derived
   const today = new Date().toLocaleDateString('en-US', {
