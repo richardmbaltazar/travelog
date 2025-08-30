@@ -11,6 +11,12 @@ import { verifyUser } from '@/lib/firebase-admin';
 import { ObjectId } from 'mongodb';
 import { HTTPError } from '@/lib/errors';
 import { checkPlaceExists } from './mapsController';
+import * as ics from 'ics';
+import * as fs from 'fs';
+import path from 'path';
+import { getCachedPlaceDetails } from './mapsController';
+import { getCityInfo, getCountryInfo } from './dashboardController';
+import City from '@/models/City';
 
 export async function getTrips(authHeader) {
   await connectDB();
@@ -136,4 +142,89 @@ export async function deleteTrip(authHeader, tripId) {
 
   const result = await Trip.findByIdAndDelete(tripId);
   return result;
+}
+
+function getICSConfig(
+  startTime,
+  endTime,
+  title,
+  description,
+  location,
+  geoLat,
+  geoLon
+) {
+  return {
+    start: startTime,
+    end: endTime,
+    title: title,
+    description: description,
+    location: location,
+    geo: { lat: geoLat, lon: geoLon },
+    status: 'CONFIRMED',
+    busyStatus: 'BUSY',
+    startInputType: 'utc',
+    endInputType: 'utc',
+  };
+}
+
+export async function generateTripPlan(tripId) {
+  await connectDB();
+  const tripInfo = await Trip.findById(tripId); // Example trip ID
+  if (!tripInfo) throw new Error('Trip not found');
+  const city = await City.findById(tripInfo.destination.toString());
+  console.log(city)
+  const cityInfo = await getCityInfo(city.city || '');
+  const countryInfo = await getCountryInfo(cityInfo.country);
+  let trips = [];
+  const plans = tripInfo.planner || [];
+  for (let j = 0; j < plans.length; j++) {
+    const plan = plans[j];
+    const placeId = plan.placeId || '';
+    const placeDetail = (await getCachedPlaceDetails(placeId)).place;
+    const startDate = plan.startTime ? new Date(plan.startTime) : new Date();
+    const endDate = plan.endTime ? new Date(plan.endTime) : new Date();
+    const tripStart = [
+      startDate.getUTCFullYear(),
+      startDate.getUTCMonth() + 1,
+      startDate.getUTCDate(),
+      startDate.getUTCHours(),
+      startDate.getUTCMinutes(),
+    ];
+    const tripEnd = [
+      endDate.getUTCFullYear(),
+      endDate.getUTCMonth() + 1,
+      endDate.getUTCDate(),
+      endDate.getUTCHours(),
+      endDate.getUTCMinutes(),
+    ];
+    const tripTitle = `placeIdTitle`; // Placeholder for placeId title
+    const geoLat = placeDetail.location.latitude || 0; // Placeholder for latitude
+    const geoLon = placeDetail.location.longitude || 0; // Placeholder for longitude
+    const tripDescription = tripInfo.notes || ``;
+    const tripLocation = `${city.city}, ${countryInfo.country}`;
+    const trip = await getICSConfig(
+      tripStart,
+      tripEnd,
+      tripTitle,
+      tripDescription,
+      tripLocation,
+      geoLat,
+      geoLon
+    );
+    trips.push(trip);
+  }
+  console.log(trips);
+  const { error, value } = await ics.createEvents(trips);
+  console.log(value);
+  const icsDir = path.resolve(process.cwd(), './src/controllers/tempICSs');
+
+  if (error) {
+    console.error(error);
+    throw new Error('Failed to create ICS event: ' + error);
+  }
+  fs.writeFileSync(icsDir + `/${city.city}.ics`, value);
+
+  return {
+    icsFilePath: icsDir,
+  };
 }

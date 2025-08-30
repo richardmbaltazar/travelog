@@ -4,7 +4,7 @@ import { getWeatherForecast } from './weatherController';
 import City from '@/models/City';
 import Country from '@/models/Country';
 
-async function getCityInfo(city) {
+export async function getCityInfo(city) {
   const data = await City.findOne({ city: city }).lean();
   const weather = await getWeatherForecast(city, 1);
   data.weather = weather;
@@ -19,7 +19,7 @@ async function getCityInfo(city) {
   return data;
 }
 
-async function getCountryInfo(country) {
+export async function getCountryInfo(country) {
   const data = await Country.findOne({ country: country }).lean();
   return data;
 }
