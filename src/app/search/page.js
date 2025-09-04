@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuthState } from 'react-firebase-hooks/auth';
@@ -116,6 +116,7 @@ export default function SearchPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [user] = useAuthState(auth);
+  const [destinationList, setDestinationList] = useState([]);
 
   const { startPlaneTransition } = usePlaneTransition();
 
@@ -190,6 +191,19 @@ export default function SearchPage() {
       alert(err?.message || 'Could not create trip');
     }
   };
+
+  useEffect(() => {
+    (async () => {
+      const res = await fetch('/api/search', {
+        headers: {
+          Accept: 'application/json',
+        },
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      await setDestinationList(data);
+    })();
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-[#fefaf6] font-sans overflow-hidden">
@@ -278,12 +292,21 @@ export default function SearchPage() {
           <div>
             <p className="text-xs font-semibold text-gray-500 mb-1">TO</p>
             <input
-              type="text"
+              list="toDestination"
               value={to}
               onChange={(e) => setTo(e.target.value)}
               className="w-full text-xl font-bold bg-transparent focus:outline-none"
               placeholder="Enter destination"
             />
+            <datalist id="toDestination">
+              {destinationList ? (
+                destinationList.map((city) => {
+                  return <option value={city} key={city}></option>;
+                })
+              ) : (
+                <></>
+              )}
+            </datalist>
           </div>
 
           {/* Dates (defaults: today/tomorrow; still editable) */}

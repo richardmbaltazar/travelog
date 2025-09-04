@@ -197,16 +197,14 @@ async function updateTravelerTips(tipsData) {
 
 async function main() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log('Connected to MongoDB');
-    await Country.updateMany(
-      { tips: { $type: 'array' } },
-      { $set: { tips: {} } }
-    );
-    const tipsData = await loadTravelerTips('./src/data/travelTips.json');
-    for (let country of tipsData) {
-      await updateTravelerTips(country);
+    mongoose.connect(process.env.MONGODB_URI);
+
+    const cities = await City.find({});
+    const cityArray = [];
+    for (const city of cities) {
+      cityArray.push(city.city);
     }
+    console.log(cityArray);
   } catch (err) {
     console.error('Error:', err);
   } finally {
