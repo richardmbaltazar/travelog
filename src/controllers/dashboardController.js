@@ -38,3 +38,13 @@ export async function getAllDestinationInfo(city) {
 
   return result;
 }
+
+export async function getCityList() {
+  await connectDB();
+  const cities = await City.find({});
+  const cityArray = [];
+  for (const city of cities) {
+    cityArray.push(city.city);
+  }
+  return cityArray;
+}
